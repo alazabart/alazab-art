@@ -8,6 +8,7 @@ import { approvalsQuery, meQuery } from "@/lib/files/queries";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, StatusBadge } from "@/components/files/ui";
 import { DecisionDialog } from "@/components/files/DocumentDialogs";
+import { DocumentWorkspaceNav } from "@/components/documents/DocumentWorkspaceNav";
 
 type Tab = "mine" | "pending" | "decided";
 
@@ -36,7 +37,8 @@ export default function ApprovalsPage() {
   ];
 
   return (
-    <div>
+    <div className="space-y-5">
+      <DocumentWorkspaceNav />
       <PageHeader
         title={tx("مركز الاعتمادات", "Approval center")}
         subtitle={tx(

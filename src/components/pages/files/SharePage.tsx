@@ -20,7 +20,7 @@ export default function SharePage() {
             <FolderOpen className="w-5 h-5" />
           </span>
           <span className="font-display font-bold">
-            ALAZAB <span className="text-primary">Files</span>
+            ALAZAB <span className="text-primary">ART</span>
           </span>
           <span className="flex-1" />
           <button

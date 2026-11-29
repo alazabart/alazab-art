@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useLang, useTx } from "@/lib/i18n";
 import { PROJECT_STATUSES } from "@/lib/files/constants";
+import { createStandardProjectFolders } from "@/lib/documents/persistence";
 import { Field, inputCls, selectCls, textareaCls } from "./ui";
 
 type ProjectInput = {
@@ -48,6 +49,7 @@ export default function ProjectFormDialog({
     description: "",
   });
   const [busy, setBusy] = useState(false);
+  const [autoFolders, setAutoFolders] = useState(true);
 
   useEffect(() => {
     if (open) {
@@ -89,7 +91,14 @@ export default function ProjectFormDialog({
           .select("id")
           .single();
         if (error) throw error;
-        toast.success(tx("تم إنشاء المشروع", "Project created"));
+        if (autoFolders) {
+          await createStandardProjectFolders(data.id, lang);
+        }
+        toast.success(
+          autoFolders
+            ? tx("تم إنشاء المشروع مع 12 مجلدًا قياسيًا", "Project created with 12 standard folders")
+            : tx("تم إنشاء المشروع", "Project created"),
+        );
         navigate({ to: "/files/projects/$projectId", params: { projectId: data.id } });
       }
       await qc.invalidateQueries({ queryKey: ["files"] });
@@ -148,6 +157,22 @@ export default function ProjectFormDialog({
               />
             </Field>
           </div>
+          {!project?.id && (
+            <label className="sm:col-span-2 flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoFolders}
+                onChange={(e) => setAutoFolders(e.target.checked)}
+                className="size-4 accent-primary"
+              />
+              <span>
+                {tx(
+                  "إنشاء الـ 12 مجلدًا القياسيًا لدورة حياة مستندات ALAZAB ART تلقائيًا",
+                  "Automatically create the 12 standardized ALAZAB ART document lifecycle folders",
+                )}
+              </span>
+            </label>
+          )}
           <DialogFooter className="sm:col-span-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {tx("إلغاء", "Cancel")}

@@ -14,6 +14,9 @@ import {
   ArrowLeft,
   Clock,
   FileText,
+  FilePlus2,
+  MessageSquare,
+  ReceiptText,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/files/queries";
@@ -53,17 +56,37 @@ export default function FilesShell() {
       show: true,
     },
     {
+      to: "/files/docs",
+      label: tx("مركز المستندات", "Documents"),
+      icon: FileText,
+      exact: false,
+      show: true,
+    },
+    {
+      to: "/files/docs/create",
+      label: tx("إنشاء مستند", "Create Doc"),
+      icon: FilePlus2,
+      exact: false,
+      show: me?.isStaff ?? false,
+    },
+    {
       to: "/files/approvals",
       label: tx("الاعتمادات", "Approvals"),
       icon: FileCheck2,
       exact: false,
       show: true,
     },
-    // رابط المستندات والفواتير للموظفين:
     {
       to: "/azdocs",
-      label: tx("المستندات والفواتير", "Documents & Invoices"),
-      icon: FileText,
+      label: tx("فواتير دفترة", "Daftra Invoices"),
+      icon: ReceiptText,
+      exact: false,
+      show: me?.isStaff ?? false,
+    },
+    {
+      to: "/files/whatsapp",
+      label: tx("محادثات واتساب", "WhatsApp"),
+      icon: MessageSquare,
       exact: false,
       show: me?.isStaff ?? false,
     },
@@ -94,7 +117,7 @@ export default function FilesShell() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-30 glass-header">
+      <header className="sticky top-0 z-30 glass-header print:hidden">
         <div className="flex items-center gap-3 h-16 px-4 lg:px-6">
           <Link to="/files" className="flex items-center gap-2.5 shrink-0">
             <span className="grid place-items-center w-9 h-9 rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
@@ -102,9 +125,11 @@ export default function FilesShell() {
             </span>
             <span className="leading-tight">
               <span className="block font-display font-bold text-base tracking-tight">
-                ALAZAB <span className="text-primary">Files</span>
+                ALAZAB <span className="text-primary">ART</span>
               </span>
-              <span className="block text-[11px] text-muted-foreground">Enterprise Gallery</span>
+              <span className="block text-[11px] text-muted-foreground">
+                {tx("منصة المستندات والمشروعات", "Documents & Projects")}
+              </span>
             </span>
           </Link>
 
@@ -164,7 +189,7 @@ export default function FilesShell() {
 
       <div className="flex flex-1">
         {me?.hasAccess && (
-          <aside className="hidden lg:block w-60 shrink-0 border-e border-border bg-sidebar/60">
+          <aside className="hidden lg:block w-60 shrink-0 border-e border-border bg-sidebar/60 print:hidden">
             <nav className="sticky top-16 p-3 space-y-1">
               {nav
                 .filter((n) => n.show)
@@ -175,14 +200,14 @@ export default function FilesShell() {
                     activeOptions={{ exact: n.exact }}
                     className="flex items-center gap-3 h-10 px-3 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors data-[status=active]:bg-primary/10 data-[status=active]:text-primary data-[status=active]:font-semibold"
                   >
-                    <n.icon className="w-4 h-4" />
-                    {n.label}
+                    <n.icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{n.label}</span>
                   </Link>
                 ))}
             </nav>
           </aside>
         )}
-        <main className="flex-1 min-w-0 p-4 lg:p-8">
+        <main className="flex-1 min-w-0 p-4 lg:p-8 print:p-0">
           {me?.hasAccess ? (
             <Outlet />
           ) : (

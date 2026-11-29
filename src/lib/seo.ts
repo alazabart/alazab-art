@@ -1,6 +1,6 @@
 /** Head metadata for signed-in gallery screens: unique title, never indexed. */
 export function privateHead(title: string, description: string) {
-  const full = `${title} | ALAZAB Files`;
+  const full = `${title} | ALAZAB ART`;
   return {
     meta: [
       { title: full },

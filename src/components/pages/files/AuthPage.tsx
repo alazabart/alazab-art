@@ -116,12 +116,12 @@ export default function AuthPage() {
             </span>
             <div>
               <h1 className="text-lg font-bold">
-                ALAZAB <span className="text-primary">Files</span>
+                ALAZAB <span className="text-primary">ART</span>
               </h1>
               <p className="text-xs text-muted-foreground">
                 {tx(
-                  "معرض ملفات المشروعات — للموظفين والعملاء",
-                  "Project files gallery — staff & clients",
+                  "منصة المستندات ومشروعات العزب — للموظفين والعملاء",
+                  "Project documents & files platform — staff & clients",
                 )}
               </p>
             </div>

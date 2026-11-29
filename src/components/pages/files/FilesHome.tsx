@@ -10,10 +10,12 @@ import {
   Clock3,
   DraftingCompass,
   FileCheck2,
+  FilePlus2,
   FileText,
   Files,
   Download,
   FolderKanban,
+  MessageSquare,
   Package,
   Plus,
   Sparkles,
@@ -121,16 +123,25 @@ export default function FilesHome() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild size="lg" className="font-semibold">
-              <Link to="/files/projects">
-                <FolderKanban data-icon="inline-start" />{" "}
-                {tx("استكشف المشروعات", "Explore projects")}
+              <Link to="/files/docs">
+                <FileText data-icon="inline-start" /> {tx("مركز المستندات", "Documents Center")}
               </Link>
             </Button>
+            {me?.isStaff && (
+              <Link
+                to="/files/docs/create"
+                search={{}}
+                className="inline-flex h-11 items-center gap-2 rounded-lg border border-amber-400/50 bg-amber-400/15 px-4 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/25"
+              >
+                <FilePlus2 className="size-4" />
+                {tx("إنشاء مستند جديد", "Create Document")}
+              </Link>
+            )}
             <Link
-              to="/files/gallery"
+              to="/files/projects"
               className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-medium text-white transition-colors hover:bg-white/10"
             >
-              {tx("تصفح الملفات", "Browse files")} <Arrow className="size-4" />
+              {tx("استكشف المشروعات", "Explore projects")} <Arrow className="size-4" />
             </Link>
           </div>
         </div>
@@ -322,26 +333,65 @@ export default function FilesHome() {
           </section>
 
           {me?.isStaff && (
-            <Link
-              to="/azdocs"
-              className="group block rounded-2xl border border-primary/25 bg-primary/5 p-5 transition-colors hover:border-primary/50 hover:bg-primary/10"
-            >
-              <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <FileText className="size-5" />
-              </span>
-              <span className="mt-4 block font-semibold">
-                {tx("المستندات والفواتير", "Documents & invoices")}
-              </span>
-              <span className="mt-1 block text-xs leading-6 text-muted-foreground">
-                {tx(
-                  "إنشاء ومتابعة مستندات الشركة الرسمية من مساحة واحدة.",
-                  "Create and manage official company documents in one place.",
-                )}
-              </span>
-              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                {tx("فتح AZ Docs", "Open AZ Docs")} <Arrow className="size-3.5" />
-              </span>
-            </Link>
+            <div className="space-y-3">
+              <Link
+                to="/files/docs"
+                className="group block rounded-2xl border border-primary/25 bg-primary/5 p-5 transition-colors hover:border-primary/50 hover:bg-primary/10"
+              >
+                <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <FileText className="size-5" />
+                </span>
+                <span className="mt-4 block font-semibold">
+                  {tx("مديول المستندات — ALAZAB ART", "ALAZAB ART Documents")}
+                </span>
+                <span className="mt-1 block text-xs leading-6 text-muted-foreground">
+                  {tx(
+                    "25 قالبًا جاهزًا عبر 12 تصنيفًا مع معاينة حية وتصدير PDF وDOCX وXLSX.",
+                    "25 templates across 12 lifecycle categories with live preview and PDF/DOCX/XLSX export.",
+                  )}
+                </span>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                  {tx("فتح مركز المستندات", "Open Document Center")} <Arrow className="size-3.5" />
+                </span>
+              </Link>
+
+              <Link
+                to="/azdocs"
+                className="group block rounded-2xl border border-border bg-card/70 p-4 transition-colors hover:border-primary/50"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-sm">
+                    {tx("فواتير وعروض أسعار دفترة", "Daftra Invoices & Quotes")}
+                  </span>
+                  <Arrow className="size-4 text-primary" />
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {tx(
+                    "مزامنة وطباعة فواتير دفترة بهوية ALAZAB ART.",
+                    "Sync & print Daftra sales documents.",
+                  )}
+                </p>
+              </Link>
+
+              <Link
+                to="/files/whatsapp"
+                className="group block rounded-2xl border border-border bg-card/70 p-4 transition-colors hover:border-primary/50"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 font-semibold text-sm">
+                    <MessageSquare className="size-4 text-emerald-500" />
+                    {tx("صندوق محادثات واتساب", "WhatsApp Staff Inbox")}
+                  </span>
+                  <Arrow className="size-4 text-primary" />
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {tx(
+                    "الرد المباشر على العملاء وإدارة قوالب Meta.",
+                    "Live customer replies & Meta templates.",
+                  )}
+                </p>
+              </Link>
+            </div>
           )}
 
           {myPending.length > 0 && (

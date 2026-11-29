@@ -16,19 +16,24 @@ describe("App routing", () => {
   });
 });
 
-describe("Alazab Cloud routes", () => {
+describe("ALAZAB ART routes", () => {
   it.each(["/settings", "/storage"])("matches a page for %s", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
   });
 });
 
-describe("File gallery routes", () => {
+describe("File gallery, Documents Module & WhatsApp routes", () => {
   it.each([
     ["/auth", "/auth"],
     ["/reset-password", "/reset-password"],
     ["/azdocs", "/_authenticated/azdocs"],
     ["/files", "/_authenticated/files/"],
+    ["/files/docs", "/_authenticated/files/docs/"],
+    ["/files/docs/create", "/_authenticated/files/docs/create"],
+    ["/files/docs/templates", "/_authenticated/files/docs/templates"],
+    ["/files/docs/editor", "/_authenticated/files/docs/editor"],
+    ["/files/whatsapp", "/_authenticated/files/whatsapp"],
     ["/files/projects", "/_authenticated/files/projects/"],
     ["/files/projects/abc", "/_authenticated/files/projects/$projectId"],
     ["/files/gallery", "/_authenticated/files/gallery"],

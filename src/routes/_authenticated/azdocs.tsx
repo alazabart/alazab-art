@@ -1,9 +1,16 @@
 // src/routes/_authenticated/azdocs.tsx
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { listSalesDocs, getSalesDoc, daftraSyncStatus, syncDaftraNow } from "@/lib/azdocs/daftra.functions";
+import { toast } from "sonner";
+import {
+  listSalesDocs,
+  getSalesDoc,
+  daftraSyncStatus,
+  syncDaftraNow,
+} from "@/lib/azdocs/daftra.functions";
 import { SalesDocPrint } from "@/components/azdocs/SalesDocPrint";
+import { DocumentWorkspaceNav } from "@/components/documents/DocumentWorkspaceNav";
 import { docCode, formatCurrency } from "@/lib/azdocs/model";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,15 +24,21 @@ import {
   ChevronRight,
   ChevronLeft,
   RefreshCw,
+  Webhook,
+  Copy,
+  ArrowRight,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/azdocs")({
   head: () => ({
     meta: [
-      { title: "الفواتير وعروض الأسعار | Alazab Cloud" },
-      { name: "description", content: "فواتير وعروض أسعار دفترة بقالب العزب الرسمي للطباعة A4." },
+      { title: "الفواتير وعروض الأسعار | ALAZAB ART" },
+      {
+        name: "description",
+        content: "فواتير وعروض أسعار دفترة بقالب ALAZAB ART الرسمي للطباعة A4.",
+      },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "الفواتير وعروض الأسعار | Alazab Cloud" },
+      { property: "og:title", content: "الفواتير وعروض الأسعار | ALAZAB ART" },
       { property: "og:description", content: "مستندات المبيعات من دفترة بقالب الطباعة الرسمي." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -95,21 +108,34 @@ function AzDocsPage() {
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto" dir="rtl">
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="p-6 max-w-6xl mx-auto space-y-6" dir="rtl">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+        <Link
+          to="/files/docs"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary"
+        >
+          <ArrowRight className="size-3.5" /> العودة إلى مركز المستندات — ALAZAB ART
+        </Link>
+      </div>
+
+      <DocumentWorkspaceNav />
+
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary">
-            <FileText className="size-4" aria-hidden="true" /> مستندات الشركة
+            <FileText className="size-4" aria-hidden="true" /> مستندات المبيعات — ALAZAB ART
           </span>
           <h1 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
-            الفواتير وعروض الأسعار
+            الفواتير وعروض الأسعار (دفترة)
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-            ابحث في مستندات المبيعات وعاين قالب الطباعة الرسمي بحجم A4.
+            ابحث في مستندات المبيعات المتزامنة من دفترة وعاين قالب الطباعة الرسمي بحجم A4.
           </p>
         </div>
         <SyncPanel />
       </header>
+
+      <WebhookHelper />
 
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <Tabs
@@ -253,9 +279,7 @@ function SyncPanel() {
     <div className="flex flex-col items-start gap-2 rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground sm:items-end">
       <div>
         المحفوظ في النظام: <b className="text-foreground">{st?.storedCount ?? "—"}</b> مستند
-        {st?.lastRunAt && (
-          <> · آخر مزامنة: {new Date(st.lastRunAt).toLocaleString("ar-EG")}</>
-        )}
+        {st?.lastRunAt && <> · آخر مزامنة: {new Date(st.lastRunAt).toLocaleString("ar-EG")}</>}
       </div>
       {st?.lastError && <div className="text-destructive">آخر خطأ: {st.lastError}</div>}
       {sync.data && (
@@ -265,10 +289,78 @@ function SyncPanel() {
             : sync.data.message}
         </div>
       )}
-      <Button size="sm" variant="outline" className="gap-2" disabled={sync.isPending} onClick={() => sync.mutate()}>
-        <RefreshCw className={`size-4 ${sync.isPending ? "animate-spin" : ""}`} aria-hidden="true" />
+      <Button
+        size="sm"
+        variant="outline"
+        className="gap-2"
+        disabled={sync.isPending}
+        onClick={() => sync.mutate()}
+      >
+        <RefreshCw
+          className={`size-4 ${sync.isPending ? "animate-spin" : ""}`}
+          aria-hidden="true"
+        />
         {sync.isPending ? "جارٍ المزامنة..." : "مزامنة مع دفترة الآن"}
       </Button>
     </div>
+  );
+}
+
+function WebhookHelper() {
+  const [open, setOpen] = useState(false);
+  const webhookUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>`
+      : "https://alazab.art/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>";
+
+  return (
+    <section className="rounded-xl border border-border bg-card/70 p-3.5 text-xs print:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between gap-2 font-semibold text-foreground"
+      >
+        <span className="inline-flex items-center gap-2">
+          <Webhook className="size-4 text-primary" />
+          إعداد Webhook المزامنة الفورية مع دفترة (Daftra)
+        </span>
+        <span className="text-primary">{open ? "إخفاء" : "عرض الإعدادات"}</span>
+      </button>
+      {open && (
+        <div className="mt-3 pt-3 border-t border-border space-y-2.5 text-muted-foreground">
+          <p>
+            لتحديث الفواتير وعروض الأسعار تلقائيًا فور إنشائها أو تعديلها في دفترة، أضف الرابط التالي
+            في إعدادات <b>Webhooks</b> داخل لوحة تحكم دفترة واستبدل{" "}
+            <code className="font-mono text-foreground" dir="ltr">
+              &lt;DAFTRA_WEBHOOK_SECRET&gt;
+            </code>{" "}
+            بقيمة السر المخزن في بيئة التشغيل:
+          </p>
+          <div className="flex items-center gap-2">
+            <code
+              className="flex-1 truncate rounded-lg border border-border bg-background px-3 py-2 font-mono text-[11px] text-foreground"
+              dir="ltr"
+            >
+              {webhookUrl}
+            </code>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                void navigator.clipboard.writeText(webhookUrl);
+                toast.success("تم نسخ رابط Daftra Webhook");
+              }}
+            >
+              <Copy className="size-3.5" /> نسخ
+            </Button>
+          </div>
+          <p className="text-[11px]">
+            الأحداث المطلوبة في دفترة: <b>invoice.created</b> · <b>invoice.updated</b> ·{" "}
+            <b>estimate.created</b> · <b>estimate.updated</b>
+          </p>
+        </div>
+      )}
+    </section>
   );
 }

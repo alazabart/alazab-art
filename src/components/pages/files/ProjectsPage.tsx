@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   ArrowUpLeft,
   Building2,
@@ -10,11 +11,13 @@ import {
   MapPin,
   Plus,
   Search,
+  Sparkles,
   User,
 } from "lucide-react";
 import { useLang, useTx } from "@/lib/i18n";
 import { MEMBER_ROLES, PROJECT_STATUSES, labelOf } from "@/lib/files/constants";
 import { meQuery, projectsQuery } from "@/lib/files/queries";
+import { initializeAlazabProjects } from "@/lib/documents/persistence";
 import { Button } from "@/components/ui/button";
 import ProjectFormDialog from "@/components/files/ProjectFormDialog";
 import { EmptyState, inputCls } from "@/components/files/ui";
@@ -26,9 +29,36 @@ export default function ProjectsPage() {
   const { lang } = useLang();
   const { data: me } = useSuspenseQuery(meQuery());
   const { data: projects } = useSuspenseQuery(projectsQuery());
+  const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [seeding, setSeeding] = useState(false);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<ProjectFilter>("all");
+
+  async function handleInitializePortfolio() {
+    setSeeding(true);
+    try {
+      const created = await initializeAlazabProjects(lang);
+      await qc.invalidateQueries({ queryKey: ["files"] });
+      toast.success(
+        created > 0
+          ? tx(
+              `تمت تهيئة ${created} مشروعات جديدة مع 12 مجلدًا قياسيًا لكل مشروع`,
+              `Initialized ${created} ALAZAB project(s) with 12 standard folders each`,
+            )
+          : tx(
+              "جميع مشروعات محفظة العزب مضافة بالفعل",
+              "All ALAZAB portfolio projects already exist",
+            ),
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : tx("تعذرت التهيئة", "Initialization failed"),
+      );
+    } finally {
+      setSeeding(false);
+    }
+  }
   const counts = {
     all: projects.length,
     active: projects.filter((project) => project.status === "active").length,
@@ -79,10 +109,23 @@ export default function ProjectsPage() {
             </p>
           </div>
           {me?.isStaff && (
-            <Button onClick={() => setOpen(true)}>
-              <Plus data-icon="inline-start" />
-              {tx("مشروع جديد", "New project")}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={seeding}
+                onClick={() => void handleInitializePortfolio()}
+              >
+                <Sparkles data-icon="inline-start" />
+                {seeding
+                  ? tx("جارٍ التهيئة...", "Initializing...")
+                  : tx("تهيئة مشروعات العزب", "Init ALAZAB Portfolio")}
+              </Button>
+              <Button onClick={() => setOpen(true)}>
+                <Plus data-icon="inline-start" />
+                {tx("مشروع جديد", "New project")}
+              </Button>
+            </div>
           )}
         </div>
       </section>

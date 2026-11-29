@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 export type Lang = "ar" | "en";
 
 const ar = {
-  appName: "Alazab Cloud",
+  appName: "ALAZAB ART",
   tagline: "بوابة واحدة لكل خدمات العزب",
   taglineSub:
     "كل ما تقدمه العزب في مكان واحد — واضح، وسريع، ومنظم. دون تسجيل، ودون معرفة أين يستضيف كل نظام.",
@@ -24,7 +24,7 @@ const ar = {
   noResults: "لا توجد نتائج مطابقة في دليل العزب.",
   openService: "فتح",
   footerNote: "تُدار خدمات البوابة من الإعدادات — أضف أي موقع أو نظام جديد دون إعادة تصميم.",
-  footerRights: "Alazab Cloud — الواجهة الرقمية الموحدة لمجموعة العزب",
+  footerRights: "ALAZAB ART — المنصة الرقمية الموحدة لمجموعة العزب",
   notFoundTitle: "الصفحة غير موجودة",
   notFoundBody: "الرابط الذي فتحته غير موجود في البوابة.",
   backHome: "العودة إلى البوابة",
@@ -58,7 +58,7 @@ const ar = {
 };
 
 const en: typeof ar = {
-  appName: "Alazab Cloud",
+  appName: "ALAZAB ART",
   tagline: "One Gateway. All Alazab Services.",
   taglineSub:
     "Everything Alazab offers in one place — clear, fast and organized. No sign-up, and no need to know where each system lives.",
@@ -80,7 +80,7 @@ const en: typeof ar = {
   openService: "Open",
   footerNote:
     "Services are managed from Settings — add any new site or system without redesigning the gateway.",
-  footerRights: "Alazab Cloud — the unified digital gateway of the Alazab group",
+  footerRights: "ALAZAB ART — the unified digital platform of the Alazab group",
   notFoundTitle: "Page not found",
   notFoundBody: "This link is not part of the gateway.",
   backHome: "Back to the gateway",

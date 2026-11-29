@@ -108,17 +108,12 @@ export default function Index() {
     <div className="min-h-screen flex flex-col relative selection:bg-primary/30">
       <header className="sticky top-0 z-30 glass-header transition-all">
         <div className="section-container flex items-center gap-3 h-16">
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 shrink-0 group"
-            aria-label="Alazab Cloud"
-          >
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group" aria-label="ALAZAB ART">
             <span className="grid place-items-center w-9 h-9 rounded-xl bg-primary text-primary-foreground font-display font-bold text-lg shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
               A
             </span>
             <span className="font-display font-bold tracking-tight leading-none text-base sm:text-lg">
-              ALAZAB{" "}
-              <span className="text-primary group-hover:text-glow transition-all">CLOUD</span>
+              ALAZAB <span className="text-primary group-hover:text-glow transition-all">ART</span>
             </span>
           </Link>
 
@@ -155,27 +150,32 @@ export default function Index() {
             {lang === "ar" ? "EN" : "ع"}
           </button>
           <Link
-            to="/files"
-            className="hidden sm:inline-flex items-center gap-2 h-10 px-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-lg shadow-primary/20 hover:brightness-110 transition-all active:scale-95 shrink-0"
-          >
-            <FolderOpen className="w-4 h-4" />
-            {isArabic ? "معرض الملفات" : "Files"}
-          </Link>
-
-          {/* الرابط الجديد: المستندات والفواتير (Desktop) */}
-          <Link
-            to="/azdocs"
-            className="hidden sm:inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-primary/30 bg-primary/10 text-primary text-sm font-semibold hover:bg-primary/20 transition-all active:scale-95 shrink-0"
+            to="/files/docs"
+            className="hidden sm:inline-flex items-center gap-2 h-10 px-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-lg shadow-primary/20 hover:brightness-110 transition-all active:scale-95 shrink-0 whitespace-nowrap"
           >
             <FileText className="w-4 h-4" />
-            {isArabic ? "المستندات والفواتير" : "Documents"}
+            {isArabic ? "مديول المستندات" : "Documents"}
           </Link>
 
-          {/* الرابط في شاشات الجوال (Mobile) */}
+          <Link
+            to="/files"
+            className="hidden md:inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-primary/30 bg-primary/10 text-primary text-sm font-semibold hover:bg-primary/20 transition-all active:scale-95 shrink-0 whitespace-nowrap"
+          >
+            <FolderOpen className="w-4 h-4" />
+            {isArabic ? "المشروعات والملفات" : "Projects & Files"}
+          </Link>
+
           <Link
             to="/azdocs"
-            aria-label={isArabic ? "المستندات والفواتير" : "Documents"}
-            className="sm:hidden grid place-items-center w-10 h-10 rounded-xl border border-primary/30 bg-primary/10 text-primary shrink-0"
+            className="hidden lg:inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-border/80 bg-secondary/40 text-foreground text-sm font-medium hover:border-primary/50 hover:text-primary transition-all active:scale-95 shrink-0 whitespace-nowrap"
+          >
+            {isArabic ? "فواتير دفترة" : "Invoices"}
+          </Link>
+
+          <Link
+            to="/files/docs"
+            aria-label={isArabic ? "مديول المستندات" : "Documents"}
+            className="sm:hidden grid place-items-center w-10 h-10 rounded-xl bg-primary text-primary-foreground shrink-0"
           >
             <FileText className="w-4 h-4" />
           </Link>
