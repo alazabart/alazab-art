@@ -9,6 +9,7 @@ const Route = getRouteApi("/auth");
 import { useLang, useTx } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Field, inputCls } from "@/components/files/ui";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 type Mode = "signin" | "signup" | "forgot";
 
@@ -102,12 +103,15 @@ export default function AuthPage() {
           >
             <Back className="w-3.5 h-3.5" /> {tx("البوابة", "Gateway")}
           </Link>
-          <button
-            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-            className="h-8 px-3 rounded-lg border border-border text-xs font-semibold hover:text-primary"
-          >
-            {lang === "ar" ? "EN" : "ع"}
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle size="sm" className="rounded-lg" />
+            <button
+              onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+              className="h-8 px-3 rounded-lg border border-border text-xs font-semibold hover:text-primary"
+            >
+              {lang === "ar" ? "EN" : "ع"}
+            </button>
+          </div>
         </div>
         <div className="card-glow rounded-2xl p-6 sm:p-8">
           <div className="flex items-center gap-3 mb-6">
@@ -116,12 +120,12 @@ export default function AuthPage() {
             </span>
             <div>
               <h1 className="text-lg font-bold">
-                ALAZAB <span className="text-primary">Files</span>
+                ALAZAB <span className="text-primary">ART</span>
               </h1>
               <p className="text-xs text-muted-foreground">
                 {tx(
-                  "معرض ملفات المشروعات — للموظفين والعملاء",
-                  "Project files gallery — staff & clients",
+                  "منصة المستندات ومشروعات العزب — للموظفين والعملاء",
+                  "Project documents & files platform — staff & clients",
                 )}
               </p>
             </div>

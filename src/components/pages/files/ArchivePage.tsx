@@ -4,12 +4,14 @@ import { useTx } from "@/lib/i18n";
 import { documentsQuery } from "@/lib/files/queries";
 import DocumentsView from "@/components/files/DocumentsView";
 import { EmptyState, PageHeader } from "@/components/files/ui";
+import { DocumentWorkspaceNav } from "@/components/documents/DocumentWorkspaceNav";
 
 export default function ArchivePage() {
   const tx = useTx();
   const { data: docs } = useSuspenseQuery(documentsQuery({ archived: true }));
   return (
-    <div>
+    <div className="space-y-5">
+      <DocumentWorkspaceNav />
       <PageHeader
         title={tx("الأرشيف", "Archive")}
         subtitle={tx(

@@ -18,6 +18,9 @@ import {
   UserPlus,
   ChevronDown,
   EyeOff,
+  FilePlus2,
+  FileText,
+  Sparkles,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang, useTx } from "@/lib/i18n";
@@ -40,10 +43,13 @@ import { Button } from "@/components/ui/button";
 import DocumentsView from "@/components/files/DocumentsView";
 import UploadDialog from "@/components/files/UploadDialog";
 import ProjectFormDialog from "@/components/files/ProjectFormDialog";
-import { EmptyState, inputCls, selectCls } from "@/components/files/ui";
+import { EmptyState, StatusBadge, inputCls, selectCls } from "@/components/files/ui";
+import { getCategoryById } from "@/lib/documents/categories";
+import { getEngineDocCategory, isEngineDocument } from "@/lib/documents/engine";
+import { createStandardProjectFolders } from "@/lib/documents/persistence";
 
 const route = getRouteApi("/_authenticated/files/projects/$projectId");
-type Tab = "files" | "team" | "activity";
+type Tab = "files" | "documents" | "team" | "activity";
 
 export default function ProjectPage() {
   const { projectId } = route.useParams();
@@ -64,6 +70,8 @@ export default function ProjectPage() {
   const [q, setQ] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [scaffolding, setScaffolding] = useState(false);
+  const engineDocs = useMemo(() => docs.filter((d) => isEngineDocument(d)), [docs]);
 
   const childrenOf = useMemo(() => {
     const map = new Map<string | null, typeof folders>();
@@ -99,10 +107,7 @@ export default function ProjectPage() {
       <EmptyState
         icon={<EyeOff className="w-6 h-6" />}
         title={tx("المشروع غير متاح", "Project not available")}
-        body={tx(
-          "قد لا يكون موجودًا أو لست عضوًا فيه.",
-          "It may not exist or you're not a member.",
-        )}
+        body={tx("قد لا يكون موجودًا أو لست عضوًا فيه.", "It may not exist or you're not a member.")}
       />
     );
   }
@@ -116,6 +121,25 @@ export default function ProjectPage() {
       .insert({ project_id: projectId, parent_id: parent, name: name.trim() });
     if (error) toast.error(error.message);
     else await qc.invalidateQueries({ queryKey: ["files", "project", projectId] });
+  }
+
+  async function scaffoldStandardFolders() {
+    setScaffolding(true);
+    try {
+      const added = await createStandardProjectFolders(projectId, lang);
+      await qc.invalidateQueries({ queryKey: ["files", "project", projectId] });
+      toast.success(
+        added > 0
+          ? tx(`تم إنشاء ${added} مجلدًا قياسيًا للمشروع`, `Created ${added} standard folders`)
+          : tx("المجلدات القياسية الـ 12 موجودة بالفعل", "All 12 standard folders already exist"),
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : tx("تعذر إنشاء المجلدات", "Failed to create folders"),
+      );
+    } finally {
+      setScaffolding(false);
+    }
   }
 
   async function renameFolder(id: string, current: string) {
@@ -192,6 +216,11 @@ export default function ProjectPage() {
 
   const tabs: { id: Tab; label: string; show: boolean }[] = [
     { id: "files", label: tx("الملفات", "Files"), show: true },
+    {
+      id: "documents",
+      label: `${tx("مستندات المشروع", "Project Documents")} (${engineDocs.length})`,
+      show: true,
+    },
     { id: "team", label: tx("الفريق", "Team"), show: !!me?.isStaff },
     { id: "activity", label: tx("سجل النشاط", "Activity"), show: canManage },
   ];
@@ -227,16 +256,23 @@ export default function ProjectPage() {
             <p className="mt-2 text-sm text-muted-foreground max-w-2xl">{project.description}</p>
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {canManage && (
             <Button variant="outline" onClick={() => setEditOpen(true)}>
               <Pencil /> {tx("تعديل", "Edit")}
             </Button>
           )}
           {canEdit && (
-            <Button onClick={() => setUploadOpen(true)}>
-              <Upload /> {tx("رفع ملفات", "Upload files")}
-            </Button>
+            <>
+              <Button asChild variant="secondary">
+                <Link to="/files/docs/create" search={{ project: projectId }}>
+                  <FilePlus2 /> {tx("إنشاء مستند", "Create Document")}
+                </Link>
+              </Button>
+              <Button onClick={() => setUploadOpen(true)}>
+                <Upload /> {tx("رفع ملفات", "Upload files")}
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -263,14 +299,25 @@ export default function ProjectPage() {
                 {tx("المجلدات", "Folders")}
               </span>
               {canEdit && (
-                <button
-                  onClick={newFolder}
-                  className="p-1 text-muted-foreground hover:text-primary"
-                  aria-label={tx("مجلد جديد", "New folder")}
-                  title={tx("مجلد جديد", "New folder")}
-                >
-                  <FolderPlus className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => void scaffoldStandardFolders()}
+                    disabled={scaffolding}
+                    className="p-1 text-muted-foreground hover:text-primary"
+                    aria-label={tx("إنشاء المجلدات القياسية (12)", "Scaffold 12 standard folders")}
+                    title={tx("إنشاء المجلدات القياسية (12)", "Scaffold 12 standard folders")}
+                  >
+                    <Sparkles className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={newFolder}
+                    className="p-1 text-muted-foreground hover:text-primary"
+                    aria-label={tx("مجلد جديد", "New folder")}
+                    title={tx("مجلد جديد", "New folder")}
+                  >
+                    <FolderPlus className="w-4 h-4" />
+                  </button>
+                </div>
               )}
             </div>
             <ul className="space-y-0.5">
@@ -326,6 +373,119 @@ export default function ProjectPage() {
             )}
           </section>
         </div>
+      )}
+
+      {tab === "documents" && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold">
+                {tx("مستندات المشروع الصادرة من محرك ALAZAB ART", "ALAZAB ART Project Documents")}
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                {tx(
+                  "جميع المستندات الرسمية المرتبطة بهذا المشروع بتعبئة تلقائية وترقيم مرجعي موحد.",
+                  "Official documents authored for this project with auto-filled metadata and standardized reference numbering.",
+                )}
+              </p>
+            </div>
+            {canEdit && (
+              <Button asChild size="sm">
+                <Link to="/files/docs/create" search={{ project: projectId }}>
+                  <FilePlus2 className="size-4" />
+                  {tx("إنشاء مستند جديد لهذا المشروع", "New Document for Project")}
+                </Link>
+              </Button>
+            )}
+          </div>
+          {engineDocs.length === 0 ? (
+            <EmptyState
+              icon={<FileText className="w-6 h-6" />}
+              title={tx("لا توجد مستندات مهيكلة لهذا المشروع بعد", "No structured documents yet")}
+              body={tx(
+                "أنشئ محاضر الاستلام، المخططات، أوامر الشراء، المستخلصات، أو تقارير الجودة مباشرة من قوالب ALAZAB ART.",
+                "Create site handovers, BOQs, purchase orders, payment certificates, or QA reports directly from ALAZAB ART templates.",
+              )}
+              action={
+                canEdit ? (
+                  <Button asChild>
+                    <Link to="/files/docs/create" search={{ project: projectId }}>
+                      <FilePlus2 /> {tx("إنشاء أول مستند", "Create First Document")}
+                    </Link>
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <div className="rounded-xl border border-border bg-card overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="border-b border-border bg-secondary/40 text-xs text-muted-foreground">
+                    <tr>
+                      <th className="py-2.5 px-4 text-start">{tx("الرقم المرجعي", "Ref No.")}</th>
+                      <th className="py-2.5 px-4 text-start">{tx("العنوان", "Title")}</th>
+                      <th className="py-2.5 px-4 text-start">{tx("التصنيف", "Category")}</th>
+                      <th className="py-2.5 px-4 text-start">{tx("الإصدار", "Rev")}</th>
+                      <th className="py-2.5 px-4 text-start">{tx("الحالة", "Status")}</th>
+                      <th className="py-2.5 px-4 text-end">{tx("إجراء", "Action")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {engineDocs.map((d) => {
+                      const catId = getEngineDocCategory(d);
+                      const cat = catId ? getCategoryById(catId) : undefined;
+                      return (
+                        <tr key={d.id} className="hover:bg-secondary/20">
+                          <td className="py-2.5 px-4 font-mono text-xs" dir="ltr">
+                            {d.doc_number || "—"}
+                          </td>
+                          <td className="py-2.5 px-4 font-medium">
+                            <Link
+                              to="/files/documents/$documentId"
+                              params={{ documentId: d.id }}
+                              className="hover:text-primary"
+                            >
+                              {d.title}
+                            </Link>
+                          </td>
+                          <td className="py-2.5 px-4 text-xs text-muted-foreground">
+                            {cat ? (lang === "ar" ? cat.ar : cat.en) : d.doc_type}
+                          </td>
+                          <td className="py-2.5 px-4 font-mono text-xs" dir="ltr">
+                            {d.latest?.revision_label ?? `v${d.versionCount}`}
+                          </td>
+                          <td className="py-2.5 px-4">
+                            <StatusBadge status={d.status} />
+                          </td>
+                          <td className="py-2.5 px-4 text-end">
+                            <div className="inline-flex items-center gap-2">
+                              <Link
+                                to="/files/documents/$documentId"
+                                params={{ documentId: d.id }}
+                                className="text-xs text-primary hover:underline"
+                              >
+                                {tx("عرض", "View")}
+                              </Link>
+                              {canEdit && (
+                                <Link
+                                  to="/files/docs/create"
+                                  search={{ edit: d.id }}
+                                  className="text-xs text-muted-foreground hover:text-foreground"
+                                >
+                                  {tx("إصدار جديد", "New Rev")}
+                                </Link>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </section>
       )}
 
       {tab === "team" && (

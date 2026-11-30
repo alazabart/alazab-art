@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Archive,
@@ -12,9 +12,12 @@ import {
   Eye,
   EyeOff,
   FileCheck2,
+  FileSpreadsheet,
+  FileText,
   History,
   Link2,
   Pencil,
+  Printer,
   Share2,
   Upload,
   X,
@@ -47,6 +50,12 @@ import {
   NewVersionDialog,
   ShareDialog,
 } from "@/components/files/DocumentDialogs";
+import { AlazabDocRenderer } from "@/components/documents/AlazabDocRenderer";
+import { isEngineDocument } from "@/lib/documents/engine";
+import { SYSTEM_TEMPLATES, getAllTemplates } from "@/lib/documents/templates";
+import { loadStructuredDocumentPayload } from "@/lib/documents/persistence";
+import { downloadDocumentDocx, downloadDocumentXlsx } from "@/lib/documents/exporters";
+import type { DocumentTemplate } from "@/lib/documents/types";
 
 const route = getRouteApi("/_authenticated/files/documents/$documentId");
 
@@ -100,6 +109,25 @@ function DocumentView({ data }: { data: DocumentDetail }) {
   const downloadUrl = useSignedUrl(selected?.storage_path, selected?.file_name);
   const compareUrl = useSignedUrl(compare?.storage_path);
 
+  const isStructured = Boolean(
+    isEngineDocument(doc) || selected?.file_name.toLowerCase().endsWith(".azdoc.json"),
+  );
+  const [allTemplates, setAllTemplates] = useState<DocumentTemplate[]>(SYSTEM_TEMPLATES);
+  useEffect(() => {
+    setAllTemplates(getAllTemplates());
+  }, []);
+
+  const structuredQuery = useQuery({
+    queryKey: ["files", "structured-payload", selected?.storage_path],
+    enabled: Boolean(isStructured && selected?.storage_path),
+    queryFn: () => loadStructuredDocumentPayload(selected!.storage_path),
+  });
+
+  const matchedTemplate = useMemo(() => {
+    const tid = structuredQuery.data?.templateId;
+    return allTemplates.find((t) => t.id === tid) ?? allTemplates[0]!;
+  }, [allTemplates, structuredQuery.data?.templateId]);
+
   async function patchDoc(
     values: { client_visible?: boolean; archived_at?: string | null },
     okMsg: string,
@@ -130,7 +158,7 @@ function DocumentView({ data }: { data: DocumentDetail }) {
 
   return (
     <div className="space-y-6">
-      <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <nav className="flex items-center gap-1.5 text-xs text-muted-foreground print:hidden">
         <Link to="/files/projects" className="hover:text-foreground">
           {tx("المشروعات", "Projects")}
         </Link>
@@ -171,7 +199,7 @@ function DocumentView({ data }: { data: DocumentDetail }) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 print:hidden">
         <div className="min-w-0">
           <p className="text-xs text-primary font-medium">
             {labelOf(DOC_TYPES, doc.doc_type, lang)} · {labelOf(DISCIPLINES, doc.discipline, lang)}
@@ -192,7 +220,33 @@ function DocumentView({ data }: { data: DocumentDetail }) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {downloadUrl.data && (
+          {structuredQuery.data && (
+            <>
+              <Button variant="outline" onClick={() => window.print()}>
+                <Printer /> {tx("طباعة / PDF", "Print / PDF")}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => downloadDocumentDocx(structuredQuery.data!, matchedTemplate)}
+              >
+                <FileText /> DOCX
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => downloadDocumentXlsx(structuredQuery.data!, matchedTemplate)}
+              >
+                <FileSpreadsheet /> XLSX
+              </Button>
+              {canEdit && !doc.archived_at && (
+                <Button asChild>
+                  <Link to="/files/docs/create" search={{ edit: doc.id }}>
+                    <Pencil /> {tx("تحرير إصدار جديد", "Edit New Revision")}
+                  </Link>
+                </Button>
+              )}
+            </>
+          )}
+          {!structuredQuery.data && downloadUrl.data && (
             <Button asChild variant="secondary">
               <a href={downloadUrl.data}>
                 <Download /> {tx("تنزيل", "Download")}
@@ -201,9 +255,11 @@ function DocumentView({ data }: { data: DocumentDetail }) {
           )}
           {canEdit && !doc.archived_at && (
             <>
-              <Button onClick={() => setDialog("version")}>
-                <Upload /> {tx("إصدار جديد", "New revision")}
-              </Button>
+              {!structuredQuery.data && (
+                <Button onClick={() => setDialog("version")}>
+                  <Upload /> {tx("إصدار جديد", "New revision")}
+                </Button>
+              )}
               {selected && (
                 <Button variant="secondary" onClick={() => setDialog("approval")}>
                   <FileCheck2 /> {tx("طلب اعتماد", "Request approval")}
@@ -259,12 +315,12 @@ function DocumentView({ data }: { data: DocumentDetail }) {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem] print:block">
         {/* Preview */}
         <section className="space-y-3 min-w-0">
           {selected ? (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm print:hidden">
                 <span className="text-muted-foreground">
                   {tx("الإصدار", "Revision")}{" "}
                   <span className="font-mono text-foreground">{selected.revision_label}</span> ·{" "}
@@ -299,7 +355,11 @@ function DocumentView({ data }: { data: DocumentDetail }) {
                   </div>
                 )}
               </div>
-              {compare ? (
+              {structuredQuery.data ? (
+                <div className="rounded-2xl border border-border bg-secondary/40 p-4 overflow-x-auto print:border-0 print:bg-transparent print:p-0">
+                  <AlazabDocRenderer payload={structuredQuery.data} template={matchedTemplate} />
+                </div>
+              ) : compare ? (
                 <div className="grid gap-3 lg:grid-cols-2">
                   <div className="space-y-1">
                     <p className="text-xs font-mono text-primary">{selected.revision_label}</p>
@@ -351,7 +411,7 @@ function DocumentView({ data }: { data: DocumentDetail }) {
         </section>
 
         {/* Side panel */}
-        <aside className="space-y-4">
+        <aside className="space-y-4 print:hidden">
           <Panel title={tx("بيانات المستند", "Metadata")}>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <Meta k={tx("المشروع", "Project")} v={project?.name} />

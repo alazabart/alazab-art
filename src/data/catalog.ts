@@ -1,5 +1,5 @@
 /**
- * Alazab Cloud service catalog — starter seed.
+ * ALAZAB ART service catalog — starter seed.
  * Real services are managed from the gateway Settings screen;
  * these starter entries are placeholders to be replaced there.
  */

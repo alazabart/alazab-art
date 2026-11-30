@@ -20,8 +20,13 @@ const kindSchema = z.enum(["invoice", "quote"]);
 const PATH = { invoice: "invoices", quote: "estimates" } as const;
 
 async function ensureStaff(context: { supabase: SupabaseClient<Database>; userId: string }) {
-  const { data } = await context.supabase.rpc("is_staff", { _user_id: context.userId });
-  return data === true;
+  const { data } = await context.supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", context.userId)
+    .in("role", ["admin", "staff"])
+    .limit(1);
+  return Array.isArray(data) && data.length > 0;
 }
 
 function failure(e: unknown): DaftraFailure {
@@ -186,7 +191,9 @@ export const daftraSyncStatus = createServerFn({ method: "POST" })
 export const syncDaftraNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(
-    async ({ context }): Promise<{ ok: true; processed: number; failed: number } | DaftraFailure> => {
+    async ({
+      context,
+    }): Promise<{ ok: true; processed: number; failed: number } | DaftraFailure> => {
       if (!(await ensureStaff(context)))
         return { ok: false, code: "forbidden", message: "Staff only." };
       try {

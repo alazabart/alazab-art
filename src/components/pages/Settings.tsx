@@ -13,11 +13,14 @@ import {
   Shield,
   Database,
   Globe,
+  Copy,
+  CheckCircle2,
 } from "lucide-react";
 import { loadCatalog, saveService, deleteService } from "@/lib/catalog";
 import { STARTER_CATALOG, type ServiceItem, type ServiceCategory } from "@/data/catalog";
 import { useLang } from "@/lib/i18n";
 import ServiceIcon, { ICON_OPTIONS } from "@/components/ServiceIcon";
+import { ThemeSegmentedControl, ThemeToggle } from "@/components/ThemeToggle";
 
 const EMPTY_FORM: Omit<ServiceItem, "id"> = {
   name: "",
@@ -120,6 +123,7 @@ export default function Settings() {
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle className="w-10 h-10 rounded-lg" />
             <button
               onClick={() => setLang(lang === "ar" ? "en" : "ar")}
               className="h-10 px-3 rounded-lg border border-border text-sm font-semibold hover:border-primary/60 hover:text-primary transition-colors"
@@ -158,6 +162,23 @@ export default function Settings() {
             {msg}
           </div>
         )}
+
+        {/* Appearance / Day & Night Mode */}
+        <section className="mt-6 rounded-xl border border-border bg-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div>
+            <h3 className="text-sm font-bold text-foreground">
+              {lang === "ar"
+                ? "مظهر المنصة (الوضع النهاري والليلي)"
+                : "Appearance (Day & Night Mode)"}
+            </h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {lang === "ar"
+                ? "اختر الوضع النهاري المعماري أو الوضع الليلي أو المطابقة التلقائية لإعدادات جهازك."
+                : "Choose the architectural Day Mode, Night Mode, or automatically match your device."}
+            </p>
+          </div>
+          <ThemeSegmentedControl />
+        </section>
 
         {/* Modal / Form Drawer */}
         {isFormOpen && (
@@ -375,6 +396,85 @@ export default function Settings() {
             ))}
           </div>
         </div>
+
+        {/* Go-Live & Official Domain Readiness (alazab.art) */}
+        <section className="mt-10 rounded-xl border border-border bg-card p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
+            <div>
+              <h3 className="text-base font-display font-bold flex items-center gap-2">
+                <Globe className="w-4 h-4 text-primary" />
+                {lang === "ar"
+                  ? "إعدادات الإطلاق والنطاق الرسمي (alazab.art)"
+                  : "Go-Live & Official Domain Readiness (alazab.art)"}
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                {lang === "ar"
+                  ? "قائمة مرجعية لربط النطاق الرسمي alazab.art وتفعيل Webhooks دفترة وواتساب وتحصين قاعدة البيانات."
+                  : "Checklist for binding alazab.art DNS, configuring Daftra/WhatsApp webhooks, and applying DB hardening."}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+              <CheckCircle2 className="w-4 h-4" />
+              https://alazab.art
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div className="rounded-lg border border-border bg-background/60 p-3.5 space-y-2">
+              <div className="font-bold text-foreground">
+                {lang === "ar" ? "1. سجلات DNS لنطاق alazab.art" : "1. DNS Records for alazab.art"}
+              </div>
+              <div className="font-mono text-[11px] space-y-1 text-muted-foreground" dir="ltr">
+                <div>A @ → Hosting Provider IP</div>
+                <div>CNAME www → alazab.art</div>
+                <div>SSL TLS → Automatic HTTPS (Let's Encrypt)</div>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-border bg-background/60 p-3.5 space-y-2">
+              <div className="font-bold text-foreground">
+                {lang === "ar" ? "2. رابط Webhook دفترة (Daftra)" : "2. Daftra Webhook Endpoint"}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <code
+                  className="flex-1 truncate rounded bg-secondary px-2 py-1.5 font-mono text-[11px]"
+                  dir="ltr"
+                >
+                  https://alazab.art/api/public/daftra-webhook?token=&lt;DAFTRA_WEBHOOK_SECRET&gt;
+                </code>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(
+                      "https://alazab.art/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>",
+                    );
+                    notify(lang === "ar" ? "تم نسخ رابط Webhook" : "Webhook URL copied");
+                  }}
+                  className="h-8 w-8 grid place-items-center rounded border border-border hover:border-primary"
+                  title={lang === "ar" ? "نسخ الرابط" : "Copy URL"}
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-border bg-background/60 p-3.5 text-xs space-y-1">
+            <div className="font-bold text-foreground">
+              {lang === "ar"
+                ? "3. تحصين قاعدة البيانات وفهارس الأداء"
+                : "3. Database Security & Performance Hardening"}
+            </div>
+            <p className="text-muted-foreground leading-relaxed">
+              {lang === "ar"
+                ? "لتنفيذ سحب صلاحيات RPC العامة وإضافة فهارس المفاتيح الأجنبية في Supabase SQL Editor، استخدم السكربت الجاهز في الملف:"
+                : "To apply REVOKE EXECUTE hardening on helper functions and add foreign-key indexes in Supabase SQL Editor, run:"}{" "}
+              <code className="font-mono text-primary" dir="ltr">
+                docs/security-and-performance-hardening.sql
+              </code>
+            </p>
+          </div>
+        </section>
       </main>
     </div>
   );

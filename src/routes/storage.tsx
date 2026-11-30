@@ -4,13 +4,13 @@ import Storage from "@/components/pages/Storage";
 export const Route = createFileRoute("/storage")({
   head: () => ({
     meta: [
-      { title: "إدارة المخازن السحابية | Alazab Cloud" },
+      { title: "إدارة المخازن السحابية | ALAZAB ART" },
       {
         name: "description",
         content:
           "كل مساحات التخزين السحابية للعزب في واجهة واحدة: Google Drive وOneDrive وTeraBox وAzure.",
       },
-      { property: "og:title", content: "إدارة المخازن السحابية | Alazab Cloud" },
+      { property: "og:title", content: "إدارة المخازن السحابية | ALAZAB ART" },
       { property: "og:description", content: "كل مساحات التخزين في واجهة واحدة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -4,10 +4,10 @@ import ResetPasswordPage from "@/components/pages/files/ResetPasswordPage";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "تعيين كلمة مرور جديدة | ALAZAB Files" },
-      { name: "description", content: "اختر كلمة مرور جديدة لحسابك في معرض ملفات العزب." },
+      { title: "تعيين كلمة مرور جديدة | ALAZAB ART" },
+      { name: "description", content: "اختر كلمة مرور جديدة لحسابك في منصة ALAZAB ART." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "تعيين كلمة مرور جديدة | ALAZAB Files" },
+      { property: "og:title", content: "تعيين كلمة مرور جديدة | ALAZAB ART" },
       { property: "og:description", content: "اختر كلمة مرور جديدة لحسابك." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

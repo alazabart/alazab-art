@@ -100,6 +100,7 @@ const KIND_BY_EXT: Record<string, FileKind> = {
   rvt: "cad",
   txt: "other",
   csv: "other",
+  json: "other",
   zip: "other",
 };
 

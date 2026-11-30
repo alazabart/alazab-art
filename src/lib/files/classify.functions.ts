@@ -37,8 +37,14 @@ export const suggestDocumentClassification = createServerFn({ method: "POST" })
     }
 
     const { supabase, userId } = context;
-    const { data: staff } = await supabase.rpc("is_staff", { _user_id: userId });
-    if (!staff) {
+    const { data: roleRows } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId);
+    const roles = (roleRows ?? []).map((r) => r.role);
+    const isAdmin = roles.includes("admin");
+    const isStaff = isAdmin || roles.includes("staff");
+    if (!isStaff) {
       return {
         ok: false,
         code: "forbidden",
@@ -47,11 +53,14 @@ export const suggestDocumentClassification = createServerFn({ method: "POST" })
           : "This feature is for company staff only.",
       };
     }
-    if (data.projectId) {
-      const { data: canEdit } = await supabase.rpc("can_edit_project", {
-        _project_id: data.projectId,
-        _user_id: userId,
-      });
+    if (data.projectId && !isAdmin) {
+      const { data: membership } = await supabase
+        .from("project_members")
+        .select("member_role")
+        .eq("project_id", data.projectId)
+        .eq("user_id", userId)
+        .maybeSingle();
+      const canEdit = membership?.member_role === "manager" || membership?.member_role === "editor";
       if (!canEdit) {
         return {
           ok: false,
