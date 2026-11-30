@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 23% 96%;
+    --foreground: 216 45% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 216 45% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 45% 12%;
+
+    --primary: 216 60% 18%;
+    --primary-foreground: 40 40% 97%;
+
+    --secondary: 216 22% 92%;
+    --secondary-foreground: 216 45% 16%;
+
+    --muted: 40 16% 91%;
+    --muted-foreground: 216 12% 40%;
+
+    --accent: 38 78% 50%;
+    --accent-foreground: 216 60% 12%;
+
+    --destructive: 0 68% 44%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 55% 28%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 30 88% 40%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 216 16% 85%;
+    --input: 216 16% 80%;
+    --ring: 38 78% 50%;
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .paper-grid {
+    background-image:
+      linear-gradient(hsl(var(--primary) / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary) / 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+.react-pdf__Page {
+  @apply bg-white;
+}
