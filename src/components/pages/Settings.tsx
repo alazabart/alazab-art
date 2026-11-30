@@ -20,6 +20,7 @@ import { loadCatalog, saveService, deleteService } from "@/lib/catalog";
 import { STARTER_CATALOG, type ServiceItem, type ServiceCategory } from "@/data/catalog";
 import { useLang } from "@/lib/i18n";
 import ServiceIcon, { ICON_OPTIONS } from "@/components/ServiceIcon";
+import { ThemeSegmentedControl, ThemeToggle } from "@/components/ThemeToggle";
 
 const EMPTY_FORM: Omit<ServiceItem, "id"> = {
   name: "",
@@ -122,6 +123,7 @@ export default function Settings() {
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle className="w-10 h-10 rounded-lg" />
             <button
               onClick={() => setLang(lang === "ar" ? "en" : "ar")}
               className="h-10 px-3 rounded-lg border border-border text-sm font-semibold hover:border-primary/60 hover:text-primary transition-colors"
@@ -160,6 +162,23 @@ export default function Settings() {
             {msg}
           </div>
         )}
+
+        {/* Appearance / Day & Night Mode */}
+        <section className="mt-6 rounded-xl border border-border bg-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div>
+            <h3 className="text-sm font-bold text-foreground">
+              {lang === "ar"
+                ? "مظهر المنصة (الوضع النهاري والليلي)"
+                : "Appearance (Day & Night Mode)"}
+            </h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {lang === "ar"
+                ? "اختر الوضع النهاري المعماري أو الوضع الليلي أو المطابقة التلقائية لإعدادات جهازك."
+                : "Choose the architectural Day Mode, Night Mode, or automatically match your device."}
+            </p>
+          </div>
+          <ThemeSegmentedControl />
+        </section>
 
         {/* Modal / Form Drawer */}
         {isFormOpen && (

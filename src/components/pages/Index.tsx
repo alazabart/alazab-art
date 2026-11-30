@@ -20,6 +20,7 @@ import { loadCatalog } from "@/lib/catalog";
 import { STARTER_CATALOG, type ServiceItem } from "@/data/catalog";
 import { useLang } from "@/lib/i18n";
 import ServiceIcon from "@/components/ServiceIcon";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const TABS = ["all", "public", "private", "frappe"] as const;
 type Tab = (typeof TABS)[number];
@@ -143,6 +144,7 @@ export default function Index() {
             )}
           </div>
 
+          <ThemeToggle className="w-10 h-10" />
           <button
             onClick={() => setLang(lang === "ar" ? "en" : "ar")}
             className="h-10 px-3 rounded-xl border border-border/80 bg-secondary/30 text-sm font-semibold hover:border-primary/60 hover:text-primary transition-all active:scale-95 shrink-0"

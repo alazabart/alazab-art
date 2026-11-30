@@ -12,9 +12,11 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider } from "../lib/i18n";
+import { ThemeProvider } from "../lib/theme";
 import { Toaster } from "../components/ui/sonner";
 import { supabase } from "../integrations/supabase/client";
 import NotFound from "../components/pages/NotFound";
+import { FoundryBotButton } from "../components/foundry/FoundryBotButton";
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
@@ -60,8 +62,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#101826" },
-      { name: "color-scheme", content: "dark light" },
+      { name: "theme-color", content: "#F6F7FB" },
+      { name: "color-scheme", content: "light dark" },
       { name: "author", content: "ALAZAB ART" },
       { title: "ALAZAB ART | المنصة الرقمية ومستندات مشروعات العزب" },
       {
@@ -119,10 +121,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <LanguageProvider>
-        <Outlet />
-        <Toaster position="top-center" richColors />
-      </LanguageProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <Outlet />
+          <FoundryBotButton />
+          <Toaster position="top-center" richColors />
+        </LanguageProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

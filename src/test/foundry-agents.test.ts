@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_BOT_BUTTON_CONFIG,
+  DEFAULT_FOUNDRY_AGENTS,
+  buildSimpleBotSnippet,
+  isSafeFoundryEndpoint,
+  isValidFoundryIdentifier,
+} from "@/lib/foundry/agents";
+
+describe("Foundry multi-agent & simple bot button helpers", () => {
+  it("provides a populated default multi-agent Foundry roster", () => {
+    expect(DEFAULT_FOUNDRY_AGENTS.length).toBeGreaterThanOrEqual(4);
+    for (const agent of DEFAULT_FOUNDRY_AGENTS) {
+      expect(isValidFoundryIdentifier(agent.foundryIdentifier)).toBe(true);
+    }
+  });
+
+  it("validates Foundry agent/deployment identifiers and rejects traversal or URL chars", () => {
+    expect(isValidFoundryIdentifier("asst_abc123_XYZ")).toBe(true);
+    expect(isValidFoundryIdentifier("gpt-4o-mini")).toBe(true);
+    expect(isValidFoundryIdentifier("alazab.agent:v2")).toBe(true);
+
+    expect(isValidFoundryIdentifier("")).toBe(false);
+    expect(isValidFoundryIdentifier("../secret")).toBe(false);
+    expect(isValidFoundryIdentifier("agent/path")).toBe(false);
+    expect(isValidFoundryIdentifier("agent?foo=bar")).toBe(false);
+    expect(isValidFoundryIdentifier("has space")).toBe(false);
+  });
+
+  it("enforces HTTPS and blocks loopback/private/metadata Foundry endpoints", () => {
+    expect(
+      isSafeFoundryEndpoint("https://alazab-foundry.services.ai.azure.com/api/projects/main"),
+    ).toBe(true);
+    expect(isSafeFoundryEndpoint("https://my-resource.openai.azure.com")).toBe(true);
+
+    expect(isSafeFoundryEndpoint("http://alazab-foundry.services.ai.azure.com")).toBe(false);
+    expect(isSafeFoundryEndpoint("https://localhost/api")).toBe(false);
+    expect(isSafeFoundryEndpoint("https://127.0.0.1/api")).toBe(false);
+    expect(isSafeFoundryEndpoint("https://169.254.169.254/latest/meta-data")).toBe(false);
+    expect(isSafeFoundryEndpoint("https://10.0.0.5/api")).toBe(false);
+    expect(isSafeFoundryEndpoint("https://192.168.1.10/api")).toBe(false);
+    expect(isSafeFoundryEndpoint("javascript:alert(1)")).toBe(false);
+  });
+
+  it("generates an HTML-escaped simple bot launcher snippet pointing to the selected agent", () => {
+    const snippet = buildSimpleBotSnippet(
+      {
+        ...DEFAULT_BOT_BUTTON_CONFIG,
+        labelAr: 'بوت <ALAZAB> "الذكي"',
+        defaultAgentId: "foundry-arch-agent",
+        accent: "gold",
+      },
+      "https://alazab.art/",
+    );
+
+    expect(snippet).toContain('href="https://alazab.art/files/agents?agent=foundry-arch-agent"');
+    expect(snippet).toContain("#FFB900");
+    expect(snippet).not.toContain("<ALAZAB>");
+    expect(snippet).toContain("&lt;ALAZAB&gt;");
+    expect(snippet).toContain("&quot;الذكي&quot;");
+  });
+});

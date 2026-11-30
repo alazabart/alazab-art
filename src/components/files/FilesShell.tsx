@@ -17,10 +17,12 @@ import {
   FilePlus2,
   MessageSquare,
   ReceiptText,
+  Bot,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/files/queries";
 import { useLang, useTx } from "@/lib/i18n";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function FilesShell() {
   const { data: me } = useSuspenseQuery(meQuery());
@@ -91,6 +93,13 @@ export default function FilesShell() {
       show: me?.isStaff ?? false,
     },
     {
+      to: "/files/agents",
+      label: tx("وكلاء فوندري", "Foundry Agents"),
+      icon: Bot,
+      exact: false,
+      show: true,
+    },
+    {
       to: "/files/shares",
       label: tx("المشاركات", "Shares"),
       icon: Share2,
@@ -141,6 +150,7 @@ export default function FilesShell() {
           >
             <Back className="w-3.5 h-3.5" /> {tx("البوابة", "Gateway")}
           </Link>
+          <ThemeToggle className="rounded-lg" />
           <button
             onClick={() => setLang(lang === "ar" ? "en" : "ar")}
             className="h-9 px-3 rounded-lg border border-border bg-secondary/30 text-sm font-semibold hover:border-primary/60 hover:text-primary transition-colors"

@@ -10,6 +10,7 @@ import {
   ArrowRight,
   FolderOpen,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 type Provider = {
   id: string;
@@ -69,12 +70,15 @@ export default function Storage() {
             </h1>
             <p className="text-sm text-muted-foreground mt-1">كل مساحات التخزين في واجهة واحدة</p>
           </div>
-          <Link
-            to="/"
-            className="text-sm text-primary inline-flex items-center gap-1 hover:underline"
-          >
-            <ArrowRight className="w-4 h-4" /> البوابة
-          </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link
+              to="/"
+              className="text-sm text-primary inline-flex items-center gap-1 hover:underline"
+            >
+              <ArrowRight className="w-4 h-4" /> البوابة
+            </Link>
+          </div>
         </div>
       </header>
 
