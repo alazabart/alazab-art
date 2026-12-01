@@ -42,7 +42,15 @@ describe("File gallery, Documents Module & WhatsApp routes", () => {
     ["/files/shares", "/_authenticated/files/shares"],
     ["/files/archive", "/_authenticated/files/archive"],
     ["/files/users", "/_authenticated/files/users"],
+    ["/files/sign", "/_authenticated/files/sign/"],
+    ["/files/sign/new", "/_authenticated/files/sign/new"],
+    ["/files/sign/doc1", "/_authenticated/files/sign/$docId/"],
+    ["/files/sign/doc1/edit", "/_authenticated/files/sign/$docId/edit"],
+    ["/files/agents", "/_authenticated/files/agents"],
     ["/share/abc", "/share/$token"],
+    ["/sign/tok123", "/sign/$token"],
+    ["/verify", "/verify/"],
+    ["/verify/CODE1", "/verify/$code"],
   ])("matches a page for %s", (path, routeId) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes(path).at(-1)?.routeId).toBe(routeId);

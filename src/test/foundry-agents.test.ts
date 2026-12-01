@@ -3,9 +3,11 @@ import {
   DEFAULT_BOT_BUTTON_CONFIG,
   DEFAULT_FOUNDRY_AGENTS,
   buildSimpleBotSnippet,
+  findBuiltInFoundryAgent,
   isSafeFoundryEndpoint,
   isValidFoundryIdentifier,
 } from "@/lib/foundry/agents";
+import { checkPublicBotRateLimit, runPublicFoundryBotTurn } from "@/lib/foundry/chat.server";
 
 describe("Foundry multi-agent & simple bot button helpers", () => {
   it("provides a populated default multi-agent Foundry roster", () => {
@@ -58,5 +60,36 @@ describe("Foundry multi-agent & simple bot button helpers", () => {
     expect(snippet).not.toContain("<ALAZAB>");
     expect(snippet).toContain("&lt;ALAZAB&gt;");
     expect(snippet).toContain("&quot;الذكي&quot;");
+  });
+
+  it("resolves built-in public bot agents and rejects unknown custom IDs on public turns", async () => {
+    expect(findBuiltInFoundryAgent("alazab-orchestrator")?.id).toBe("alazab-orchestrator");
+    expect(findBuiltInFoundryAgent("foundry-support-agent")?.id).toBe("foundry-support-agent");
+    expect(findBuiltInFoundryAgent("unknown-custom-agent")).toBeUndefined();
+
+    const rejected = await runPublicFoundryBotTurn({
+      request: undefined,
+      agentId: "unknown-custom-agent",
+      messages: [{ role: "user", content: "مرحبا" }],
+      lang: "ar",
+    });
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) {
+      expect(rejected.code).toBe("invalid");
+    }
+  });
+
+  it("enforces sliding-window rate limits per client on the public bot endpoint", () => {
+    const testKey = `test-client-${Date.now()}`;
+    const baseTime = 1_700_000_000_000;
+    for (let i = 0; i < 20; i++) {
+      expect(checkPublicBotRateLimit(testKey, baseTime + i * 1000).allowed).toBe(true);
+    }
+    const blocked = checkPublicBotRateLimit(testKey, baseTime + 25_000);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSec).toBeGreaterThan(0);
+
+    // Allowed again after the 10-minute window passes
+    expect(checkPublicBotRateLimit(testKey, baseTime + 11 * 60 * 1000).allowed).toBe(true);
   });
 });

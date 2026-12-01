@@ -1,14 +1,14 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
 User-agent: *
 Allow: /
+Allow: /portfolio
+Allow: /verify
+Allow: /storage
+Allow: /settings
+Disallow: /files/
+Disallow: /azdocs/
+Disallow: /auth
+Disallow: /share/
+Disallow: /sign/
+Disallow: /api/
+
+Sitemap: https://alazab.art/sitemap.xml

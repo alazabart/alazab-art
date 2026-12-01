@@ -192,6 +192,16 @@ export const DEFAULT_BOT_BUTTON_CONFIG: SimpleBotButtonConfig = {
 };
 
 /**
+ * Looks up a built-in server-trusted Foundry agent profile by ID.
+ * Used by the public bot endpoint so unauthenticated callers can only invoke allowlisted agents.
+ */
+export function findBuiltInFoundryAgent(agentId: string): FoundryAgentProfile | undefined {
+  const trimmed = agentId.trim();
+  if (!trimmed) return undefined;
+  return DEFAULT_FOUNDRY_AGENTS.find((agent) => agent.id === trimmed);
+}
+
+/**
  * Strictly validates an Azure AI Foundry agent ID or model deployment identifier.
  * Rejects path traversal, slashes, query strings, and whitespace.
  */

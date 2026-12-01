@@ -4,21 +4,24 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpLeft,
+  Bot,
   Box,
   Building2,
   CheckCircle2,
   Clock3,
+  Download,
   DraftingCompass,
   FileCheck2,
   FilePlus2,
   FileText,
   Files,
-  Download,
   FolderKanban,
   MessageSquare,
   Package,
+  PenTool,
   Plus,
-  Sparkles,
+  ReceiptText,
+  ShieldCheck,
 } from "lucide-react";
 import { useLang, useTx } from "@/lib/i18n";
 import { approvalsQuery, documentsQuery, meQuery, projectsQuery } from "@/lib/files/queries";
@@ -43,13 +46,23 @@ export default function FilesHome() {
   const { data: projects } = useSuspenseQuery(projectsQuery());
   const { data: docs } = useSuspenseQuery(documentsQuery());
   const { data: approvals } = useSuspenseQuery(approvalsQuery());
+
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
   const pending = approvals.filter((approval) => approval.status === "pending");
   const myPending = pending.filter((approval) => approval.reviewer_id === me?.id);
   const approved = docs.filter((doc) => doc.status === "approved").length;
-  const name = me?.profile?.full_name?.split(" ")[0] ?? "";
+  const firstName = me?.profile?.full_name?.split(" ")[0] ?? "";
   const activeProjects = projects.filter((project) => project.status === "active");
   const latestProjects = projects.slice(0, 3);
+  const isStaff = me?.isStaff ?? false;
+
+  const todayFormatted = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(new Date());
+
   const exportProjectReport = () => {
     const blob = new Blob([createProjectReportCsv(projects, approvals, lang)], {
       type: "text/csv;charset=utf-8",
@@ -64,149 +77,236 @@ export default function FilesHome() {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
+
   const stats = [
     {
       label: tx("المشروعات النشطة", "Active projects"),
       value: activeProjects.length,
+      sub: tx(`من إجمالي ${projects.length}`, `of ${projects.length} total`),
       icon: FolderKanban,
       to: "/files/projects" as const,
     },
     {
       label: tx("إجمالي الملفات", "Total files"),
       value: docs.length,
+      sub: tx("مخططات ومستندات", "Drawings & documents"),
       icon: Files,
       to: "/files/gallery" as const,
     },
     {
       label: tx("ملفات معتمدة", "Approved files"),
       value: approved,
+      sub: tx("جاهزة للتسليم", "Released & verified"),
       icon: CheckCircle2,
       to: "/files/gallery" as const,
     },
     {
-      label: tx("بانتظار الاعتماد", "Awaiting approval"),
+      label: tx("بانتظار الاعتماد", "Pending approvals"),
       value: pending.length,
+      sub: myPending.length
+        ? tx(`${myPending.length} بانتظار قرارك`, `${myPending.length} assigned to you`)
+        : tx("لا توجد مهام معلقة لك", "None assigned to you"),
       icon: Clock3,
       to: "/files/approvals" as const,
     },
   ];
 
+  const productivityTools = [
+    {
+      id: "docs",
+      to: "/files/docs",
+      icon: FileText,
+      title: tx("مركز المستندات", "Document Center"),
+      desc: tx("25 قالبًا هندسيًا وإداريًا وماليًا", "25 engineering, admin & financial templates"),
+      show: true,
+    },
+    {
+      id: "sign",
+      to: "/files/sign",
+      icon: PenTool,
+      title: tx("توقيع المستندات AZ-SIGN", "AZ-SIGN E-Signature"),
+      desc: tx("توقيع PDF متعدد الأطراف ورمز QR", "Multi-party PDF signing & QR seal"),
+      show: isStaff,
+    },
+    {
+      id: "projects",
+      to: "/files/projects",
+      icon: FolderKanban,
+      title: tx("إدارة المشروعات", "Projects & Folders"),
+      desc: tx(`${projects.length} مشروع مسجّل بالمنصة`, `${projects.length} registered projects`),
+      show: true,
+    },
+    {
+      id: "approvals",
+      to: "/files/approvals",
+      icon: FileCheck2,
+      title: tx("المراجعات والاعتمادات", "Reviews & Approvals"),
+      desc: tx(`${pending.length} طلب قيد المراجعة`, `${pending.length} awaiting decision`),
+      show: true,
+    },
+    {
+      id: "daftra",
+      to: "/azdocs",
+      icon: ReceiptText,
+      title: tx("فواتير وعروض دفترة", "Daftra Invoices"),
+      desc: tx("مزامنة وطباعة فواتير A4 رسمية", "Sync & print official A4 sales docs"),
+      show: isStaff,
+    },
+    {
+      id: "whatsapp",
+      to: "/files/whatsapp",
+      icon: MessageSquare,
+      title: tx("محادثات واتساب", "WhatsApp Staff Inbox"),
+      desc: tx("الرد المباشر على العملاء وقوالب Meta", "Live client threads & Meta templates"),
+      show: isStaff,
+    },
+    {
+      id: "agents",
+      to: "/files/agents",
+      icon: Bot,
+      title: tx("وكلاء فوندري للذكاء", "Foundry AI Agents"),
+      desc: tx("مساعدون متخصصون للتحليل والصياغة", "Specialized multi-agent AI workspace"),
+      show: true,
+    },
+    {
+      id: "verify",
+      to: "/verify",
+      icon: ShieldCheck,
+      title: tx("التحقق من مستند", "Document Verification"),
+      desc: tx("فحص رمز التحقق أو بصمة SHA-256", "Verify by code or PDF SHA-256 hash"),
+      show: true,
+    },
+  ].filter((tool) => tool.show);
+
   return (
-    <div className="mx-auto max-w-[1500px] space-y-8">
-      <section
-        className="relative isolate min-h-[260px] overflow-hidden rounded-[28px] border border-white/10 bg-primary-dark bg-cover bg-center px-6 py-7 sm:px-9 sm:py-9 lg:min-h-[300px]"
-        style={{
-          backgroundImage:
-            "linear-gradient(90deg, rgba(3,9,36,.96) 0%, rgba(3,9,36,.84) 48%, rgba(3,9,36,.2) 100%), url('/images/alazab-workspace-hero.png')",
-        }}
-        aria-labelledby="files-home-title"
-      >
-        <div className="absolute inset-y-0 start-0 w-1.5 bg-primary" aria-hidden="true" />
-        <div className="relative flex min-h-[210px] max-w-2xl flex-col items-start justify-center gap-5 lg:min-h-[220px]">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs text-white/85 backdrop-blur-sm">
-            <Sparkles className="size-3.5 text-primary" />
-            {tx("مساحة العمل الرقمية لشركة العزب", "ALAZAB project workspace")}
-          </span>
-          <div>
-            <h1
-              id="files-home-title"
-              className="text-3xl font-bold leading-tight text-white sm:text-4xl"
-            >
-              {tx("كل مشروع. كل ملف. في مكان واحد.", "Every project. Every file. One place.")}
-            </h1>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-white/75 sm:text-base">
-              {tx(
-                `مرحبًا${name ? `، ${name}` : ""} — نظّم المخططات والمستندات، تابع الاعتمادات، وشارك الملفات مع فريقك وعملائك بأمان.`,
-                `Welcome${name ? `, ${name}` : ""} — organize drawings, track approvals, and share project files with your team and clients.`,
-              )}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button asChild size="lg" className="font-semibold">
-              <Link to="/files/docs">
-                <FileText data-icon="inline-start" /> {tx("مركز المستندات", "Documents Center")}
+    <div className="mx-auto max-w-[1440px] space-y-8">
+      {/* Executive Command Header */}
+      <section className="flex flex-col gap-5 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1.5">
+          <p className="text-xs text-muted-foreground">{todayFormatted}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+            {tx(
+              `مرحبًا${firstName ? `، ${firstName}` : ""} — لوحة القيادة الإنتاجية`,
+              `Welcome${firstName ? `, ${firstName}` : ""} — Productivity Workspace`,
+            )}
+          </h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            {tx(
+              "تابع المشروعات والملفات، أنشئ المستندات ووقّعها إلكترونيًا، وأدر الاعتمادات والتواصل مع العملاء من مساحة عمل واحدة.",
+              "Manage projects and files, author and e-sign documents, and handle approvals and client communications in one workspace.",
+            )}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {isStaff ? (
+            <>
+              <Button asChild className="h-10 font-semibold whitespace-nowrap">
+                <Link to="/files/docs/create" search={{}}>
+                  <FilePlus2 className="size-4" aria-hidden="true" />
+                  <span>{tx("إنشاء مستند", "Create Document")}</span>
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="h-10 whitespace-nowrap">
+                <Link to="/files/sign/new">
+                  <PenTool className="size-4" aria-hidden="true" />
+                  <span>{tx("توقيع PDF", "Sign PDF")}</span>
+                </Link>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 whitespace-nowrap"
+                onClick={exportProjectReport}
+                disabled={projects.length === 0}
+              >
+                <Download className="size-4" aria-hidden="true" />
+                <span>{tx("تقرير CSV", "Export CSV")}</span>
+              </Button>
+            </>
+          ) : (
+            <Button asChild className="h-10 font-semibold whitespace-nowrap">
+              <Link to="/files/projects">
+                <FolderKanban className="size-4" aria-hidden="true" />
+                <span>{tx("استعراض المشروعات", "Browse Projects")}</span>
               </Link>
             </Button>
-            {me?.isStaff && (
-              <Link
-                to="/files/docs/create"
-                search={{}}
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-amber-400/50 bg-amber-400/15 px-4 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/25"
-              >
-                <FilePlus2 className="size-4" />
-                {tx("إنشاء مستند جديد", "Create Document")}
-              </Link>
-            )}
-            <Link
-              to="/files/projects"
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-medium text-white transition-colors hover:bg-white/10"
-            >
-              {tx("استكشف المشروعات", "Explore projects")} <Arrow className="size-4" />
-            </Link>
-          </div>
+          )}
         </div>
       </section>
 
+      {/* 4-Column Tabular KPI Strip */}
       <section
-        aria-label={tx("ملخص مساحة العمل", "Workspace overview")}
+        aria-label={tx("ملخص الأداء", "Workspace metrics")}
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
-        {stats.map((stat) => (
-          <Link
-            key={stat.label}
-            to={stat.to}
-            className="group flex items-center gap-4 rounded-2xl border border-border/80 bg-card/70 p-4 transition-colors hover:border-primary/50 hover:bg-card sm:p-5"
-          >
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-              <stat.icon className="size-5" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-2xl font-bold leading-none tabular-nums">
-                {stat.value}
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Link
+              key={stat.label}
+              to={stat.to}
+              className="group flex items-start justify-between gap-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
+            >
+              <div className="min-w-0">
+                <span className="block text-xs font-medium text-muted-foreground">
+                  {stat.label}
+                </span>
+                <span className="mt-2 block text-3xl font-bold leading-none tabular-nums text-foreground">
+                  {stat.value}
+                </span>
+                <span className="mt-2 block truncate text-xs text-muted-foreground">
+                  {stat.sub}
+                </span>
+              </div>
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <Icon className="size-5" aria-hidden="true" />
               </span>
-              <span className="mt-1.5 block truncate text-xs text-muted-foreground">
-                {stat.label}
-              </span>
-            </span>
-            <ArrowUpLeft
-              className="ms-auto size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
-              aria-hidden="true"
-            />
-          </Link>
-        ))}
+            </Link>
+          );
+        })}
       </section>
 
-      {me?.isStaff && (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card/60 p-4 sm:p-5">
-          <div className="min-w-0">
-            <h2 className="font-semibold">
-              {tx("تقرير متابعة المشروعات", "Project activity report")}
-            </h2>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              {tx(
-                "نزّل ملخصًا بالمشروعات والملفات والاعتمادات المعلقة المتاحة لحسابك.",
-                "Download a summary of projects, files, and pending approvals available to your account.",
-              )}
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={exportProjectReport}
-            disabled={projects.length === 0}
-          >
-            <Download data-icon="inline-start" aria-hidden="true" />
-            {tx("تنزيل CSV", "Download CSV")}
-          </Button>
-        </section>
-      )}
+      {/* Productivity Tools Launcher */}
+      <section aria-labelledby="tools-launcher-heading">
+        <SectionHeading title={tx("أدوات مساحة العمل", "Workspace Tools")} />
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {productivityTools.map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <Link
+                key={tool.id}
+                to={tool.to as never}
+                className="group flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/55"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="grid size-9 place-items-center rounded-lg bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <ArrowUpLeft
+                    className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-foreground group-hover:text-primary">
+                    {tool.title}
+                  </div>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{tool.desc}</p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
+      {/* Active Work Split: Projects & Recent Files + Side Rail */}
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-8">
           <section>
             <SectionHeading
               title={tx("المشروعات الأخيرة", "Recent projects")}
-              actionLabel={tx("عرض كل المشروعات", "All projects")}
+              actionLabel={tx("كل المشروعات", "All projects")}
               to="/files/projects"
             />
             {latestProjects.length ? (
@@ -216,47 +316,38 @@ export default function FilesHome() {
                     key={project.id}
                     to="/files/projects/$projectId"
                     params={{ projectId: project.id }}
-                    className="group flex min-h-36 flex-col rounded-2xl border border-border/80 bg-card/65 p-4 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:bg-card"
+                    className="group flex min-h-36 flex-col rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/55"
                   >
-                    <span className="flex items-center justify-between gap-3">
-                      <span className="grid size-10 place-items-center rounded-xl bg-secondary text-primary">
-                        <Building2 className="size-5" />
+                    <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+                      <span className="font-mono text-[11px] font-semibold text-primary">
+                        {project.code || "PRJ"}
                       </span>
-                      <span className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground">
-                        {labelOf(PROJECT_STATUSES, project.status, lang)}
-                      </span>
-                    </span>
-                    <span className="mt-4 min-w-0">
-                      {project.code && (
-                        <span className="block font-mono text-[10px] tracking-wider text-primary">
-                          {project.code}
-                        </span>
-                      )}
-                      <span className="mt-1 block truncate font-semibold group-hover:text-primary">
+                      <span>{labelOf(PROJECT_STATUSES, project.status, lang)}</span>
+                    </div>
+                    <div className="mt-3 min-w-0">
+                      <div className="truncate font-semibold text-foreground group-hover:text-primary">
                         {project.name}
-                      </span>
-                    </span>
-                    <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs text-muted-foreground">
-                      <span>
+                      </div>
+                      <div className="mt-1 truncate text-xs text-muted-foreground">
+                        {project.client_name || tx("مشروع العزب", "Alazab project")}
+                      </div>
+                    </div>
+                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                      <span className="tabular-nums">
                         {project.docCount} {tx("ملف", "files")}
                       </span>
-                      <span className="inline-flex items-center gap-1">
-                        {project.client_name || tx("مشروع العزب", "Alazab project")}{" "}
-                        <Arrow className="size-3.5" />
-                      </span>
-                    </span>
+                      <Arrow className="size-3.5 transition-transform group-hover:text-primary" />
+                    </div>
                   </Link>
                 ))}
-                {me?.isStaff && (
+                {isStaff && (
                   <Link
                     to="/files/projects"
-                    className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-background/30 p-4 text-center text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
+                    className="flex min-h-36 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-border bg-card/40 p-4 text-center text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
                   >
-                    <span className="grid size-10 place-items-center rounded-full bg-secondary">
-                      <Plus className="size-5" />
-                    </span>
+                    <Plus className="size-5" aria-hidden="true" />
                     <span className="text-sm font-medium">
-                      {tx("افتح إدارة المشروعات", "Open project management")}
+                      {tx("فتح إدارة المشروعات", "Manage projects")}
                     </span>
                   </Link>
                 )}
@@ -275,8 +366,8 @@ export default function FilesHome() {
 
           <section>
             <SectionHeading
-              title={tx("أحدث الملفات", "Recently updated files")}
-              actionLabel={tx("كل الملفات", "Browse all files")}
+              title={tx("أحدث الملفات المحدّثة", "Recently updated files")}
+              actionLabel={tx("تصفح المعرض", "Browse gallery")}
               to="/files/gallery"
             />
             {docs.length ? (
@@ -286,7 +377,7 @@ export default function FilesHome() {
                 icon={<Files className="size-6" />}
                 title={tx("لا توجد ملفات بعد", "No files yet")}
                 body={
-                  me?.isStaff
+                  isStaff
                     ? tx(
                         "أنشئ مشروعًا ثم ارفع المخططات والمستندات داخله.",
                         "Create a project, then upload drawings and documents into it.",
@@ -301,98 +392,36 @@ export default function FilesHome() {
           </section>
         </div>
 
+        {/* Right/End Contextual Rail */}
         <aside className="space-y-8">
           <section>
-            <SectionHeading title={tx("تصفح حسب النوع", "Browse by category")} />
-            <div className="overflow-hidden rounded-2xl border border-border/80 bg-card/60">
-              {CATEGORY_CARDS.map((category, index) => {
+            <SectionHeading title={tx("تصفح حسب النوع", "Browse by type")} />
+            <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+              {CATEGORY_CARDS.map((category) => {
                 const count = docs.filter((doc) => doc.doc_type === category.id).length;
+                const Icon = category.icon;
                 return (
                   <Link
                     key={category.id}
                     to="/files/gallery"
                     search={{ type: category.id }}
-                    className={`group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/60 ${index ? "border-t border-border/60" : ""}`}
+                    className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/60"
                   >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-primary group-hover:bg-primary group-hover:text-primary-foreground">
-                      <category.icon className="size-4" />
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+                      <Icon className="size-4" aria-hidden="true" />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">
-                        {lang === "ar" ? category.ar : category.en}
-                      </span>
-                      <span className="block text-[11px] text-muted-foreground">
-                        {count} {tx("ملف", "files")}
-                      </span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                      {lang === "ar" ? category.ar : category.en}
                     </span>
-                    <Arrow className="size-3.5 text-muted-foreground" />
+                    <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                      {count}
+                    </span>
+                    <Arrow className="size-3.5 text-muted-foreground" aria-hidden="true" />
                   </Link>
                 );
               })}
             </div>
           </section>
-
-          {me?.isStaff && (
-            <div className="space-y-3">
-              <Link
-                to="/files/docs"
-                className="group block rounded-2xl border border-primary/25 bg-primary/5 p-5 transition-colors hover:border-primary/50 hover:bg-primary/10"
-              >
-                <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                  <FileText className="size-5" />
-                </span>
-                <span className="mt-4 block font-semibold">
-                  {tx("مديول المستندات — ALAZAB ART", "ALAZAB ART Documents")}
-                </span>
-                <span className="mt-1 block text-xs leading-6 text-muted-foreground">
-                  {tx(
-                    "25 قالبًا جاهزًا عبر 12 تصنيفًا مع معاينة حية وتصدير PDF وDOCX وXLSX.",
-                    "25 templates across 12 lifecycle categories with live preview and PDF/DOCX/XLSX export.",
-                  )}
-                </span>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                  {tx("فتح مركز المستندات", "Open Document Center")} <Arrow className="size-3.5" />
-                </span>
-              </Link>
-
-              <Link
-                to="/azdocs"
-                className="group block rounded-2xl border border-border bg-card/70 p-4 transition-colors hover:border-primary/50"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-sm">
-                    {tx("فواتير وعروض أسعار دفترة", "Daftra Invoices & Quotes")}
-                  </span>
-                  <Arrow className="size-4 text-primary" />
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {tx(
-                    "مزامنة وطباعة فواتير دفترة بهوية ALAZAB ART.",
-                    "Sync & print Daftra sales documents.",
-                  )}
-                </p>
-              </Link>
-
-              <Link
-                to="/files/whatsapp"
-                className="group block rounded-2xl border border-border bg-card/70 p-4 transition-colors hover:border-primary/50"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 font-semibold text-sm">
-                    <MessageSquare className="size-4 text-emerald-500" />
-                    {tx("صندوق محادثات واتساب", "WhatsApp Staff Inbox")}
-                  </span>
-                  <Arrow className="size-4 text-primary" />
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {tx(
-                    "الرد المباشر على العملاء وإدارة قوالب Meta.",
-                    "Live customer replies & Meta templates.",
-                  )}
-                </p>
-              </Link>
-            </div>
-          )}
 
           {myPending.length > 0 && (
             <section>
@@ -401,8 +430,8 @@ export default function FilesHome() {
                 actionLabel={tx("كل الاعتمادات", "All approvals")}
                 to="/files/approvals"
               />
-              <ul className="overflow-hidden rounded-2xl border border-border/80 bg-card/60">
-                {myPending.slice(0, 4).map((approval, index) => {
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                {myPending.slice(0, 5).map((approval) => {
                   const doc = approval.document as {
                     id: string;
                     title: string;
@@ -410,22 +439,23 @@ export default function FilesHome() {
                   } | null;
                   if (!doc) return null;
                   return (
-                    <li key={approval.id} className={index ? "border-t border-border/60" : ""}>
+                    <li key={approval.id}>
                       <Link
                         to="/files/documents/$documentId"
                         params={{ documentId: doc.id }}
-                        className="block p-4 transition-colors hover:bg-secondary/40"
+                        className="block p-3.5 transition-colors hover:bg-secondary/50"
                       >
-                        <span className="flex items-start gap-3">
-                          <FileCheck2 className="mt-0.5 size-4 shrink-0 text-primary" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-medium">{doc.title}</span>
-                            <span className="mt-1 block truncate text-[11px] text-muted-foreground">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-medium text-foreground">
+                              {doc.title}
+                            </div>
+                            <div className="mt-1 truncate text-xs text-muted-foreground">
                               {doc.project?.name} · {formatDate(approval.created_at, lang)}
-                            </span>
-                          </span>
+                            </div>
+                          </div>
                           <StatusBadge status={approval.status} kind="approval" />
-                        </span>
+                        </div>
                       </Link>
                     </li>
                   );
@@ -451,15 +481,15 @@ function SectionHeading({
   const { dir } = useLang();
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-base font-semibold text-foreground">{title}</h2>
       {actionLabel && to && (
         <Link
           to={to}
-          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline whitespace-nowrap"
         >
-          {actionLabel}
-          <Arrow className="size-3.5" />
+          <span>{actionLabel}</span>
+          <Arrow className="size-3.5" aria-hidden="true" />
         </Link>
       )}
     </div>

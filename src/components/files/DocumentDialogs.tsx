@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Copy, FileUp, Loader2 } from "lucide-react";
+import { Check, Copy, FileUp, Loader2, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { sendWANotificationFn } from "@/lib/whatsapp/notifications.functions";
 import {
   Dialog,
   DialogContent,
@@ -250,6 +251,8 @@ export function DecisionDialog({
   const tx = useTx();
   const refresh = useRefresh();
   const [note, setNote] = useState("");
+  const [notifyWa, setNotifyWa] = useState(false);
+  const [waPhone, setWaPhone] = useState("");
   const [busy, setBusy] = useState(false);
 
   const title =
@@ -259,24 +262,76 @@ export function DecisionDialog({
         ? tx("رفض الإصدار", "Reject revision")
         : tx("طلب تعديلات", "Request changes");
 
+  const statusLabelAr =
+    decision === "approved"
+      ? "معتمد (APPROVED)"
+      : decision === "rejected"
+        ? "مرفوض (REJECTED)"
+        : "مطلوب تعديلات";
+
   async function submit() {
     setBusy(true);
     const { data, error } = await supabase
       .from("approvals")
       .update({ status: decision, decision_note: note.trim() || null })
       .eq("id", approvalId)
-      .select("id");
-    setBusy(false);
+      .select(
+        "id, document:documents(title, doc_number), version:document_versions(revision_label)",
+      );
     if (error) {
+      setBusy(false);
       toast.error(error.message);
       return;
     }
     if (!data || data.length === 0) {
+      setBusy(false);
       toast.error(tx("ليست لديك صلاحية البت في هذا الطلب", "You can't decide on this request"));
       return;
     }
-    toast.success(tx("تم تسجيل القرار", "Decision recorded"));
+
+    if (notifyWa && waPhone.trim()) {
+      const row = data[0] as {
+        document?: { title?: string; doc_number?: string | null } | null;
+        version?: { revision_label?: string | null } | null;
+      };
+      try {
+        const waRes = await sendWANotificationFn({
+          data: {
+            event: "approval_decision",
+            phone: waPhone.trim(),
+            variables: {
+              status_label: statusLabelAr,
+              doc_title: row.document?.title || "مستند مشروع",
+              revision: row.version?.revision_label || "—",
+              note: note.trim() || "لا توجد ملاحظات إضافية",
+            },
+            trigger: "manual",
+            refId: row.document?.doc_number || approvalId.slice(0, 8),
+          },
+        });
+        if (waRes.status === "sent") {
+          toast.success(
+            tx("تم تسجيل القرار وإرسال إشعار واتساب", "Decision saved & WhatsApp sent"),
+          );
+        } else {
+          toast.warning(
+            waRes.error ||
+              tx("تم تسجيل القرار ولكن تعذر إرسال إشعار واتساب", "Decision saved; WhatsApp failed"),
+          );
+        }
+      } catch {
+        toast.warning(
+          tx("تم تسجيل القرار ولكن تعذر إرسال إشعار واتساب", "Decision saved; WhatsApp failed"),
+        );
+      }
+    } else {
+      toast.success(tx("تم تسجيل القرار", "Decision recorded"));
+    }
+
+    setBusy(false);
     setNote("");
+    setNotifyWa(false);
+    setWaPhone("");
     await refresh();
     onOpenChange(false);
   }
@@ -295,6 +350,27 @@ export function DecisionDialog({
             required={decision !== "approved"}
           />
         </Field>
+        <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3">
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-primary"
+              checked={notifyWa}
+              onChange={(e) => setNotifyWa(e.target.checked)}
+            />
+            <MessageCircle className="size-3.5 text-emerald-600" />
+            {tx("إرسال إشعار بالقرار عبر واتساب Cloud API", "Send decision via WhatsApp Cloud API")}
+          </label>
+          {notifyWa && (
+            <input
+              dir="ltr"
+              value={waPhone}
+              onChange={(e) => setWaPhone(e.target.value)}
+              placeholder="201012345678"
+              className={`${inputCls} font-mono text-xs`}
+            />
+          )}
+        </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {tx("إلغاء", "Cancel")}
@@ -331,11 +407,14 @@ export function ShareDialog({
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [waPhone, setWaPhone] = useState("");
+  const [sendingWa, setSendingWa] = useState(false);
 
   useEffect(() => {
     if (open) {
       setLink(null);
       setCopied(false);
+      setWaPhone("");
     }
   }, [open]);
 
@@ -371,6 +450,40 @@ export function ShareDialog({
     toast.success(tx("تم نسخ الرابط", "Link copied"));
   }
 
+  async function sendLinkWhatsApp() {
+    if (!link || !waPhone.trim()) return;
+    setSendingWa(true);
+    try {
+      const res = await sendWANotificationFn({
+        data: {
+          event: "share_link_created",
+          phone: waPhone.trim(),
+          recipientName: recipient.trim() || null,
+          variables: {
+            recipient_name: recipient.trim() || "عميلنا العزيز",
+            doc_title: tx("مستند مشترك عبر بوابة العزب", "ALAZAB Shared Document"),
+            link,
+            note: note.trim() || "رابط وصول مؤقت للملف",
+          },
+          trigger: "manual",
+          refId: documentId.slice(0, 8),
+        },
+      });
+      if (res.status === "sent") {
+        toast.success(
+          tx("تم إرسال رابط المشاركة عبر واتساب بنجاح", "Share link sent via WhatsApp"),
+        );
+        setWaPhone("");
+      } else {
+        toast.error(res.error || tx("تعذر إرسال رابط المشاركة", "WhatsApp send failed"));
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : tx("تعذر الإرسال", "Send failed"));
+    } finally {
+      setSendingWa(false);
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -396,6 +509,30 @@ export function ShareDialog({
               <Button onClick={copy} variant="secondary">
                 {copied ? <Check /> : <Copy />}
               </Button>
+            </div>
+            <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold">
+                <MessageCircle className="size-3.5 text-emerald-600" />
+                {tx("إرسال الرابط مباشرة عبر واتساب", "Send link directly via WhatsApp")}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  dir="ltr"
+                  value={waPhone}
+                  onChange={(e) => setWaPhone(e.target.value)}
+                  placeholder="201012345678"
+                  className={`${inputCls} font-mono text-xs`}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={!waPhone.trim() || sendingWa}
+                  onClick={() => void sendLinkWhatsApp()}
+                >
+                  {sendingWa && <Loader2 className="animate-spin" />}
+                  {tx("إرسال", "Send")}
+                </Button>
+              </div>
             </div>
             <DialogFooter>
               <Button onClick={() => onOpenChange(false)}>{tx("تم", "Done")}</Button>

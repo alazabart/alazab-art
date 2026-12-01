@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 // Daftra calls this when an invoice / estimate is created or edited:
-//   https://azabart.lovable.app/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>
+//   https://alazab.art/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>
 // Without a document id in the payload (or for a scheduler) it re-syncs the newest documents.
 
 function findId(v: unknown, depth = 0): string | null {
@@ -43,7 +43,8 @@ async function handle(request: Request) {
   }
   const sync = await import("@/lib/azdocs/sync.server");
   const text = JSON.stringify(payload ?? {}).toLowerCase();
-  const kind = text.includes("estimate") || url.searchParams.get("kind") === "quote" ? "quote" : "invoice";
+  const kind =
+    text.includes("estimate") || url.searchParams.get("kind") === "quote" ? "quote" : "invoice";
   const id = findId(payload) ?? url.searchParams.get("id");
   try {
     if (id && /^\d{1,12}$/.test(id)) {
@@ -61,5 +62,7 @@ async function handle(request: Request) {
 }
 
 export const Route = createFileRoute("/api/public/daftra-webhook")({
-  server: { handlers: { POST: ({ request }) => handle(request), GET: ({ request }) => handle(request) } },
+  server: {
+    handlers: { POST: ({ request }) => handle(request), GET: ({ request }) => handle(request) },
+  },
 });

@@ -1,12 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { MessageSquare, RefreshCw, Plus, Trash2, UploadCloud, FileText, Lock } from "lucide-react";
+import {
+  BellRing,
+  MessageSquare,
+  RefreshCw,
+  Plus,
+  Trash2,
+  UploadCloud,
+  FileText,
+  Lock,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTx } from "@/lib/i18n";
 import { meQuery } from "@/lib/files/queries";
 import { extractTemplateParts } from "@/lib/whatsapp/templates";
 import { WAInbox } from "@/components/whatsapp/WAInbox";
+import { WANotificationsPanel } from "@/components/whatsapp/WANotificationsPanel";
 import {
   EmptyState,
   Field,
@@ -22,7 +32,7 @@ export function WhatsAppInboxPage() {
   const qc = useQueryClient();
   const { data: me } = useQuery(meQuery());
 
-  const [tab, setTab] = useState<"inbox" | "templates">("inbox");
+  const [tab, setTab] = useState<"inbox" | "notifications" | "templates">("inbox");
 
   // Template composer state
   const [tplName, setTplName] = useState("");
@@ -180,6 +190,18 @@ export function WhatsAppInboxPage() {
             </button>
             <button
               type="button"
+              onClick={() => setTab("notifications")}
+              className={`inline-flex h-8 items-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap transition ${
+                tab === "notifications"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground"
+              }`}
+            >
+              <BellRing className="size-3.5" />
+              {tx("الإشعارات التلقائية", "Auto Notifications")}
+            </button>
+            <button
+              type="button"
               onClick={() => setTab("templates")}
               className={`inline-flex h-8 items-center gap-2 rounded-md px-3 text-xs font-medium whitespace-nowrap transition ${
                 tab === "templates" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
@@ -194,6 +216,8 @@ export function WhatsAppInboxPage() {
 
       {tab === "inbox" ? (
         <WAInbox onManageTemplates={() => setTab("templates")} />
+      ) : tab === "notifications" ? (
+        <WANotificationsPanel accounts={accounts} templates={templates} userId={me?.id} />
       ) : (
         /* Templates & Accounts Tab */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">

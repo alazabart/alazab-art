@@ -15,6 +15,7 @@ dist-ssr
 .tanstack/**
 .nitro
 *.local
+.azsign-data/
 
 # Wrangler / Cloudflare
 .wrangler/

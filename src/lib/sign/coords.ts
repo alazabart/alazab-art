@@ -1,16 +1,34 @@
 // Field positions are kept in PDF points relative to the original page,
 // never in screen pixels, so they stay exact at any zoom or screen size.
-export interface Rect { x: number; y: number; width: number; height: number }
-export interface Size { width: number; height: number }
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export interface Size {
+  width: number;
+  height: number;
+}
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
 export function screenToPdf(px: Rect, scale: number): Rect {
-  return { x: round(px.x / scale), y: round(px.y / scale), width: round(px.width / scale), height: round(px.height / scale) };
+  return {
+    x: round(px.x / scale),
+    y: round(px.y / scale),
+    width: round(px.width / scale),
+    height: round(px.height / scale),
+  };
 }
 
 export function pdfToScreen(rect: Rect, scale: number): Rect {
-  return { x: rect.x * scale, y: rect.y * scale, width: rect.width * scale, height: rect.height * scale };
+  return {
+    x: rect.x * scale,
+    y: rect.y * scale,
+    width: rect.width * scale,
+    height: rect.height * scale,
+  };
 }
 
 export const MIN_FIELD_SIZE = 10;

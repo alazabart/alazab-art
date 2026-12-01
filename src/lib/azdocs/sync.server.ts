@@ -25,7 +25,8 @@ export function toInvoiceRow(kind: SalesKind, data: Raw) {
     issue_date: toIsoDate(h["date"]) || null,
     due_date: toIsoDate(h["due_date"]) || null,
     subtotal: sub === null ? null : sub - (n(h["summary_discount"]) ?? 0),
-    tax_total: total !== null && sub !== null ? total - sub + (n(h["summary_discount"]) ?? 0) : null,
+    tax_total:
+      total !== null && sub !== null ? total - sub + (n(h["summary_discount"]) ?? 0) : null,
     final_total: total,
     paid_amount: n(h["summary_paid"]),
     currency: s(h["currency_code"]) || "EGP",
@@ -79,7 +80,12 @@ export async function syncRecent(source: string, pages = 1) {
   return { processed, failed };
 }
 
-export async function logRun(source: string, processed: number, failed: number, error: string | null) {
+export async function logRun(
+  source: string,
+  processed: number,
+  failed: number,
+  error: string | null,
+) {
   const db = await admin();
   await db.from("daftra_sync_logs").insert({ source, processed, failed, error });
 }

@@ -1,0 +1,6 @@
+{
+  "name": "ALAZAB ART — شركة العزب للمقاولات",
+  "description": "المنصة الرقمية الموحدة لشركة العزب للمقاولات: البوابة العامة، معرض الأعمال والنماذج ثلاثية الأبعاد، مركز المستندات، التوقيع الإلكتروني AZ-SIGN، إشعارات واتساب، ومساحة العمل الإنتاجية.",
+  "requestFramePermissions": [],
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

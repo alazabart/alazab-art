@@ -1,17 +1,22 @@
 {
-  "name": "tanstack_start_ts",
+  "name": "alazab-art",
+  "version": "1.0.0",
   "private": true,
   "sideEffects": false,
   "type": "module",
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "build:server": "NODE_ENV=production NITRO_PRESET=node-server vite build",
+    "start:server": "NODE_ENV=production node .output/server/index.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "release:check": "tsc --noEmit && eslint . --quiet && vitest run && vite build"
   },
   "overrides": {
     "rolldown": "1.2.1"
@@ -65,6 +70,8 @@
     "embla-carousel-react": "^8.6.0",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.575.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-day-picker": "^9.14.0",

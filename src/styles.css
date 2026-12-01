@@ -1152,10 +1152,24 @@
   gap: 4mm;
 }
 .az-eng-sig-box {
+  position: relative;
   border: 0.25mm solid #d8dce8;
   border-radius: 1.2mm;
   padding: 2mm 2.5mm;
   background: #ffffff;
+  overflow: visible;
+}
+.az-eng-sig-stamp {
+  position: absolute;
+  inset-inline-end: 1.5mm;
+  top: 50%;
+  transform: translateY(-54%) rotate(-8deg);
+  width: 17mm;
+  height: 17mm;
+  object-fit: contain;
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 2;
 }
 .az-eng-sig-role {
   font-size: 7.6pt;

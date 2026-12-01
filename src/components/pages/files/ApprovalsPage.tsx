@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, StatusBadge } from "@/components/files/ui";
 import { DecisionDialog } from "@/components/files/DocumentDialogs";
 import { DocumentWorkspaceNav } from "@/components/documents/DocumentWorkspaceNav";
+import { OFFICIAL_STAMPS } from "@/lib/sign/render";
 
 type Tab = "mine" | "pending" | "decided";
 
@@ -112,7 +113,24 @@ export default function ApprovalsPage() {
                   )}
                 </div>
                 <div className="flex flex-col items-end gap-2">
-                  <StatusBadge status={a.status} kind="approval" />
+                  <div className="flex items-center gap-2.5">
+                    {(a.status === "approved" || a.status === "rejected") && (
+                      <img
+                        src={
+                          a.status === "approved"
+                            ? OFFICIAL_STAMPS.approved
+                            : OFFICIAL_STAMPS.rejected
+                        }
+                        alt={
+                          a.status === "approved"
+                            ? tx("معتمد", "Approved")
+                            : tx("مرفوض", "Rejected")
+                        }
+                        className="h-14 w-14 shrink-0 -rotate-6 object-contain"
+                      />
+                    )}
+                    <StatusBadge status={a.status} kind="approval" />
+                  </div>
                   {a.status === "pending" && (a.reviewer_id === me?.id || me?.isStaff) && (
                     <div className="flex gap-1.5">
                       <Button

@@ -1,5 +1,7 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { meQuery } from "@/lib/files/queries";
+import WorkspaceShell from "@/components/workspace/WorkspaceShell";
 
 // The session lives in browser storage, so this gate runs only in the browser.
 export const Route = createFileRoute("/_authenticated")({
@@ -11,5 +13,6 @@ export const Route = createFileRoute("/_authenticated")({
     }
     return { userId: data.user.id };
   },
-  component: () => <Outlet />,
+  loader: ({ context }) => context.queryClient.ensureQueryData(meQuery()),
+  component: WorkspaceShell,
 });

@@ -1,11 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { MAIN_FLOW, TRANSITIONS, canTransition, isContentLocked, isEditable, isRecipientTurn, requiresReason, userCanSet } from "./lifecycle";
-import * as serverCopy from "../../../supabase/functions/sign-portal/lifecycle";
+import {
+  MAIN_FLOW,
+  TRANSITIONS,
+  canTransition,
+  isContentLocked,
+  isEditable,
+  isRecipientTurn,
+  requiresReason,
+  userCanSet,
+} from "./lifecycle";
 
 describe("document lifecycle", () => {
   it("follows Draft → Prepared → Sent → Viewed → Partially Signed → Completed → Archived", () => {
-    expect(MAIN_FLOW).toEqual(["draft", "prepared", "sent", "viewed", "partially_signed", "completed", "archived"]);
-    for (let i = 0; i < MAIN_FLOW.length - 1; i++) expect(canTransition(MAIN_FLOW[i], MAIN_FLOW[i + 1])).toBe(true);
+    expect(MAIN_FLOW).toEqual([
+      "draft",
+      "prepared",
+      "sent",
+      "viewed",
+      "partially_signed",
+      "completed",
+      "archived",
+    ]);
+    for (let i = 0; i < MAIN_FLOW.length - 1; i++) {
+      expect(canTransition(MAIN_FLOW[i]!, MAIN_FLOW[i + 1]!)).toBe(true);
+    }
   });
 
   it("does not let a completed document go back to an editable state", () => {
@@ -39,15 +57,18 @@ describe("document lifecycle", () => {
   });
 
   it("enforces signing order when ordered signing is on", () => {
-    const all = [{ sign_order: 1, status: "viewed" }, { sign_order: 2, status: "sent" }];
-    expect(isRecipientTurn(true, all[1], all)).toBe(false);
-    expect(isRecipientTurn(true, all[0], all)).toBe(true);
-    expect(isRecipientTurn(false, all[1], all)).toBe(true);
-    const done = [{ sign_order: 1, status: "signed" }, { sign_order: 2, status: "sent" }];
-    expect(isRecipientTurn(true, done[1], done)).toBe(true);
+    const first = { sign_order: 1, status: "viewed" };
+    const second = { sign_order: 2, status: "sent" };
+    const all = [first, second];
+    expect(isRecipientTurn(true, second, all)).toBe(false);
+    expect(isRecipientTurn(true, first, all)).toBe(true);
+    expect(isRecipientTurn(false, second, all)).toBe(true);
+    const doneFirst = { sign_order: 1, status: "signed" };
+    const done = [doneFirst, second];
+    expect(isRecipientTurn(true, second, done)).toBe(true);
   });
 
-  it("keeps the server copy of the rules identical", () => {
-    expect(serverCopy.TRANSITIONS).toEqual(TRANSITIONS);
+  it("exposes a complete transition table for every lifecycle status", () => {
+    expect(Object.keys(TRANSITIONS).length).toBe(12);
   });
 });

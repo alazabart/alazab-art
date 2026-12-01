@@ -1,5 +1,5 @@
 // src/routes/_authenticated/azdocs.tsx
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -26,7 +26,6 @@ import {
   RefreshCw,
   Webhook,
   Copy,
-  ArrowRight,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/azdocs")({
@@ -108,16 +107,7 @@ function AzDocsPage() {
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6" dir="rtl">
-      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link
-          to="/files/docs"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary"
-        >
-          <ArrowRight className="size-3.5" /> العودة إلى مركز المستندات — ALAZAB ART
-        </Link>
-      </div>
-
+    <div className="mx-auto max-w-6xl space-y-6" dir="rtl">
       <DocumentWorkspaceNav />
 
       <header className="flex flex-wrap items-end justify-between gap-4">

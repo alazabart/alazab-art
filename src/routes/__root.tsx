@@ -26,29 +26,36 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+    <div
+      dir="rtl"
+      className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground"
+    >
+      <div className="max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#F27D16]">
+          ALAZAB ART
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <h1 className="mt-2 font-display text-xl font-bold tracking-tight text-foreground">
+          تعذّر تحميل هذه الصفحة مؤقتًا
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          حدث خطأ غير متوقع أثناء عرض الصفحة. يمكنك إعادة المحاولة أو العودة إلى الصفحة الرئيسية.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           <button
+            type="button"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-[#F27D16] px-4 text-sm font-bold text-[#111318] transition-colors hover:bg-[#ff8e2b]"
           >
-            Try again
+            إعادة المحاولة
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-[#F27D16]"
           >
-            Go home
+            الصفحة الرئيسية
           </a>
         </div>
       </div>
@@ -62,15 +69,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#F6F7FB" },
+      { name: "theme-color", content: "#111318" },
       { name: "color-scheme", content: "light dark" },
-      { name: "author", content: "ALAZAB ART" },
-      { title: "ALAZAB ART | المنصة الرقمية ومستندات مشروعات العزب" },
+      { name: "author", content: "ALAZAB ART — شركة العزب للمقاولات" },
+      { title: "ALAZAB ART — شركة العزب للمقاولات" },
       {
         name: "description",
-        content: "منصة ALAZAB ART الموحدة لإدارة المستندات والمشروعات والخدمات الرقمية للعزب.",
+        content:
+          "المنصة الرقمية الموحدة لشركة العزب للمقاولات: البوابة العامة، معرض الأعمال والنماذج ثلاثية الأبعاد، مركز المستندات، التوقيع الإلكتروني AZ-SIGN، إشعارات واتساب، ومساحة العمل الإنتاجية.",
       },
       { property: "og:site_name", content: "ALAZAB ART" },
+      { property: "og:title", content: "ALAZAB ART — شركة العزب للمقاولات" },
+      {
+        property: "og:description",
+        content:
+          "المنصة الرقمية الموحدة لشركة العزب للمقاولات: معرض الأعمال 3D، مركز المستندات، التوقيع الإلكتروني، ومساحة العمل الإنتاجية.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -79,9 +93,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "icon", href: "/assets/aistudio/a_ed9be78c.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/assets/aistudio/a_6cbaf517.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/assets/aistudio/a_6cbaf517.png" },
     ],
   }),
   shellComponent: RootShell,

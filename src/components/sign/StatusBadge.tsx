@@ -10,9 +10,23 @@ const TONE: Record<Tone, string> = {
   danger: "bg-destructive/10 text-destructive border-destructive/30",
 };
 
-export function ToneBadge({ tone, children, className }: { tone: Tone; children: React.ReactNode; className?: string }) {
+export function ToneBadge({
+  tone,
+  children,
+  className,
+}: {
+  tone: Tone;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap", TONE[tone], className)}>
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
+        TONE[tone],
+        className,
+      )}
+    >
       {children}
     </span>
   );

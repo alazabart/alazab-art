@@ -2,7 +2,12 @@ import { GoogleGenAI } from "@google/genai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { generateText } from "ai";
 import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId } from "@/lib/ai/run-id.server";
-import { isSafeFoundryEndpoint, isValidFoundryIdentifier, type FoundryAgentMode } from "./agents";
+import {
+  findBuiltInFoundryAgent,
+  isSafeFoundryEndpoint,
+  isValidFoundryIdentifier,
+  type FoundryAgentMode,
+} from "./agents";
 
 export interface FoundryTurnInput {
   role: "user" | "assistant";
@@ -26,7 +31,7 @@ export type FoundryChatResult =
     }
   | {
       ok: false;
-      code: "not_configured" | "invalid" | "upstream_error";
+      code: "not_configured" | "invalid" | "upstream_error" | "rate_limited";
       message: string;
     };
 
@@ -474,4 +479,130 @@ export async function runFoundryAgentTurn(opts: {
       ? "لم يتم إعداد مفاتيح منصة فوندري أو الذكاء الاصطناعي على الخادم بعد (AZURE_AI_FOUNDRY_ENDPOINT و AZURE_AI_FOUNDRY_API_KEY أو GEMINI_API_KEY)."
       : "Server AI credentials are not configured yet (set AZURE_AI_FOUNDRY_ENDPOINT & AZURE_AI_FOUNDRY_API_KEY, or GEMINI_API_KEY in server secrets).",
   };
+}
+
+const PUBLIC_BOT_WINDOW_MS = 10 * 60 * 1000;
+const PUBLIC_BOT_MAX_REQUESTS = 20;
+const publicBotRateBuckets = new Map<string, number[]>();
+
+function extractClientKey(request: Request | undefined): string {
+  if (!request) return "local";
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  return "anonymous";
+}
+
+export function checkPublicBotRateLimit(
+  clientKey: string,
+  now = Date.now(),
+): { allowed: boolean; retryAfterSec: number } {
+  const cutoff = now - PUBLIC_BOT_WINDOW_MS;
+  const existing = (publicBotRateBuckets.get(clientKey) ?? []).filter((ts) => ts > cutoff);
+
+  if (existing.length >= PUBLIC_BOT_MAX_REQUESTS) {
+    const oldest = existing[0] ?? now;
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + PUBLIC_BOT_WINDOW_MS - now) / 1000));
+    publicBotRateBuckets.set(clientKey, existing);
+    return { allowed: false, retryAfterSec };
+  }
+
+  existing.push(now);
+  publicBotRateBuckets.set(clientKey, existing);
+
+  // Prevent unbounded memory growth across long-lived processes
+  if (publicBotRateBuckets.size > 500) {
+    for (const [key, timestamps] of publicBotRateBuckets.entries()) {
+      const fresh = timestamps.filter((ts) => ts > cutoff);
+      if (fresh.length === 0) {
+        publicBotRateBuckets.delete(key);
+      } else {
+        publicBotRateBuckets.set(key, fresh);
+      }
+    }
+  }
+
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+/**
+ * Executes a public floating-bot turn without requiring user sign-in.
+ * Enforces an allowlist of built-in ALAZAB Foundry agents so callers cannot supply
+ * arbitrary system prompts or internal Foundry identifiers, and applies per-IP rate limiting.
+ */
+export async function runPublicFoundryBotTurn(opts: {
+  request: Request | undefined;
+  agentId: string;
+  messages: FoundryTurnInput[];
+  lang: "ar" | "en";
+}): Promise<FoundryChatResult> {
+  const ar = opts.lang === "ar";
+  const agent = findBuiltInFoundryAgent(opts.agentId);
+  if (!agent) {
+    return {
+      ok: false,
+      code: "invalid",
+      message: ar
+        ? "الوكيل المحدد غير متاح في الوصول العام. يرجى اختيار أحد الوكلاء المتاحين."
+        : "The selected agent is not available for public access. Please choose a built-in agent.",
+    };
+  }
+
+  const clientKey = extractClientKey(opts.request);
+  const rate = checkPublicBotRateLimit(clientKey);
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      code: "rate_limited",
+      message: ar
+        ? "تم الوصول للحد المؤقت للرسائل العامة. حاول مجددًا بعد قليل أو سجّل الدخول لواجهة الدردشة الكاملة."
+        : "Public message rate limit reached. Please retry shortly or sign in for the full chat workspace.",
+    };
+  }
+
+  const boundedMessages = opts.messages.slice(-10).map((m) => ({
+    role: m.role,
+    content: m.content.trim().slice(0, 1200),
+  }));
+
+  const result = await runFoundryAgentTurn({
+    request: opts.request,
+    agentName: ar ? agent.nameAr : agent.nameEn,
+    foundryIdentifier: agent.foundryIdentifier,
+    mode: agent.mode,
+    systemPrompt: agent.systemPrompt,
+    messages: boundedMessages,
+    lang: opts.lang,
+  });
+
+  if (result.ok) {
+    return result;
+  }
+
+  // Keep public error messages clean without exposing internal environment variable names or raw upstream details
+  if (result.code === "not_configured") {
+    return {
+      ok: false,
+      code: "not_configured",
+      message: ar
+        ? "خدمة البوت الذكي غير مفعّلة حاليًا على الخادم. يرجى المحاولة لاحقًا."
+        : "The AI bot service is not configured on the server yet. Please try again later.",
+    };
+  }
+
+  if (result.code === "upstream_error") {
+    return {
+      ok: false,
+      code: "upstream_error",
+      message: ar
+        ? "تعذر الاتصال بالمساعد الذكي حاليًا. يرجى المحاولة بعد قليل."
+        : "Could not reach the AI assistant right now. Please try again shortly.",
+    };
+  }
+
+  return result;
 }

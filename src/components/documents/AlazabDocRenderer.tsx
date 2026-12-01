@@ -5,6 +5,7 @@ import { COMPANY } from "@/lib/azdocs/company";
 import { getCategoryById } from "@/lib/documents/categories";
 import { computeTableRows, computeTableSummary, formatNumber } from "@/lib/documents/engine";
 import type { DocumentTemplate, StructuredDocumentPayload } from "@/lib/documents/types";
+import { OFFICIAL_STAMPS } from "@/lib/sign/render";
 import logo from "@/assets/alazab-logo.png.asset.json";
 import watermark from "@/assets/az-watermark.png.asset.json";
 
@@ -374,6 +375,18 @@ export function AlazabDocRenderer({ payload, template, verifyUrl, compactScale }
             <div className="az-eng-signatures">
               {payload.signatures.map((sig) => (
                 <div key={sig.slotId} className="az-eng-sig-box">
+                  {(sig.status === "approved" || sig.status === "rejected") && (
+                    <img
+                      src={
+                        sig.status === "approved"
+                          ? OFFICIAL_STAMPS.approved
+                          : OFFICIAL_STAMPS.rejected
+                      }
+                      alt={sigStatusLabel(sig.status)}
+                      className="az-eng-sig-stamp"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
                   <div className="az-eng-sig-role">{isAr ? sig.roleAr : sig.roleEn}</div>
                   <div className="az-eng-sig-name">{sig.name || " "}</div>
                   <div className="az-eng-sig-line" />
