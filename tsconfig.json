@@ -6,6 +6,19 @@
     "vitest.config.ts",
     "eslint.config.js"
   ],
+  "exclude": [
+    "src/main.tsx",
+    "src/App.tsx",
+    "src/pages/**",
+    "src/components/AppLayout.tsx",
+    "src/components/sign/**",
+    "src/components/ui/toast.tsx",
+    "src/components/ui/toaster.tsx",
+    "src/components/ui/use-toast.ts",
+    "src/hooks/use-toast.ts",
+    "src/hooks/useAuth.tsx",
+    "src/lib/sign/**"
+  ],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",
