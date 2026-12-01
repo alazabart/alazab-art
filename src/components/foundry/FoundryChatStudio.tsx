@@ -208,10 +208,10 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
             const existingThreadId = foundryThreadIds[agent.id];
             const res = await sendFoundryAgentMessage({
               data: {
+                agentId: agent.id,
                 agentName: agentDisplayName,
                 foundryIdentifier: agent.foundryIdentifier,
                 mode: agent.mode,
-                systemPrompt: agent.systemPrompt,
                 messages: turnHistory,
                 ...(existingThreadId && !multiAgentMode ? { threadId: existingThreadId } : {}),
                 lang,

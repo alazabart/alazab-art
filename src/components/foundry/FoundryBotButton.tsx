@@ -132,10 +132,10 @@ export function FoundryBotButton() {
         const res = signedIn
           ? await sendFoundryAgentMessage({
               data: {
+                agentId: activeAgent.id,
                 agentName,
                 foundryIdentifier: activeAgent.foundryIdentifier,
                 mode: activeAgent.mode,
-                systemPrompt: activeAgent.systemPrompt,
                 messages: cleanHistory,
                 lang,
               },

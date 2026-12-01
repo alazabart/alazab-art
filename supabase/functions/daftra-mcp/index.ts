@@ -8,6 +8,7 @@ import { isObject, toolResult } from "./types.ts";
 import { executeRegistered, validateRegistry } from "./modules/registry.ts";
 import { expandSearchTerms, normalizeArabic } from "./arabic-aliases.ts";
 import { LEGACY_TOOLS } from "./modules/legacy-tools.ts";
+import { resolveMcpActor, type McpActor } from "../_shared/mcp-auth.ts";
 
 const OPERATIONS = catalog as Operation[];
 const COVERAGE = validateRegistry(OPERATIONS);
@@ -28,7 +29,7 @@ const HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
   "Access-Control-Allow-Headers":
-    "authorization, apikey, content-type, x-client-info, x-mcp-key, mcp-session-id, mcp-protocol-version",
+    "authorization, apikey, content-type, x-client-info, x-mcp-key, x-user-jwt, mcp-session-id, mcp-protocol-version",
   "Access-Control-Expose-Headers": "mcp-session-id, mcp-protocol-version",
   "Cache-Control": "no-store",
 };
@@ -111,7 +112,7 @@ const ALL_TOOLS = [
   ),
 ];
 
-async function invokeTool(name: string, args: Dict): Promise<ToolResult> {
+async function invokeTool(name: string, args: Dict, actor: McpActor | null): Promise<ToolResult> {
   if (name === "daftra_list_categories") {
     const counts: Record<string, number> = {};
     for (const op of OPERATIONS) counts[op.t] = (counts[op.t] ?? 0) + 1;
@@ -158,7 +159,7 @@ async function invokeTool(name: string, args: Dict): Promise<ToolResult> {
     const op = BY_ID.get(args.operation_id);
     if (!op) return toolResult("Unknown operation_id", true);
     try {
-      return await executeRegistered(op, args);
+      return await executeRegistered(op, args, actor);
     } catch (error) {
       return toolResult({ error: error instanceof Error ? error.message : String(error) }, true);
     }
@@ -167,7 +168,7 @@ async function invokeTool(name: string, args: Dict): Promise<ToolResult> {
   const legacy = LEGACY_TOOLS.find((tool) => tool.name === name);
   if (legacy) {
     try {
-      return await legacy.handler(args);
+      return await legacy.handler(args, actor);
     } catch (error) {
       return toolResult({ error: error instanceof Error ? error.message : String(error) }, true);
     }
@@ -176,7 +177,7 @@ async function invokeTool(name: string, args: Dict): Promise<ToolResult> {
   return toolResult(`Unknown tool: ${name}`, true);
 }
 
-async function handle(message: unknown): Promise<unknown | null> {
+async function handle(message: unknown, actor: McpActor | null): Promise<unknown | null> {
   if (!isObject(message) || message.jsonrpc !== "2.0" || typeof message.method !== "string")
     return rpcError(isObject(message) && message.id !== undefined ? message.id : null, -32600, "Invalid Request");
   if (message.id === undefined) return null;
@@ -206,7 +207,7 @@ async function handle(message: unknown): Promise<unknown | null> {
         return rpcError(id, -32602, "Expected params.arguments to be an object");
       const name = message.params.name;
       if (!ALL_TOOLS.some((tool) => tool.name === name)) return rpcError(id, -32602, `Unknown tool: ${name}`);
-      return rpcResult(id, await invokeTool(name, isObject(message.params.arguments) ? message.params.arguments : {}));
+      return rpcResult(id, await invokeTool(name, isObject(message.params.arguments) ? message.params.arguments : {}, actor));
     }
     default:
       return rpcError(id, -32601, `Method not found: ${message.method}`);
@@ -220,6 +221,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
   const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!expected || (headerKey !== expected && bearer !== expected))
     return response({ error: "Unauthorized" }, 401);
+
+  const actor = await resolveMcpActor(request, expected);
 
   if (request.method === "GET") {
     return response({
@@ -244,8 +247,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
     if (Array.isArray(payload) && payload.length === 0)
       return response(rpcError(null, -32600, "Empty batch"), 400);
     const output = Array.isArray(payload)
-      ? (await Promise.all(payload.map(handle))).filter((item) => item !== null)
-      : await handle(payload);
+      ? (await Promise.all(payload.map((item) => handle(item, actor)))).filter((item) => item !== null)
+      : await handle(payload, actor);
     if (output === null || (Array.isArray(output) && output.length === 0))
       return new Response(null, { status: 202, headers: HEADERS });
     return response(output);

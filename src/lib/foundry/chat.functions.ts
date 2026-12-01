@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { isValidFoundryIdentifier } from "./agents";
+import { DEFAULT_FOUNDRY_AGENTS, isValidFoundryIdentifier } from "./agents";
 import {
   getFoundryRuntimeStatusServer,
   runFoundryAgentTurn,
@@ -10,6 +10,17 @@ import {
   type FoundryChatResult,
   type FoundryRuntimeStatus,
 } from "./chat.server";
+
+const FALLBACK_SYSTEM_PROMPT =
+  "You are an AI assistant for ALAZAB ART (Architecture, Engineering & Project Management). Answer clearly and concisely in the user's language (Arabic or English).";
+
+function resolveServerSystemPrompt(agentId?: string): string {
+  if (agentId) {
+    const match = DEFAULT_FOUNDRY_AGENTS.find((a) => a.id === agentId);
+    if (match) return match.systemPrompt;
+  }
+  return DEFAULT_FOUNDRY_AGENTS[0]?.systemPrompt ?? FALLBACK_SYSTEM_PROMPT;
+}
 
 const turnSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -22,12 +33,12 @@ const publicTurnSchema = z.object({
 });
 
 const sendFoundryInputSchema = z.object({
+  agentId: z.string().min(1).max(80).optional(),
   agentName: z.string().min(1).max(120),
   foundryIdentifier: z.string().min(1).max(120).refine(isValidFoundryIdentifier, {
     message: "Invalid Foundry agent or deployment identifier",
   }),
   mode: z.enum(["foundry_inference", "foundry_assistant"]),
-  systemPrompt: z.string().min(1).max(4000),
   messages: z.array(turnSchema).min(1).max(20),
   threadId: z
     .string()
@@ -60,13 +71,17 @@ export const sendFoundryAgentMessage = createServerFn({ method: "POST" })
     sendFoundryInputSchema.parse(input),
   )
   .handler(async ({ data }): Promise<FoundryChatResult> => {
+    const serverSystemPrompt = resolveServerSystemPrompt(data.agentId);
     return runFoundryAgentTurn({
       request: getRequest(),
       agentName: data.agentName,
       foundryIdentifier: data.foundryIdentifier,
       mode: data.mode,
-      systemPrompt: data.systemPrompt,
-      messages: data.messages,
+      systemPrompt: serverSystemPrompt,
+      messages: data.messages.map((m) => ({
+        role: m.role === "assistant" ? "assistant" : "user",
+        content: m.content,
+      })),
       threadId: data.threadId,
       lang: data.lang,
     });

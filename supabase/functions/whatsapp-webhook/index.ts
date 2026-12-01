@@ -4,13 +4,37 @@ import { adminClient, archiveMedia } from "../_shared/wa.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-hub-signature-256",
 };
+
+const ALLOWED_STATUSES = new Set(["sent", "delivered", "read", "failed"]);
+const MEDIA_ID_RE = /^[a-zA-Z0-9_-]{1,128}$/;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 }
 
+async function verifyMetaSignature(rawBody: Uint8Array, signatureHeader: string | null, appSecret: string): Promise<boolean> {
+  if (!signatureHeader || !signatureHeader.startsWith("sha256=")) return false;
+  const providedHex = signatureHeader.slice("sha256=".length).trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(providedHex)) return false;
+
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(appSecret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sigBytes = new Uint8Array(await crypto.subtle.sign("HMAC", key, rawBody as BufferSource));
+  const expectedHex = Array.from(sigBytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+
+  let diff = 0;
+  for (let i = 0; i < expectedHex.length; i++) {
+    diff |= expectedHex.charCodeAt(i) ^ providedHex.charCodeAt(i);
+  }
+  return diff === 0;
+}
 interface WaMessage {
   from: string;
   id: string;
@@ -124,7 +148,7 @@ async function handleInbound(value: ChangeValue) {
     if (error || !inserted) continue;
 
     // Archive media to MinIO when present.
-    if (mediaPart && msg.type !== "sticker") {
+    if (mediaPart && msg.type !== "sticker" && MEDIA_ID_RE.test(mediaPart.id)) {
       try {
         const token = await tokenForAccount(admin, account.id);
         if (token) {
@@ -161,8 +185,22 @@ async function handleInbound(value: ChangeValue) {
 
 async function handleStatus(value: ChangeValue) {
   const admin = adminClient();
+  const phoneNumberId = value.metadata?.phone_number_id;
+  if (!phoneNumberId) return;
+  const { data: account } = await admin
+    .from("whatsapp_accounts")
+    .select("id")
+    .eq("phone_number_id", phoneNumberId)
+    .maybeSingle();
+  if (!account) return;
+
   for (const s of value.statuses ?? []) {
-    await admin.from("messages").update({ status: s.status }).eq("wa_message_id", s.id);
+    if (!s.id || !ALLOWED_STATUSES.has(s.status)) continue;
+    await admin
+      .from("messages")
+      .update({ status: s.status })
+      .eq("account_id", account.id)
+      .eq("wa_message_id", s.id);
   }
 }
 
@@ -184,8 +222,23 @@ Deno.serve(async (req) => {
 
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
+  const appSecret = Deno.env.get("WHATSAPP_APP_SECRET")?.trim();
+  if (!appSecret) {
+    console.error("WHATSAPP_APP_SECRET is not configured; rejecting webhook POST");
+    return json({ error: "Webhook verification not configured" }, 503);
+  }
+
+  const rawBytes = new Uint8Array(await req.arrayBuffer());
+  const validSig = await verifyMetaSignature(rawBytes, req.headers.get("x-hub-signature-256"), appSecret);
+  if (!validSig) {
+    return json({ error: "Invalid signature" }, 401);
+  }
+
   try {
-    const body = await req.json() as { object?: string; entry?: { changes?: { value?: ChangeValue; field?: string }[] }[] };
+    const body = JSON.parse(new TextDecoder().decode(rawBytes)) as {
+      object?: string;
+      entry?: { changes?: { value?: ChangeValue; field?: string }[] }[];
+    };
     if (body.object !== "whatsapp_business_account") return json({ received: true });
 
     for (const entry of body.entry ?? []) {

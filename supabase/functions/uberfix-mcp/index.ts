@@ -4,6 +4,8 @@
  * Auth: MCP_ACCESS_KEY via x-mcp-key / Bearer / ?key=
  * Upstream auth: UBERFIX_API_KEY sent as x-api-key to the maintenance gateway.
  */
+import { hasMcpRole, resolveMcpActor, type McpActor } from "../_shared/mcp-auth.ts";
+
 const VERSION = "1.0.0";
 const GATEWAY_URL = Deno.env.get("UBERFIX_GATEWAY_URL") || "https://zrrffsjbfkphridqyais.supabase.co/functions/v1/maintenance-gateway";
 
@@ -11,7 +13,7 @@ const HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
   "Access-Control-Allow-Headers":
-    "authorization, apikey, content-type, x-client-info, x-mcp-key, mcp-session-id, mcp-protocol-version",
+    "authorization, apikey, content-type, x-client-info, x-mcp-key, x-user-jwt, mcp-session-id, mcp-protocol-version",
   "Access-Control-Expose-Headers": "mcp-session-id, mcp-protocol-version",
   "Cache-Control": "no-store",
 };
@@ -22,6 +24,8 @@ const rpcError = (id: unknown, code: number, message: string) => ({ jsonrpc: "2.
 const rpcResult = (id: unknown, result: unknown) => ({ jsonrpc: "2.0", id, result });
 
 const STAGES = ["triaged", "assigned", "scheduled", "in_progress", "inspection", "waiting_parts", "completed", "billed", "paid", "closed"] as const;
+const PRIORITIES = new Set(["low", "medium", "high", "urgent"]);
+const PHONE_RE = /^[+\d][\d\s()-]{6,24}$/;
 
 const requestRef = {
   request_id: { type: "string", minLength: 1, description: "معرف الطلب (request_id)" },
@@ -132,7 +136,7 @@ function str(value: unknown): string {
   return typeof value === "string" ? value : JSON.stringify(value);
 }
 
-async function invokeTool(name: string, args: Record<string, unknown>) {
+async function invokeTool(name: string, args: Record<string, unknown>, actor: McpActor | null) {
   const clientName = needString(args, "client_name");
   if (name !== "uberfix_create_request" && !clientName)
     return { content: [{ type: "text", text: "client_name مطلوب" }], isError: true };
@@ -140,15 +144,27 @@ async function invokeTool(name: string, args: Record<string, unknown>) {
   const requestNumber = needString(args, "request_number");
 
   if (name === "uberfix_create_request") {
+    if (!hasMcpRole(actor, ["admin", "staff"])) {
+      return {
+        content: [{ type: "text", text: "Forbidden: creating maintenance requests requires a verified staff or admin user token" }],
+        isError: true,
+      };
+    }
     const missing = ["client_name", "client_phone", "service_type", "description", "priority"].filter((k) => !needString(args, k));
     if (missing.length)
       return { content: [{ type: "text", text: `حقول مطلوبة ناقصة: ${missing.join(", ")}` }], isError: true };
+    const phone = needString(args, "client_phone")!;
+    const priority = needString(args, "priority")!.toLowerCase();
+    if (!PHONE_RE.test(phone))
+      return { content: [{ type: "text", text: "صيغة رقم الهاتف غير صالحة" }], isError: true };
+    if (!PRIORITIES.has(priority))
+      return { content: [{ type: "text", text: "priority غير صالح (low, medium, high, urgent)" }], isError: true };
     const res = await callGateway({
-      client_name: args.client_name,
-      client_phone: args.client_phone,
-      service_type: args.service_type,
-      description: args.description,
-      priority: args.priority,
+      client_name: needString(args, "client_name")!.slice(0, 120),
+      client_phone: phone,
+      service_type: needString(args, "service_type")!.slice(0, 80),
+      description: needString(args, "description")!.slice(0, 2000),
+      priority,
     });
     return { content: [{ type: "text", text: JSON.stringify({ status: res.status, data: res.data }) }], isError: res.status >= 400 };
   }
@@ -188,7 +204,7 @@ async function invokeTool(name: string, args: Record<string, unknown>) {
   return { content: [{ type: "text", text: `Unknown tool: ${name}` }], isError: true };
 }
 
-async function handle(message: unknown): Promise<unknown | null> {
+async function handle(message: unknown, actor: McpActor | null): Promise<unknown | null> {
   if (!isObject(message) || message.jsonrpc !== "2.0" || typeof message.method !== "string")
     return rpcError(isObject(message) && message.id !== undefined ? message.id : null, -32600, "Invalid Request");
   if (message.id === undefined) return null;
@@ -218,7 +234,7 @@ async function handle(message: unknown): Promise<unknown | null> {
         return rpcError(id, -32602, "Expected params.arguments to be an object");
       const name = message.params.name;
       if (!TOOLS.some((tool) => tool.name === name)) return rpcError(id, -32602, `Unknown tool: ${name}`);
-      return rpcResult(id, await invokeTool(name, isObject(message.params.arguments) ? message.params.arguments : {}));
+      return rpcResult(id, await invokeTool(name, isObject(message.params.arguments) ? message.params.arguments : {}, actor));
     }
     default:
       return rpcError(id, -32601, `Method not found: ${message.method}`);
@@ -234,9 +250,10 @@ Deno.serve(async (request: Request): Promise<Response> => {
   const expected = Deno.env.get("MCP_ACCESS_KEY");
   const headerKey = request.headers.get("x-mcp-key");
   const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
-  const urlKey = new URL(request.url).searchParams.get("key");
-  if (!expected || (headerKey !== expected && bearer !== expected && urlKey !== expected))
+  if (!expected || (headerKey !== expected && bearer !== expected))
     return response({ error: "Unauthorized" }, 401);
+
+  const actor = await resolveMcpActor(request, expected);
 
   if (request.method === "GET") {
     return response({
@@ -259,8 +276,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
   try {
     if (Array.isArray(payload) && payload.length === 0) return response(rpcError(null, -32600, "Empty batch"), 400);
     const output = Array.isArray(payload)
-      ? (await Promise.all(payload.map(handle))).filter((item) => item !== null)
-      : await handle(payload);
+      ? (await Promise.all(payload.map((item) => handle(item, actor)))).filter((item) => item !== null)
+      : await handle(payload, actor);
     if (output === null || (Array.isArray(output) && output.length === 0))
       return new Response(null, { status: 202, headers: HEADERS });
     return response(output);

@@ -237,7 +237,10 @@ async function callAzureFoundryInference(opts: {
     ...(isAzureOpenAIHost ? {} : { model: opts.deployment }),
     messages: [
       { role: "system", content: opts.systemPrompt },
-      ...opts.messages.map((m) => ({ role: m.role, content: m.content })),
+      ...opts.messages.map((m) => ({
+        role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
+        content: m.content,
+      })),
     ],
   };
 
@@ -316,7 +319,10 @@ async function callLovableGateway(opts: {
   const result = await generateText({
     model: provider.responses(LOVABLE_GATEWAY_MODEL),
     system: opts.systemPrompt,
-    messages: opts.messages.map((m) => ({ role: m.role, content: m.content })),
+    messages: opts.messages.map((m) => ({
+      role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
+      content: m.content,
+    })),
     maxRetries: 0,
     ...(opts.request?.signal ? { abortSignal: opts.request.signal } : {}),
   });

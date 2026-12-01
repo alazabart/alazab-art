@@ -1,6 +1,8 @@
 // modules/finance.ts
 // موديول الحسابات العامة والمالية: القيود اليومية، دليل الحسابات، المصروفات، الإيرادات، والخزائن
 import { callDaftraApi } from "../daftra-client.ts";
+import type { McpActor } from "../types.ts";
+import { assertMcpRole } from "../../_shared/mcp-auth.ts";
 
 export const financeTools = [
   // ==========================================
@@ -76,7 +78,8 @@ export const financeTools = [
       },
       required: ["transactions", "confirm"]
     },
-    handler: async (args: any) => {
+    handler: async (args: any, actor?: McpActor | null) => {
+      assertMcpRole(actor, ["admin"], "creating financial journal entries");
       if (!args.confirm) {
         throw new Error("إنشاء قيد يومية يتطلب تأكيداً صريحاً بتمرير confirm=true.");
       }

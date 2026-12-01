@@ -68,7 +68,7 @@ import * as m66 from "./time-tracking/time-tracking.ts";
 import * as m67 from "./work-orders/work-order-appointments.ts";
 import * as m68 from "./work-orders/work-orders.ts";
 import * as m69 from "./workflow/workflow.ts";
-import type { Operation, Dict, ToolResult } from "../types.ts";
+import type { Operation, Dict, ToolResult, McpActor } from "../types.ts";
 const modules = [
  {file:"accounting/cost-centers.ts", operationIds:m0.operationIds, execute:m0.execute},
  {file:"accounting/journal-accounts.ts", operationIds:m1.operationIds, execute:m1.execute},
@@ -141,7 +141,7 @@ const modules = [
  {file:"work-orders/work-orders.ts", operationIds:m68.operationIds, execute:m68.execute},
  {file:"workflow/workflow.ts", operationIds:m69.operationIds, execute:m69.execute},
 ];
-const actions = new Map<string,(op:Operation,args:Dict)=>Promise<ToolResult>>();
+const actions = new Map<string,(op:Operation,args:Dict,actor?:McpActor | null)=>Promise<ToolResult>>();
 for (const mod of modules) for(const id of mod.operationIds){if(actions.has(id))throw new Error("Duplicate module operation: "+id);actions.set(id,mod.execute)}
 export function validateRegistry(ops:Operation[]){const catalog=new Set(ops.map(o=>o.id));for(const id of actions.keys())if(!catalog.has(id))throw new Error("Unknown module operation: "+id);for(const op of ops)if(!actions.has(op.id))throw new Error("Missing module operation: "+op.id);return {modules:modules.length,operations:actions.size}}
-export function executeRegistered(op:Operation,args:Dict){const fn=actions.get(op.id);if(!fn)throw new Error("Unregistered operation: "+op.id);return fn(op,args)}
+export function executeRegistered(op:Operation,args:Dict,actor?:McpActor | null){const fn=actions.get(op.id);if(!fn)throw new Error("Unregistered operation: "+op.id);return fn(op,args,actor)}

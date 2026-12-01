@@ -1,6 +1,7 @@
 // modules/purchases.ts
 import { callDaftraApi } from "../daftra-client.ts";
-import { McpTool } from "../types.ts";
+import { McpTool, isObject } from "../types.ts";
+import { assertMcpRole } from "../../_shared/mcp-auth.ts";
 
 export const purchaseTools: McpTool[] = [
   {
@@ -96,15 +97,34 @@ export const purchaseTools: McpTool[] = [
       },
       required: ["supplier_id", "items", "confirm"]
     },
-    handler: async (args) => {
+    handler: async (args, actor) => {
+      assertMcpRole(actor, ["admin"], "creating purchase invoices");
       if (!args.confirm) throw new Error("تسجيل فاتورة شراء يتطلب تأكيداً بتمرير confirm=true.");
+      if (!Array.isArray(args.items) || args.items.length === 0) {
+        throw new Error("يجب تمرير بند واحد على الأقل في items.");
+      }
+      const sanitizedItems = args.items.map((raw: unknown) => {
+        if (!isObject(raw)) throw new Error("كل بند في items يجب أن يكون كائناً صالحاً.");
+        const item: Record<string, unknown> = {
+          item: String(raw.item ?? "").trim(),
+          unit_price: Number(raw.unit_price),
+          quantity: Number(raw.quantity),
+        };
+        if (!item.item || !Number.isFinite(item.unit_price as number) || !Number.isFinite(item.quantity as number)) {
+          throw new Error("كل بند يتطلب item و unit_price و quantity صالحة.");
+        }
+        if (raw.product_id !== undefined && Number.isFinite(Number(raw.product_id))) {
+          item.product_id = Number(raw.product_id);
+        }
+        return item;
+      });
       return await callDaftraApi("POST", "purchase_invoices.json", {
         PurchaseInvoice: {
           supplier_id: args.supplier_id,
           date: args.date || new Date().toISOString().split("T")[0],
           store_id: args.store_id
         },
-        PurchaseInvoiceItem: args.items
+        PurchaseInvoiceItem: sanitizedItems
       });
     }
   }

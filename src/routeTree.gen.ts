@@ -12,12 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StorageRouteImport } from './routes/storage'
 import { Route as AuthenticatedAzdocsRouteImport } from './routes/_authenticated/azdocs'
 import { Route as AuthenticatedFilesRouteImport } from './routes/_authenticated/files'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
+import { Route as SignTokenRouteImport } from './routes/sign.$token'
+import { Route as VerifyIndexRouteImport } from './routes/verify.index'
+import { Route as VerifyCodeRouteImport } from './routes/verify.$code'
 import { Route as AuthenticatedFilesIndexRouteImport } from './routes/_authenticated/files.index'
 import { Route as AuthenticatedFilesAgentsRouteImport } from './routes/_authenticated/files.agents'
 import { Route as AuthenticatedFilesApprovalsRouteImport } from './routes/_authenticated/files.approvals'
@@ -34,6 +39,10 @@ import { Route as AuthenticatedFilesDocsTemplatesRouteImport } from './routes/_a
 import { Route as AuthenticatedFilesDocumentsDocumentIdRouteImport } from './routes/_authenticated/files.documents.$documentId'
 import { Route as AuthenticatedFilesProjectsIndexRouteImport } from './routes/_authenticated/files.projects.index'
 import { Route as AuthenticatedFilesProjectsProjectIdRouteImport } from './routes/_authenticated/files.projects.$projectId'
+import { Route as AuthenticatedFilesSignIndexRouteImport } from './routes/_authenticated/files.sign.index'
+import { Route as AuthenticatedFilesSignNewRouteImport } from './routes/_authenticated/files.sign.new'
+import { Route as AuthenticatedFilesSignDocIdIndexRouteImport } from './routes/_authenticated/files.sign.$docId.index'
+import { Route as AuthenticatedFilesSignDocIdEditRouteImport } from './routes/_authenticated/files.sign.$docId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,6 +56,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortfolioRoute = PortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -74,9 +88,29 @@ const AuthenticatedFilesRoute = AuthenticatedFilesRouteImport.update({
   path: '/files',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShareTokenRoute = ShareTokenRouteImport.update({
   id: '/share/$token',
   path: '/share/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignTokenRoute = SignTokenRouteImport.update({
+  id: '/sign/$token',
+  path: '/sign/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyIndexRoute = VerifyIndexRouteImport.update({
+  id: '/verify/',
+  path: '/verify/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyCodeRoute = VerifyCodeRouteImport.update({
+  id: '/verify/$code',
+  path: '/verify/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedFilesIndexRoute = AuthenticatedFilesIndexRouteImport.update({
@@ -172,16 +206,45 @@ const AuthenticatedFilesProjectsProjectIdRoute =
     path: '/projects/$projectId',
     getParentRoute: () => AuthenticatedFilesRoute,
   } as any)
+const AuthenticatedFilesSignIndexRoute =
+  AuthenticatedFilesSignIndexRouteImport.update({
+    id: '/sign/',
+    path: '/sign/',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
+const AuthenticatedFilesSignNewRoute =
+  AuthenticatedFilesSignNewRouteImport.update({
+    id: '/sign/new',
+    path: '/sign/new',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
+const AuthenticatedFilesSignDocIdIndexRoute =
+  AuthenticatedFilesSignDocIdIndexRouteImport.update({
+    id: '/sign/$docId/',
+    path: '/sign/$docId/',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
+const AuthenticatedFilesSignDocIdEditRoute =
+  AuthenticatedFilesSignDocIdEditRouteImport.update({
+    id: '/sign/$docId/edit',
+    path: '/sign/$docId/edit',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/portfolio': typeof PortfolioRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
   '/azdocs': typeof AuthenticatedAzdocsRoute
   '/files': typeof AuthenticatedFilesRouteWithChildren
+  '/api/health': typeof ApiHealthRoute
   '/share/$token': typeof ShareTokenRoute
+  '/sign/$token': typeof SignTokenRoute
+  '/verify/$code': typeof VerifyCodeRoute
+  '/verify/': typeof VerifyIndexRoute
   '/files/agents': typeof AuthenticatedFilesAgentsRoute
   '/files/approvals': typeof AuthenticatedFilesApprovalsRoute
   '/files/archive': typeof AuthenticatedFilesArchiveRoute
@@ -196,17 +259,26 @@ export interface FileRoutesByFullPath {
   '/files/docs/templates': typeof AuthenticatedFilesDocsTemplatesRoute
   '/files/documents/$documentId': typeof AuthenticatedFilesDocumentsDocumentIdRoute
   '/files/projects/$projectId': typeof AuthenticatedFilesProjectsProjectIdRoute
+  '/files/sign/new': typeof AuthenticatedFilesSignNewRoute
   '/files/docs/': typeof AuthenticatedFilesDocsIndexRoute
   '/files/projects/': typeof AuthenticatedFilesProjectsIndexRoute
+  '/files/sign/': typeof AuthenticatedFilesSignIndexRoute
+  '/files/sign/$docId/edit': typeof AuthenticatedFilesSignDocIdEditRoute
+  '/files/sign/$docId/': typeof AuthenticatedFilesSignDocIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/portfolio': typeof PortfolioRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
   '/azdocs': typeof AuthenticatedAzdocsRoute
+  '/api/health': typeof ApiHealthRoute
   '/share/$token': typeof ShareTokenRoute
+  '/sign/$token': typeof SignTokenRoute
+  '/verify/$code': typeof VerifyCodeRoute
+  '/verify': typeof VerifyIndexRoute
   '/files/agents': typeof AuthenticatedFilesAgentsRoute
   '/files/approvals': typeof AuthenticatedFilesApprovalsRoute
   '/files/archive': typeof AuthenticatedFilesArchiveRoute
@@ -221,20 +293,29 @@ export interface FileRoutesByTo {
   '/files/docs/templates': typeof AuthenticatedFilesDocsTemplatesRoute
   '/files/documents/$documentId': typeof AuthenticatedFilesDocumentsDocumentIdRoute
   '/files/projects/$projectId': typeof AuthenticatedFilesProjectsProjectIdRoute
+  '/files/sign/new': typeof AuthenticatedFilesSignNewRoute
   '/files/docs': typeof AuthenticatedFilesDocsIndexRoute
   '/files/projects': typeof AuthenticatedFilesProjectsIndexRoute
+  '/files/sign': typeof AuthenticatedFilesSignIndexRoute
+  '/files/sign/$docId/edit': typeof AuthenticatedFilesSignDocIdEditRoute
+  '/files/sign/$docId': typeof AuthenticatedFilesSignDocIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/portfolio': typeof PortfolioRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
   '/_authenticated/azdocs': typeof AuthenticatedAzdocsRoute
   '/_authenticated/files': typeof AuthenticatedFilesRouteWithChildren
+  '/api/health': typeof ApiHealthRoute
   '/share/$token': typeof ShareTokenRoute
+  '/sign/$token': typeof SignTokenRoute
+  '/verify/$code': typeof VerifyCodeRoute
+  '/verify/': typeof VerifyIndexRoute
   '/_authenticated/files/agents': typeof AuthenticatedFilesAgentsRoute
   '/_authenticated/files/approvals': typeof AuthenticatedFilesApprovalsRoute
   '/_authenticated/files/archive': typeof AuthenticatedFilesArchiveRoute
@@ -249,20 +330,29 @@ export interface FileRoutesById {
   '/_authenticated/files/docs/templates': typeof AuthenticatedFilesDocsTemplatesRoute
   '/_authenticated/files/documents/$documentId': typeof AuthenticatedFilesDocumentsDocumentIdRoute
   '/_authenticated/files/projects/$projectId': typeof AuthenticatedFilesProjectsProjectIdRoute
+  '/_authenticated/files/sign/new': typeof AuthenticatedFilesSignNewRoute
   '/_authenticated/files/docs/': typeof AuthenticatedFilesDocsIndexRoute
   '/_authenticated/files/projects/': typeof AuthenticatedFilesProjectsIndexRoute
+  '/_authenticated/files/sign/': typeof AuthenticatedFilesSignIndexRoute
+  '/_authenticated/files/sign/$docId/edit': typeof AuthenticatedFilesSignDocIdEditRoute
+  '/_authenticated/files/sign/$docId/': typeof AuthenticatedFilesSignDocIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/portfolio'
     | '/reset-password'
     | '/settings'
     | '/storage'
     | '/azdocs'
     | '/files'
+    | '/api/health'
     | '/share/$token'
+    | '/sign/$token'
+    | '/verify/$code'
+    | '/verify/'
     | '/files/agents'
     | '/files/approvals'
     | '/files/archive'
@@ -277,17 +367,26 @@ export interface FileRouteTypes {
     | '/files/docs/templates'
     | '/files/documents/$documentId'
     | '/files/projects/$projectId'
+    | '/files/sign/new'
     | '/files/docs/'
     | '/files/projects/'
+    | '/files/sign/'
+    | '/files/sign/$docId/edit'
+    | '/files/sign/$docId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/portfolio'
     | '/reset-password'
     | '/settings'
     | '/storage'
     | '/azdocs'
+    | '/api/health'
     | '/share/$token'
+    | '/sign/$token'
+    | '/verify/$code'
+    | '/verify'
     | '/files/agents'
     | '/files/approvals'
     | '/files/archive'
@@ -302,19 +401,28 @@ export interface FileRouteTypes {
     | '/files/docs/templates'
     | '/files/documents/$documentId'
     | '/files/projects/$projectId'
+    | '/files/sign/new'
     | '/files/docs'
     | '/files/projects'
+    | '/files/sign'
+    | '/files/sign/$docId/edit'
+    | '/files/sign/$docId'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/portfolio'
     | '/reset-password'
     | '/settings'
     | '/storage'
     | '/_authenticated/azdocs'
     | '/_authenticated/files'
+    | '/api/health'
     | '/share/$token'
+    | '/sign/$token'
+    | '/verify/$code'
+    | '/verify/'
     | '/_authenticated/files/agents'
     | '/_authenticated/files/approvals'
     | '/_authenticated/files/archive'
@@ -329,18 +437,27 @@ export interface FileRouteTypes {
     | '/_authenticated/files/docs/templates'
     | '/_authenticated/files/documents/$documentId'
     | '/_authenticated/files/projects/$projectId'
+    | '/_authenticated/files/sign/new'
     | '/_authenticated/files/docs/'
     | '/_authenticated/files/projects/'
+    | '/_authenticated/files/sign/'
+    | '/_authenticated/files/sign/$docId/edit'
+    | '/_authenticated/files/sign/$docId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  PortfolioRoute: typeof PortfolioRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   StorageRoute: typeof StorageRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   ShareTokenRoute: typeof ShareTokenRoute
+  SignTokenRoute: typeof SignTokenRoute
+  VerifyCodeRoute: typeof VerifyCodeRoute
+  VerifyIndexRoute: typeof VerifyIndexRoute
   ApiPublicDaftraWebhookRoute: typeof ApiPublicDaftraWebhookRoute
 }
 
@@ -365,6 +482,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portfolio': {
+      id: '/portfolio'
+      path: '/portfolio'
+      fullPath: '/portfolio'
+      preLoaderRoute: typeof PortfolioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -402,11 +526,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFilesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/share/$token': {
       id: '/share/$token'
       path: '/share/$token'
       fullPath: '/share/$token'
       preLoaderRoute: typeof ShareTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign/$token': {
+      id: '/sign/$token'
+      path: '/sign/$token'
+      fullPath: '/sign/$token'
+      preLoaderRoute: typeof SignTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify/': {
+      id: '/verify/'
+      path: '/verify'
+      fullPath: '/verify/'
+      preLoaderRoute: typeof VerifyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify/$code': {
+      id: '/verify/$code'
+      path: '/verify/$code'
+      fullPath: '/verify/$code'
+      preLoaderRoute: typeof VerifyCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/files/': {
@@ -521,6 +673,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFilesProjectsProjectIdRouteImport
       parentRoute: typeof AuthenticatedFilesRoute
     }
+    '/_authenticated/files/sign/': {
+      id: '/_authenticated/files/sign/'
+      path: '/sign'
+      fullPath: '/files/sign/'
+      preLoaderRoute: typeof AuthenticatedFilesSignIndexRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
+    '/_authenticated/files/sign/new': {
+      id: '/_authenticated/files/sign/new'
+      path: '/sign/new'
+      fullPath: '/files/sign/new'
+      preLoaderRoute: typeof AuthenticatedFilesSignNewRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
+    '/_authenticated/files/sign/$docId/': {
+      id: '/_authenticated/files/sign/$docId/'
+      path: '/sign/$docId'
+      fullPath: '/files/sign/$docId/'
+      preLoaderRoute: typeof AuthenticatedFilesSignDocIdIndexRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
+    '/_authenticated/files/sign/$docId/edit': {
+      id: '/_authenticated/files/sign/$docId/edit'
+      path: '/sign/$docId/edit'
+      fullPath: '/files/sign/$docId/edit'
+      preLoaderRoute: typeof AuthenticatedFilesSignDocIdEditRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
   }
 }
 
@@ -538,8 +718,12 @@ interface AuthenticatedFilesRouteChildren {
   AuthenticatedFilesDocsTemplatesRoute: typeof AuthenticatedFilesDocsTemplatesRoute
   AuthenticatedFilesDocumentsDocumentIdRoute: typeof AuthenticatedFilesDocumentsDocumentIdRoute
   AuthenticatedFilesProjectsProjectIdRoute: typeof AuthenticatedFilesProjectsProjectIdRoute
+  AuthenticatedFilesSignNewRoute: typeof AuthenticatedFilesSignNewRoute
   AuthenticatedFilesDocsIndexRoute: typeof AuthenticatedFilesDocsIndexRoute
   AuthenticatedFilesProjectsIndexRoute: typeof AuthenticatedFilesProjectsIndexRoute
+  AuthenticatedFilesSignIndexRoute: typeof AuthenticatedFilesSignIndexRoute
+  AuthenticatedFilesSignDocIdEditRoute: typeof AuthenticatedFilesSignDocIdEditRoute
+  AuthenticatedFilesSignDocIdIndexRoute: typeof AuthenticatedFilesSignDocIdIndexRoute
 }
 
 const AuthenticatedFilesRouteChildren: AuthenticatedFilesRouteChildren = {
@@ -558,8 +742,12 @@ const AuthenticatedFilesRouteChildren: AuthenticatedFilesRouteChildren = {
     AuthenticatedFilesDocumentsDocumentIdRoute,
   AuthenticatedFilesProjectsProjectIdRoute:
     AuthenticatedFilesProjectsProjectIdRoute,
+  AuthenticatedFilesSignNewRoute: AuthenticatedFilesSignNewRoute,
   AuthenticatedFilesDocsIndexRoute: AuthenticatedFilesDocsIndexRoute,
   AuthenticatedFilesProjectsIndexRoute: AuthenticatedFilesProjectsIndexRoute,
+  AuthenticatedFilesSignIndexRoute: AuthenticatedFilesSignIndexRoute,
+  AuthenticatedFilesSignDocIdEditRoute: AuthenticatedFilesSignDocIdEditRoute,
+  AuthenticatedFilesSignDocIdIndexRoute: AuthenticatedFilesSignDocIdIndexRoute,
 }
 
 const AuthenticatedFilesRouteWithChildren =
@@ -582,10 +770,15 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  PortfolioRoute: PortfolioRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
   StorageRoute: StorageRoute,
+  ApiHealthRoute: ApiHealthRoute,
   ShareTokenRoute: ShareTokenRoute,
+  SignTokenRoute: SignTokenRoute,
+  VerifyCodeRoute: VerifyCodeRoute,
+  VerifyIndexRoute: VerifyIndexRoute,
   ApiPublicDaftraWebhookRoute: ApiPublicDaftraWebhookRoute,
 }
 export const routeTree = rootRouteImport

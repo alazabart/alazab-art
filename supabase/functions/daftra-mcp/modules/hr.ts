@@ -2,6 +2,7 @@
 // موديول الموارد البشرية وشؤون الموظفين: الموظفين، الحضور والانصراف، الإجازات، الأقسام، وعهد الموظفين
 import { callDaftraApi } from "../daftra-client.ts";
 import { McpTool } from "../types.ts";
+import { assertMcpRole } from "../../_shared/mcp-auth.ts";
 
 export const hrTools: McpTool[] = [
   // ==========================================
@@ -68,15 +69,20 @@ export const hrTools: McpTool[] = [
       },
       required: ["name", "email_address", "role_id", "confirm"]
     },
-    handler: async (args) => {
+    handler: async (args, actor) => {
+      assertMcpRole(actor, ["admin"], "creating staff accounts");
       if (!args.confirm) {
         throw new Error("إضافة موظف جديد تتطلب تأكيداً بتمرير confirm=true.");
+      }
+      const roleId = Number(args.role_id);
+      if (!Number.isInteger(roleId) || roleId <= 0) {
+        throw new Error("role_id يجب أن يكون رقماً صحيحاً موجباً.");
       }
       const payload = {
         Staff: {
           name: args.name,
           email_address: args.email_address,
-          role_id: args.role_id,
+          role_id: roleId,
           mobile: args.mobile,
           hourly_rate: args.hourly_rate,
           hourly_rate_currency_code: args.hourly_rate_currency_code,
