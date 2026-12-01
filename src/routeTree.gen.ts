@@ -19,12 +19,18 @@ import { Route as AuthenticatedAzdocsRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedFilesRouteImport } from './routes/_authenticated/files'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
 import { Route as AuthenticatedFilesIndexRouteImport } from './routes/_authenticated/files.index'
+import { Route as AuthenticatedFilesAgentsRouteImport } from './routes/_authenticated/files.agents'
 import { Route as AuthenticatedFilesApprovalsRouteImport } from './routes/_authenticated/files.approvals'
 import { Route as AuthenticatedFilesArchiveRouteImport } from './routes/_authenticated/files.archive'
 import { Route as AuthenticatedFilesGalleryRouteImport } from './routes/_authenticated/files.gallery'
 import { Route as AuthenticatedFilesSharesRouteImport } from './routes/_authenticated/files.shares'
 import { Route as AuthenticatedFilesUsersRouteImport } from './routes/_authenticated/files.users'
+import { Route as AuthenticatedFilesWhatsappRouteImport } from './routes/_authenticated/files.whatsapp'
 import { Route as ApiPublicDaftraWebhookRouteImport } from './routes/api/public/daftra-webhook'
+import { Route as AuthenticatedFilesDocsIndexRouteImport } from './routes/_authenticated/files.docs.index'
+import { Route as AuthenticatedFilesDocsCreateRouteImport } from './routes/_authenticated/files.docs.create'
+import { Route as AuthenticatedFilesDocsEditorRouteImport } from './routes/_authenticated/files.docs.editor'
+import { Route as AuthenticatedFilesDocsTemplatesRouteImport } from './routes/_authenticated/files.docs.templates'
 import { Route as AuthenticatedFilesDocumentsDocumentIdRouteImport } from './routes/_authenticated/files.documents.$documentId'
 import { Route as AuthenticatedFilesProjectsIndexRouteImport } from './routes/_authenticated/files.projects.index'
 import { Route as AuthenticatedFilesProjectsProjectIdRouteImport } from './routes/_authenticated/files.projects.$projectId'
@@ -78,6 +84,12 @@ const AuthenticatedFilesIndexRoute = AuthenticatedFilesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedFilesRoute,
 } as any)
+const AuthenticatedFilesAgentsRoute =
+  AuthenticatedFilesAgentsRouteImport.update({
+    id: '/agents',
+    path: '/agents',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
 const AuthenticatedFilesApprovalsRoute =
   AuthenticatedFilesApprovalsRouteImport.update({
     id: '/approvals',
@@ -107,11 +119,41 @@ const AuthenticatedFilesUsersRoute = AuthenticatedFilesUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AuthenticatedFilesRoute,
 } as any)
+const AuthenticatedFilesWhatsappRoute =
+  AuthenticatedFilesWhatsappRouteImport.update({
+    id: '/whatsapp',
+    path: '/whatsapp',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
 const ApiPublicDaftraWebhookRoute = ApiPublicDaftraWebhookRouteImport.update({
   id: '/api/public/daftra-webhook',
   path: '/api/public/daftra-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedFilesDocsIndexRoute =
+  AuthenticatedFilesDocsIndexRouteImport.update({
+    id: '/docs/',
+    path: '/docs/',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
+const AuthenticatedFilesDocsCreateRoute =
+  AuthenticatedFilesDocsCreateRouteImport.update({
+    id: '/docs/create',
+    path: '/docs/create',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
+const AuthenticatedFilesDocsEditorRoute =
+  AuthenticatedFilesDocsEditorRouteImport.update({
+    id: '/docs/editor',
+    path: '/docs/editor',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
+const AuthenticatedFilesDocsTemplatesRoute =
+  AuthenticatedFilesDocsTemplatesRouteImport.update({
+    id: '/docs/templates',
+    path: '/docs/templates',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
 const AuthenticatedFilesDocumentsDocumentIdRoute =
   AuthenticatedFilesDocumentsDocumentIdRouteImport.update({
     id: '/documents/$documentId',
@@ -140,15 +182,21 @@ export interface FileRoutesByFullPath {
   '/azdocs': typeof AuthenticatedAzdocsRoute
   '/files': typeof AuthenticatedFilesRouteWithChildren
   '/share/$token': typeof ShareTokenRoute
+  '/files/agents': typeof AuthenticatedFilesAgentsRoute
   '/files/approvals': typeof AuthenticatedFilesApprovalsRoute
   '/files/archive': typeof AuthenticatedFilesArchiveRoute
   '/files/gallery': typeof AuthenticatedFilesGalleryRoute
   '/files/shares': typeof AuthenticatedFilesSharesRoute
   '/files/users': typeof AuthenticatedFilesUsersRoute
+  '/files/whatsapp': typeof AuthenticatedFilesWhatsappRoute
   '/api/public/daftra-webhook': typeof ApiPublicDaftraWebhookRoute
   '/files/': typeof AuthenticatedFilesIndexRoute
+  '/files/docs/create': typeof AuthenticatedFilesDocsCreateRoute
+  '/files/docs/editor': typeof AuthenticatedFilesDocsEditorRoute
+  '/files/docs/templates': typeof AuthenticatedFilesDocsTemplatesRoute
   '/files/documents/$documentId': typeof AuthenticatedFilesDocumentsDocumentIdRoute
   '/files/projects/$projectId': typeof AuthenticatedFilesProjectsProjectIdRoute
+  '/files/docs/': typeof AuthenticatedFilesDocsIndexRoute
   '/files/projects/': typeof AuthenticatedFilesProjectsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -159,15 +207,21 @@ export interface FileRoutesByTo {
   '/storage': typeof StorageRoute
   '/azdocs': typeof AuthenticatedAzdocsRoute
   '/share/$token': typeof ShareTokenRoute
+  '/files/agents': typeof AuthenticatedFilesAgentsRoute
   '/files/approvals': typeof AuthenticatedFilesApprovalsRoute
   '/files/archive': typeof AuthenticatedFilesArchiveRoute
   '/files/gallery': typeof AuthenticatedFilesGalleryRoute
   '/files/shares': typeof AuthenticatedFilesSharesRoute
   '/files/users': typeof AuthenticatedFilesUsersRoute
+  '/files/whatsapp': typeof AuthenticatedFilesWhatsappRoute
   '/api/public/daftra-webhook': typeof ApiPublicDaftraWebhookRoute
   '/files': typeof AuthenticatedFilesIndexRoute
+  '/files/docs/create': typeof AuthenticatedFilesDocsCreateRoute
+  '/files/docs/editor': typeof AuthenticatedFilesDocsEditorRoute
+  '/files/docs/templates': typeof AuthenticatedFilesDocsTemplatesRoute
   '/files/documents/$documentId': typeof AuthenticatedFilesDocumentsDocumentIdRoute
   '/files/projects/$projectId': typeof AuthenticatedFilesProjectsProjectIdRoute
+  '/files/docs': typeof AuthenticatedFilesDocsIndexRoute
   '/files/projects': typeof AuthenticatedFilesProjectsIndexRoute
 }
 export interface FileRoutesById {
@@ -181,15 +235,21 @@ export interface FileRoutesById {
   '/_authenticated/azdocs': typeof AuthenticatedAzdocsRoute
   '/_authenticated/files': typeof AuthenticatedFilesRouteWithChildren
   '/share/$token': typeof ShareTokenRoute
+  '/_authenticated/files/agents': typeof AuthenticatedFilesAgentsRoute
   '/_authenticated/files/approvals': typeof AuthenticatedFilesApprovalsRoute
   '/_authenticated/files/archive': typeof AuthenticatedFilesArchiveRoute
   '/_authenticated/files/gallery': typeof AuthenticatedFilesGalleryRoute
   '/_authenticated/files/shares': typeof AuthenticatedFilesSharesRoute
   '/_authenticated/files/users': typeof AuthenticatedFilesUsersRoute
+  '/_authenticated/files/whatsapp': typeof AuthenticatedFilesWhatsappRoute
   '/api/public/daftra-webhook': typeof ApiPublicDaftraWebhookRoute
   '/_authenticated/files/': typeof AuthenticatedFilesIndexRoute
+  '/_authenticated/files/docs/create': typeof AuthenticatedFilesDocsCreateRoute
+  '/_authenticated/files/docs/editor': typeof AuthenticatedFilesDocsEditorRoute
+  '/_authenticated/files/docs/templates': typeof AuthenticatedFilesDocsTemplatesRoute
   '/_authenticated/files/documents/$documentId': typeof AuthenticatedFilesDocumentsDocumentIdRoute
   '/_authenticated/files/projects/$projectId': typeof AuthenticatedFilesProjectsProjectIdRoute
+  '/_authenticated/files/docs/': typeof AuthenticatedFilesDocsIndexRoute
   '/_authenticated/files/projects/': typeof AuthenticatedFilesProjectsIndexRoute
 }
 export interface FileRouteTypes {
@@ -203,15 +263,21 @@ export interface FileRouteTypes {
     | '/azdocs'
     | '/files'
     | '/share/$token'
+    | '/files/agents'
     | '/files/approvals'
     | '/files/archive'
     | '/files/gallery'
     | '/files/shares'
     | '/files/users'
+    | '/files/whatsapp'
     | '/api/public/daftra-webhook'
     | '/files/'
+    | '/files/docs/create'
+    | '/files/docs/editor'
+    | '/files/docs/templates'
     | '/files/documents/$documentId'
     | '/files/projects/$projectId'
+    | '/files/docs/'
     | '/files/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -222,15 +288,21 @@ export interface FileRouteTypes {
     | '/storage'
     | '/azdocs'
     | '/share/$token'
+    | '/files/agents'
     | '/files/approvals'
     | '/files/archive'
     | '/files/gallery'
     | '/files/shares'
     | '/files/users'
+    | '/files/whatsapp'
     | '/api/public/daftra-webhook'
     | '/files'
+    | '/files/docs/create'
+    | '/files/docs/editor'
+    | '/files/docs/templates'
     | '/files/documents/$documentId'
     | '/files/projects/$projectId'
+    | '/files/docs'
     | '/files/projects'
   id:
     | '__root__'
@@ -243,15 +315,21 @@ export interface FileRouteTypes {
     | '/_authenticated/azdocs'
     | '/_authenticated/files'
     | '/share/$token'
+    | '/_authenticated/files/agents'
     | '/_authenticated/files/approvals'
     | '/_authenticated/files/archive'
     | '/_authenticated/files/gallery'
     | '/_authenticated/files/shares'
     | '/_authenticated/files/users'
+    | '/_authenticated/files/whatsapp'
     | '/api/public/daftra-webhook'
     | '/_authenticated/files/'
+    | '/_authenticated/files/docs/create'
+    | '/_authenticated/files/docs/editor'
+    | '/_authenticated/files/docs/templates'
     | '/_authenticated/files/documents/$documentId'
     | '/_authenticated/files/projects/$projectId'
+    | '/_authenticated/files/docs/'
     | '/_authenticated/files/projects/'
   fileRoutesById: FileRoutesById
 }
@@ -338,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFilesIndexRouteImport
       parentRoute: typeof AuthenticatedFilesRoute
     }
+    '/_authenticated/files/agents': {
+      id: '/_authenticated/files/agents'
+      path: '/agents'
+      fullPath: '/files/agents'
+      preLoaderRoute: typeof AuthenticatedFilesAgentsRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
     '/_authenticated/files/approvals': {
       id: '/_authenticated/files/approvals'
       path: '/approvals'
@@ -373,12 +458,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFilesUsersRouteImport
       parentRoute: typeof AuthenticatedFilesRoute
     }
+    '/_authenticated/files/whatsapp': {
+      id: '/_authenticated/files/whatsapp'
+      path: '/whatsapp'
+      fullPath: '/files/whatsapp'
+      preLoaderRoute: typeof AuthenticatedFilesWhatsappRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
     '/api/public/daftra-webhook': {
       id: '/api/public/daftra-webhook'
       path: '/api/public/daftra-webhook'
       fullPath: '/api/public/daftra-webhook'
       preLoaderRoute: typeof ApiPublicDaftraWebhookRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/files/docs/': {
+      id: '/_authenticated/files/docs/'
+      path: '/docs'
+      fullPath: '/files/docs/'
+      preLoaderRoute: typeof AuthenticatedFilesDocsIndexRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
+    '/_authenticated/files/docs/create': {
+      id: '/_authenticated/files/docs/create'
+      path: '/docs/create'
+      fullPath: '/files/docs/create'
+      preLoaderRoute: typeof AuthenticatedFilesDocsCreateRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
+    '/_authenticated/files/docs/editor': {
+      id: '/_authenticated/files/docs/editor'
+      path: '/docs/editor'
+      fullPath: '/files/docs/editor'
+      preLoaderRoute: typeof AuthenticatedFilesDocsEditorRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
+    '/_authenticated/files/docs/templates': {
+      id: '/_authenticated/files/docs/templates'
+      path: '/docs/templates'
+      fullPath: '/files/docs/templates'
+      preLoaderRoute: typeof AuthenticatedFilesDocsTemplatesRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
     }
     '/_authenticated/files/documents/$documentId': {
       id: '/_authenticated/files/documents/$documentId'
@@ -405,28 +525,40 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedFilesRouteChildren {
+  AuthenticatedFilesAgentsRoute: typeof AuthenticatedFilesAgentsRoute
   AuthenticatedFilesApprovalsRoute: typeof AuthenticatedFilesApprovalsRoute
   AuthenticatedFilesArchiveRoute: typeof AuthenticatedFilesArchiveRoute
   AuthenticatedFilesGalleryRoute: typeof AuthenticatedFilesGalleryRoute
   AuthenticatedFilesSharesRoute: typeof AuthenticatedFilesSharesRoute
   AuthenticatedFilesUsersRoute: typeof AuthenticatedFilesUsersRoute
+  AuthenticatedFilesWhatsappRoute: typeof AuthenticatedFilesWhatsappRoute
   AuthenticatedFilesIndexRoute: typeof AuthenticatedFilesIndexRoute
+  AuthenticatedFilesDocsCreateRoute: typeof AuthenticatedFilesDocsCreateRoute
+  AuthenticatedFilesDocsEditorRoute: typeof AuthenticatedFilesDocsEditorRoute
+  AuthenticatedFilesDocsTemplatesRoute: typeof AuthenticatedFilesDocsTemplatesRoute
   AuthenticatedFilesDocumentsDocumentIdRoute: typeof AuthenticatedFilesDocumentsDocumentIdRoute
   AuthenticatedFilesProjectsProjectIdRoute: typeof AuthenticatedFilesProjectsProjectIdRoute
+  AuthenticatedFilesDocsIndexRoute: typeof AuthenticatedFilesDocsIndexRoute
   AuthenticatedFilesProjectsIndexRoute: typeof AuthenticatedFilesProjectsIndexRoute
 }
 
 const AuthenticatedFilesRouteChildren: AuthenticatedFilesRouteChildren = {
+  AuthenticatedFilesAgentsRoute: AuthenticatedFilesAgentsRoute,
   AuthenticatedFilesApprovalsRoute: AuthenticatedFilesApprovalsRoute,
   AuthenticatedFilesArchiveRoute: AuthenticatedFilesArchiveRoute,
   AuthenticatedFilesGalleryRoute: AuthenticatedFilesGalleryRoute,
   AuthenticatedFilesSharesRoute: AuthenticatedFilesSharesRoute,
   AuthenticatedFilesUsersRoute: AuthenticatedFilesUsersRoute,
+  AuthenticatedFilesWhatsappRoute: AuthenticatedFilesWhatsappRoute,
   AuthenticatedFilesIndexRoute: AuthenticatedFilesIndexRoute,
+  AuthenticatedFilesDocsCreateRoute: AuthenticatedFilesDocsCreateRoute,
+  AuthenticatedFilesDocsEditorRoute: AuthenticatedFilesDocsEditorRoute,
+  AuthenticatedFilesDocsTemplatesRoute: AuthenticatedFilesDocsTemplatesRoute,
   AuthenticatedFilesDocumentsDocumentIdRoute:
     AuthenticatedFilesDocumentsDocumentIdRoute,
   AuthenticatedFilesProjectsProjectIdRoute:
     AuthenticatedFilesProjectsProjectIdRoute,
+  AuthenticatedFilesDocsIndexRoute: AuthenticatedFilesDocsIndexRoute,
   AuthenticatedFilesProjectsIndexRoute: AuthenticatedFilesProjectsIndexRoute,
 }
 
