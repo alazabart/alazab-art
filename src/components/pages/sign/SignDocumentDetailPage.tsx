@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -93,6 +94,7 @@ export function SignDocumentDetailPage({ docId }: { docId: string }) {
     token: string;
     phone: string;
   } | null>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const query = useQuery({
     queryKey: ["sign-document", docId],
@@ -215,8 +217,12 @@ export function SignDocumentDetailPage({ docId }: { docId: string }) {
     }
   };
 
-  const remove = async () => {
-    if (!window.confirm("حذف هذه المسودة نهائياً؟")) return;
+  const remove = () => {
+    setConfirmDeleteOpen(true);
+  };
+
+  const confirmRemove = async () => {
+    setConfirmDeleteOpen(false);
     try {
       await deleteSignDraftFn({ data: { docId: doc.id } });
       await qc.invalidateQueries({ queryKey: ["sign-documents"] });
@@ -586,6 +592,16 @@ export function SignDocumentDetailPage({ docId }: { docId: string }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        title="حذف المسودة"
+        description="هل تريد حذف هذه المسودة نهائياً؟ لا يمكن التراجع عن هذا الإجراء."
+        confirmLabel="حذف نهائياً"
+        cancelLabel="إلغاء"
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 }

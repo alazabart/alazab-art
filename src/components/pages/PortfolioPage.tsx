@@ -50,6 +50,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { submitQuoteInquiry } from "@/lib/inquiries/quote.functions";
 
 const PAGE_SIZE = 36;
 
@@ -311,11 +312,14 @@ export default function PortfolioPage() {
   const [quoteContact, setQuoteContact] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
   const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [quoteSubmitting, setQuoteSubmitting] = useState(false);
   const [quoteRef, setQuoteRef] = useState<string | null>(null);
+  const [quoteWaUrl, setQuoteWaUrl] = useState<string | null>(null);
 
   const openQuoteWithItems = (selected: PortfolioItem[]) => {
     setQuoteError(null);
     setQuoteRef(null);
+    setQuoteWaUrl(null);
     if (selected.length > 0) {
       setQuoteNotes(buildWhatsAppInquiryText(selected, isArabic));
     } else {
@@ -324,8 +328,9 @@ export default function PortfolioPage() {
     setQuoteOpen(true);
   };
 
-  const submitQuote = (e: React.FormEvent) => {
+  const submitQuote = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (quoteSubmitting) return;
     const cleanName = quoteName.trim();
     const cleanContact = quoteContact.trim();
     if (cleanName.length < 2) {
@@ -333,7 +338,7 @@ export default function PortfolioPage() {
       return;
     }
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanContact);
-    const validPhone = /^[+\d][\d\s-]{7,}$/.test(cleanContact);
+    const validPhone = /^[+\d][\d\s()-]{6,}$/.test(cleanContact);
     if (!validEmail && !validPhone) {
       setQuoteError(
         isArabic
@@ -343,7 +348,33 @@ export default function PortfolioPage() {
       return;
     }
     setQuoteError(null);
-    setQuoteRef(`AZ-P-${String(Date.now()).slice(-5)}`);
+    setQuoteSubmitting(true);
+    try {
+      const result = await submitQuoteInquiry({
+        data: {
+          source: "portfolio",
+          service: isArabic ? "معرض الأعمال والنماذج ثلاثية الأبعاد" : "Portfolio & 3D Showcase",
+          name: cleanName,
+          contact: cleanContact,
+          notes: quoteNotes.trim(),
+          lang,
+        },
+      });
+      if (!result.ok) {
+        setQuoteError(result.message);
+        return;
+      }
+      setQuoteRef(result.ref);
+      setQuoteWaUrl(result.whatsappFollowUpUrl);
+    } catch {
+      setQuoteError(
+        isArabic
+          ? "تعذر إرسال الطلب حاليًا. يرجى المحاولة مجددًا أو التواصل عبر واتساب."
+          : "Unable to submit your request right now. Please try again or reach us on WhatsApp.",
+      );
+    } finally {
+      setQuoteSubmitting(false);
+    }
   };
 
   const gallerySectionRef = useRef<HTMLElement>(null);
@@ -1159,7 +1190,7 @@ export default function PortfolioPage() {
           <div className="flex flex-wrap items-center gap-3">
             <AlazabTriangleMark className="size-7 shrink-0" />
             <span className="font-semibold text-white">
-              © 2025 {isArabic ? "شركة العزب للمقاولات" : "Alazab Contracting"}
+              © 2026 {isArabic ? "شركة العزب للمقاولات" : "Alazab Contracting"}
             </span>
             <span aria-hidden="true" className="text-white/30">
               |
@@ -1251,9 +1282,21 @@ export default function PortfolioPage() {
                   REF: {quoteRef}
                 </p>
               </div>
-              <Button onClick={() => setQuoteOpen(false)} className="w-full">
-                {isArabic ? "العودة للمعرض" : "Back to Portfolio"}
-              </Button>
+              <div className="flex flex-col gap-2">
+                {quoteWaUrl && (
+                  <a
+                    href={quoteWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 w-full items-center justify-center rounded-md bg-[#25D366] px-4 text-sm font-semibold text-[#0B1F13] transition-colors hover:bg-[#22c55e]"
+                  >
+                    {isArabic ? "متابعة فورية عبر واتساب" : "Follow up on WhatsApp"}
+                  </a>
+                )}
+                <Button variant="outline" onClick={() => setQuoteOpen(false)} className="w-full">
+                  {isArabic ? "العودة للمعرض" : "Back to Portfolio"}
+                </Button>
+              </div>
             </div>
           ) : (
             <form onSubmit={submitQuote} className="space-y-4">
@@ -1305,9 +1348,16 @@ export default function PortfolioPage() {
                 </Button>
                 <Button
                   type="submit"
+                  disabled={quoteSubmitting}
                   className="bg-[#F27D16] font-bold text-[#111318] hover:bg-[#ff8e2b]"
                 >
-                  {isArabic ? "إرسال الطلب" : "Submit Request"}
+                  {quoteSubmitting
+                    ? isArabic
+                      ? "جارٍ الإرسال..."
+                      : "Sending..."
+                    : isArabic
+                      ? "إرسال الطلب"
+                      : "Submit Request"}
                 </Button>
               </DialogFooter>
             </form>

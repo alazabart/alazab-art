@@ -21,6 +21,7 @@ import { STARTER_CATALOG, type ServiceItem, type ServiceCategory } from "@/data/
 import { useLang } from "@/lib/i18n";
 import ServiceIcon, { ICON_OPTIONS } from "@/components/ServiceIcon";
 import { ThemeSegmentedControl, ThemeToggle } from "@/components/ThemeToggle";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const EMPTY_FORM: Omit<ServiceItem, "id"> = {
   name: "",
@@ -43,6 +44,7 @@ export default function Settings() {
   const [form, setForm] = useState<Omit<ServiceItem, "id">>(EMPTY_FORM);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const DirArrow = dir === "rtl" ? ArrowRight : ArrowLeft;
 
@@ -92,8 +94,14 @@ export default function Settings() {
     notify(t.saved);
   };
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm(t.removeConfirm)) return;
+  const handleDelete = (id: string) => {
+    setPendingDeleteId(id);
+  };
+
+  const confirmDeleteService = async () => {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
+    setPendingDeleteId(null);
     const res = await deleteService(id);
     if (!res.ok) return notify(failText(res.reason));
     setItems(await loadCatalog());
@@ -433,20 +441,22 @@ export default function Settings() {
 
             <div className="rounded-lg border border-border bg-background/60 p-3.5 space-y-2">
               <div className="font-bold text-foreground">
-                {lang === "ar" ? "2. رابط Webhook دفترة (Daftra)" : "2. Daftra Webhook Endpoint"}
+                {lang === "ar"
+                  ? "2. رابط Webhook دفترة (alazab-co · hooks.alazab.com)"
+                  : "2. Daftra Webhook Endpoint (alazab-co)"}
               </div>
               <div className="flex items-center gap-1.5">
                 <code
                   className="flex-1 truncate rounded bg-secondary px-2 py-1.5 font-mono text-[11px]"
                   dir="ltr"
                 >
-                  https://alazab.art/api/public/daftra-webhook?token=&lt;DAFTRA_WEBHOOK_SECRET&gt;
+                  https://hooks.alazab.com/webhooks/daftra?token=&lt;DAFTRA_WEBHOOK_SECRET&gt;
                 </code>
                 <button
                   type="button"
                   onClick={() => {
                     void navigator.clipboard.writeText(
-                      "https://alazab.art/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>",
+                      "https://hooks.alazab.com/webhooks/daftra?token=<DAFTRA_WEBHOOK_SECRET>",
                     );
                     notify(lang === "ar" ? "تم نسخ رابط Webhook" : "Webhook URL copied");
                   }}
@@ -476,6 +486,16 @@ export default function Settings() {
           </div>
         </section>
       </main>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteId)}
+        onOpenChange={(o) => !o && setPendingDeleteId(null)}
+        title={lang === "ar" ? "حذف الخدمة" : "Delete Service"}
+        description={t.removeConfirm}
+        confirmLabel={lang === "ar" ? "حذف" : "Delete"}
+        cancelLabel={lang === "ar" ? "إلغاء" : "Cancel"}
+        onConfirm={confirmDeleteService}
+      />
     </div>
   );
 }

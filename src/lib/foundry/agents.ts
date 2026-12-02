@@ -27,7 +27,7 @@ export interface FoundryChatMessage {
   createdAt: string;
   agentId: string;
   agentName?: string;
-  provider?: "azure_foundry" | "gemini" | "lovable_gateway";
+  provider?: "azure_foundry" | "gemini";
   error?: boolean;
 }
 

@@ -40,6 +40,7 @@ import {
   projectQuery,
 } from "@/lib/files/queries";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import DocumentsView from "@/components/files/DocumentsView";
 import UploadDialog from "@/components/files/UploadDialog";
 import ProjectFormDialog from "@/components/files/ProjectFormDialog";
@@ -71,6 +72,7 @@ export default function ProjectPage() {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [scaffolding, setScaffolding] = useState(false);
+  const [pendingDeleteFolderId, setPendingDeleteFolderId] = useState<string | null>(null);
   const engineDocs = useMemo(() => docs.filter((d) => isEngineDocument(d)), [docs]);
 
   const childrenOf = useMemo(() => {
@@ -150,16 +152,14 @@ export default function ProjectPage() {
     else await qc.invalidateQueries({ queryKey: ["files", "project", projectId] });
   }
 
-  async function deleteFolder(id: string) {
-    if (
-      !window.confirm(
-        tx(
-          "حذف المجلد ومجلداته الفرعية؟ المستندات بداخله ستنتقل لجذر المشروع.",
-          "Delete this folder and its sub-folders? Its documents move to the project root.",
-        ),
-      )
-    )
-      return;
+  function deleteFolder(id: string) {
+    setPendingDeleteFolderId(id);
+  }
+
+  async function confirmDeleteFolder() {
+    if (!pendingDeleteFolderId) return;
+    const id = pendingDeleteFolderId;
+    setPendingDeleteFolderId(null);
     const { error } = await supabase.from("folders").delete().eq("id", id);
     if (error) toast.error(error.message);
     else {
@@ -507,6 +507,18 @@ export default function ProjectPage() {
         key={String(uploadOpen) + folderId}
       />
       <ProjectFormDialog open={editOpen} onOpenChange={setEditOpen} project={project} />
+      <ConfirmDialog
+        open={Boolean(pendingDeleteFolderId)}
+        onOpenChange={(o) => !o && setPendingDeleteFolderId(null)}
+        title={tx("حذف المجلد", "Delete Folder")}
+        description={tx(
+          "حذف المجلد ومجلداته الفرعية؟ المستندات بداخله ستنتقل لجذر المشروع.",
+          "Delete this folder and its sub-folders? Its documents move to the project root.",
+        )}
+        confirmLabel={tx("حذف", "Delete")}
+        cancelLabel={tx("إلغاء", "Cancel")}
+        onConfirm={confirmDeleteFolder}
+      />
     </div>
   );
 }
@@ -566,6 +578,7 @@ function TeamPanel({
   const { data: people } = useQuery({ ...peopleQuery(), enabled: canManage });
   const [userId, setUserId] = useState("");
   const [role, setRole] = useState<MemberRole>("viewer");
+  const [pendingRemoveMemberId, setPendingRemoveMemberId] = useState<string | null>(null);
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["files"] });
   const candidates = (people ?? []).filter(
@@ -597,9 +610,14 @@ function TeamPanel({
     else await refresh();
   }
 
-  async function remove(id: string) {
-    if (!window.confirm(tx("إزالة العضو من المشروع؟", "Remove this member from the project?")))
-      return;
+  function remove(id: string) {
+    setPendingRemoveMemberId(id);
+  }
+
+  async function confirmRemoveMember() {
+    if (!pendingRemoveMemberId) return;
+    const id = pendingRemoveMemberId;
+    setPendingRemoveMemberId(null);
     const { error } = await supabase.from("project_members").delete().eq("id", id);
     if (error) toast.error(error.message);
     else await refresh();
@@ -694,6 +712,18 @@ function TeamPanel({
           </li>
         ))}
       </ul>
+      <ConfirmDialog
+        open={Boolean(pendingRemoveMemberId)}
+        onOpenChange={(o) => !o && setPendingRemoveMemberId(null)}
+        title={tx("إزالة عضو من المشروع", "Remove Project Member")}
+        description={tx(
+          "هل تريد إزالة هذا العضو من المشروع؟",
+          "Remove this member from the project?",
+        )}
+        confirmLabel={tx("إزالة", "Remove")}
+        cancelLabel={tx("إلغاء", "Cancel")}
+        onConfirm={confirmRemoveMember}
+      />
     </div>
   );
 }

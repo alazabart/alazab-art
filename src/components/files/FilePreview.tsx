@@ -25,6 +25,7 @@ export default function FilePreview({
   const [modelReady, setModelReady] = useState(false);
 
   useEffect(() => {
+    if (import.meta.env.SSR || typeof window === "undefined") return;
     if (kind !== "model3d") return;
     let cancelled = false;
     import("@google/model-viewer").then(() => {

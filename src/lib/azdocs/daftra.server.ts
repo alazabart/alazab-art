@@ -1,6 +1,8 @@
-// Server-only Daftra client. Calls go through the Lovable connector gateway, which
-// adds the alazab-co Daftra API key; the app only holds the gateway credentials.
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_daftra";
+// Direct server-only Daftra API2 client.
+// Connects directly to https://<DAFTRA_SUBDOMAIN>.daftra.com/api2 using DAFTRA_API_KEY.
+
+const DEFAULT_DAFTRA_SUBDOMAIN = "alazab-co";
+const SUBDOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 
 export class DaftraError extends Error {
   constructor(
@@ -11,31 +13,62 @@ export class DaftraError extends Error {
   }
 }
 
-export function daftraConfigured(): boolean {
-  return Boolean(process.env["LOVABLE_API_KEY"] && process.env["UDC_DAFTRA_API_KEY"]);
+export function resolveDaftraSubdomain(raw?: string): string {
+  const candidate = (raw ?? process.env["DAFTRA_SUBDOMAIN"] ?? DEFAULT_DAFTRA_SUBDOMAIN)
+    .trim()
+    .toLowerCase();
+  if (!SUBDOMAIN_RE.test(candidate)) {
+    throw new DaftraError("not_configured", "Invalid DAFTRA_SUBDOMAIN format.");
+  }
+  return candidate;
 }
 
-/** GET a Daftra api2 endpoint such as `/invoices.json`. */
-export async function daftraGet(
+export function buildDaftraApiUrl(
   path: string,
   query: Record<string, string | number | undefined> = {},
-): Promise<Record<string, unknown>> {
-  const lovableKey = process.env["LOVABLE_API_KEY"];
-  const connectionKey = process.env["UDC_DAFTRA_API_KEY"];
-  if (!lovableKey || !connectionKey) {
-    throw new DaftraError("not_configured", "Daftra is not connected yet.");
+  subdomainOverride?: string,
+): string {
+  if (!path.startsWith("/") || path.includes("..") || path.includes("://")) {
+    throw new DaftraError("upstream", "Invalid Daftra API endpoint path.");
   }
-
+  const subdomain = resolveDaftraSubdomain(subdomainOverride);
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(query)) {
     if (v !== undefined && v !== "") params.set(k, String(v));
   }
-  const url = `${GATEWAY_URL}${path}${params.size ? `?${params}` : ""}`;
+  const qs = params.size ? `?${params}` : "";
+  return `https://${subdomain}.daftra.com/api2${path}${qs}`;
+}
+
+export function daftraConfigured(): boolean {
+  const apiKey = process.env["DAFTRA_API_KEY"]?.trim();
+  if (!apiKey) return false;
+  try {
+    resolveDaftraSubdomain();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** GET a direct Daftra api2 endpoint such as `/invoices.json`. */
+export async function daftraGet(
+  path: string,
+  query: Record<string, string | number | undefined> = {},
+): Promise<Record<string, unknown>> {
+  const apiKey = process.env["DAFTRA_API_KEY"]?.trim();
+  if (!apiKey) {
+    throw new DaftraError(
+      "not_configured",
+      "Daftra is not connected yet (missing DAFTRA_API_KEY).",
+    );
+  }
+
+  const url = buildDaftraApiUrl(path, query);
 
   const res = await fetch(url, {
     headers: {
-      Authorization: `Bearer ${lovableKey}`,
-      "X-Connection-Api-Key": connectionKey,
+      APIKEY: apiKey,
       Accept: "application/json",
     },
   });

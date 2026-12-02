@@ -1,7 +1,5 @@
-import { createOpenAI } from "@ai-sdk/openai";
-import { APICallError, NoObjectGeneratedError, Output, streamText } from "ai";
+import { GoogleGenAI, Type } from "@google/genai";
 import { z } from "zod";
-import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId } from "@/lib/ai/run-id.server";
 import {
   CONFIDENCE_LEVELS,
   DISCIPLINE_IDS,
@@ -12,8 +10,7 @@ import {
   type ClassifyResult,
 } from "./classify";
 
-const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1";
-const MODEL = "openai/gpt-6-astra";
+const GEMINI_CLASSIFY_MODEL = "gemini-4-hydrogen";
 
 const suggestionSchema = z.object({
   doc_type: z.enum(DOC_TYPE_IDS),
@@ -31,9 +28,9 @@ export async function classifyDocument(opts: {
   lang: "ar" | "en";
 }): Promise<ClassifyResult> {
   const ar = opts.lang === "ar";
-  const apiKey = process.env["LOVABLE_API_KEY"];
+  const apiKey = process.env["GEMINI_API_KEY"]?.trim();
   if (!apiKey) {
-    console.error("[classify] LOVABLE_API_KEY is missing");
+    console.error("[classify] GEMINI_API_KEY is missing");
     return {
       ok: false,
       code: "failed",
@@ -41,59 +38,86 @@ export async function classifyDocument(opts: {
     };
   }
 
-  const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(opts.request));
-  const provider = createOpenAI({
-    baseURL: GATEWAY_URL,
+  const ai = new GoogleGenAI({
     apiKey,
-    headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-    fetch: runIdFetch.fetch,
+    httpOptions: {
+      headers: {
+        "User-Agent": "alazab-art/1.0",
+      },
+    },
   });
 
   try {
-    const result = streamText({
-      model: provider.responses(MODEL),
-      instructions: buildInstructions(opts.lang),
-      messages: [{ role: "user", content: buildUserMessage(opts) }],
-      output: Output.object({ schema: suggestionSchema }),
-      maxRetries: 0,
-      ...(opts.request?.signal ? { abortSignal: opts.request.signal } : {}),
-      onError: () => {},
-      providerOptions: {
-        openai: {
-          forceReasoning: true,
-          reasoningEffort: "low",
-          reasoningSummary: "auto",
-          store: false,
-          include: ["reasoning.encrypted_content"],
+    const response = await ai.models.generateContent({
+      model: GEMINI_CLASSIFY_MODEL,
+      contents: buildUserMessage(opts),
+      config: {
+        systemInstruction: buildInstructions(opts.lang),
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            doc_type: {
+              type: Type.STRING,
+              enum: [...DOC_TYPE_IDS],
+            },
+            discipline: {
+              type: Type.STRING,
+              enum: [...DISCIPLINE_IDS],
+            },
+            issuing_party: {
+              type: Type.STRING,
+              nullable: true,
+            },
+            confidence: {
+              type: Type.STRING,
+              enum: [...CONFIDENCE_LEVELS],
+            },
+            reason: {
+              type: Type.STRING,
+            },
+          },
+          required: ["doc_type", "discipline", "issuing_party", "confidence", "reason"],
         },
       },
     });
-    const output = await result.output;
-    return { ok: true, suggestion: normalizeSuggestion(output, opts.knownIssuers) };
+
+    const rawText = (response.text ?? "").trim();
+    if (!rawText) {
+      return {
+        ok: false,
+        code: "failed",
+        message: ar
+          ? "لم يتمكن النموذج من اقتراح تصنيف لهذا النص. اختر التصنيف يدويًا."
+          : "The model could not suggest a classification for this text. Choose it manually.",
+      };
+    }
+
+    const parsedJson: unknown = JSON.parse(rawText);
+    const parsed = suggestionSchema.safeParse(parsedJson);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        code: "failed",
+        message: ar
+          ? "لم يتمكن النموذج من اقتراح تصنيف لهذا النص. اختر التصنيف يدويًا."
+          : "The model could not suggest a classification for this text. Choose it manually.",
+      };
+    }
+
+    return { ok: true, suggestion: normalizeSuggestion(parsed.data, opts.knownIssuers) };
   } catch (error) {
     return mapError(error, ar);
   }
 }
 
 function mapError(error: unknown, ar: boolean): ClassifyResult {
-  const api = findApiError(error);
-  const status = api?.statusCode;
+  const status = extractStatus(error);
   console.error(
-    "[classify] AI call failed",
+    "[classify] Gemini classification failed",
     status ?? "",
     error instanceof Error ? error.message : error,
   );
-  if (status === 402) {
-    return {
-      ok: false,
-      code: "credits",
-      message:
-        safeMessage(api) ??
-        (ar
-          ? "رصيد الذكاء الاصطناعي نفد. أضف رصيدًا ثم حاول مرة أخرى."
-          : "AI credits are used up. Add credits and try again."),
-    };
-  }
   if (status === 429) {
     return {
       ok: false,
@@ -107,20 +131,9 @@ function mapError(error: unknown, ar: boolean): ClassifyResult {
     return {
       ok: false,
       code: "denied",
-      message:
-        safeMessage(api) ??
-        (ar
-          ? "الوصول إلى خدمة الذكاء الاصطناعي غير متاح حاليًا."
-          : "Access to the AI service is currently blocked."),
-    };
-  }
-  if (NoObjectGeneratedError.isInstance(error)) {
-    return {
-      ok: false,
-      code: "failed",
       message: ar
-        ? "لم يتمكن النموذج من اقتراح تصنيف لهذا النص. اختر التصنيف يدويًا."
-        : "The model could not suggest a classification for this text. Choose it manually.",
+        ? "الوصول إلى خدمة الذكاء الاصطناعي غير متاح حاليًا."
+        : "Access to the AI service is currently blocked.",
     };
   }
   return {
@@ -132,30 +145,10 @@ function mapError(error: unknown, ar: boolean): ClassifyResult {
   };
 }
 
-function findApiError(error: unknown): APICallError | undefined {
-  let e: unknown = error;
-  for (let i = 0; i < 4 && e; i++) {
-    if (APICallError.isInstance(e)) return e;
-    e = (e as { cause?: unknown }).cause ?? (e as { lastError?: unknown }).lastError;
-  }
-  return undefined;
-}
-
-function safeMessage(api: APICallError | undefined): string | undefined {
-  if (!api?.responseBody) return undefined;
-  try {
-    const body = JSON.parse(api.responseBody) as {
-      message?: unknown;
-      error?: { message?: unknown };
-    };
-    const msg =
-      typeof body.message === "string"
-        ? body.message
-        : typeof body.error?.message === "string"
-          ? body.error.message
-          : undefined;
-    return msg?.slice(0, 300);
-  } catch {
-    return undefined;
-  }
+function extractStatus(error: unknown): number | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const candidate =
+    (error as { status?: unknown; statusCode?: unknown }).status ??
+    (error as { statusCode?: unknown }).statusCode;
+  return typeof candidate === "number" ? candidate : undefined;
 }

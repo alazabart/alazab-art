@@ -80,12 +80,16 @@ git fetch origin "$BRANCH" --tags
 git checkout "$BRANCH"
 git pull --ff-only origin "$BRANCH"
 
-echo "==> [2/5] Installing dependencies..."
-if command -v bun >/dev/null 2>&1 && [ -f bun.lock ]; then
-  bun install --frozen-lockfile
-else
-  npm ci
+echo "==> [2/5] Installing dependencies with pnpm..."
+if ! command -v pnpm >/dev/null 2>&1; then
+  if command -v corepack >/dev/null 2>&1; then
+    corepack enable pnpm
+  else
+    echo "[ERROR] pnpm is not installed. Run 'corepack enable pnpm' or 'npm i -g pnpm'."
+    exit 1
+  fi
 fi
+pnpm install --frozen-lockfile
 
 echo "==> [3/5] Backing up previous build & compiling Node production bundle..."
 if [ -d "$APP_DIR/.output" ]; then
@@ -99,7 +103,7 @@ set -a
 source "$APP_DIR/.env"
 set +a
 
-npm run build:server
+pnpm run build:server
 
 echo "==> [4/5] Reloading $APP_NAME with zero downtime..."
 reload_service

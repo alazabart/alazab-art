@@ -298,10 +298,7 @@ function SyncPanel() {
 
 function WebhookHelper() {
   const [open, setOpen] = useState(false);
-  const webhookUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>`
-      : "https://alazab.art/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>";
+  const webhookUrl = "https://hooks.alazab.com/webhooks/daftra?token=<DAFTRA_WEBHOOK_SECRET>";
 
   return (
     <section className="rounded-xl border border-border bg-card/70 p-3.5 text-xs print:hidden">
@@ -312,19 +309,23 @@ function WebhookHelper() {
       >
         <span className="inline-flex items-center gap-2">
           <Webhook className="size-4 text-primary" />
-          إعداد Webhook المزامنة الفورية مع دفترة (Daftra)
+          إعداد Webhook المزامنة الفورية مع دفترة (alazab-co.daftra.com)
         </span>
         <span className="text-primary">{open ? "إخفاء" : "عرض الإعدادات"}</span>
       </button>
       {open && (
         <div className="mt-3 pt-3 border-t border-border space-y-2.5 text-muted-foreground">
           <p>
-            لتحديث الفواتير وعروض الأسعار تلقائيًا فور إنشائها أو تعديلها في دفترة، أضف الرابط التالي
-            في إعدادات <b>Webhooks</b> داخل لوحة تحكم دفترة واستبدل{" "}
+            لتحديث الفواتير وعروض الأسعار تلقائيًا فور إنشائها أو تعديلها في دفترة، أضف رابط منسّق
+            الويب هوك التالي في إعدادات <b>Webhooks</b> داخل دفترة (أو وجّهه مباشرةً إلى{" "}
             <code className="font-mono text-foreground" dir="ltr">
-              &lt;DAFTRA_WEBHOOK_SECRET&gt;
+              https://alazab.art/api/public/daftra-webhook
+            </code>
+            ) باستخدام نفس قيمة{" "}
+            <code className="font-mono text-foreground" dir="ltr">
+              DAFTRA_WEBHOOK_SECRET
             </code>{" "}
-            بقيمة السر المخزن في بيئة التشغيل:
+            المضبوطة في <code className="font-mono">/var/www/core/.env</code>:
           </p>
           <div className="flex items-center gap-2">
             <code

@@ -1,37 +1,65 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { buildDaftraApiUrl, resolveDaftraSubdomain } from "@/lib/azdocs/daftra.server";
+import { buildHealthPayload } from "@/routes/api/health";
 
 const ROOT = process.cwd();
 
 describe("Production Release v1.0.0 Readiness", () => {
-  it("documents all required server and client environment variables in .env.example without secrets", () => {
+  it("documents all required server and client environment variables in .env.example without secrets or legacy keys", () => {
     const envExample = readFileSync(resolve(ROOT, ".env.example"), "utf-8");
-    const requiredVars = [
+    const requiredEmptyVars = [
       "SUPABASE_URL",
       "SUPABASE_PUBLISHABLE_KEY",
       "SUPABASE_SERVICE_ROLE_KEY",
       "VITE_SUPABASE_URL",
       "VITE_SUPABASE_PUBLISHABLE_KEY",
       "GEMINI_API_KEY",
-      "LOVABLE_API_KEY",
       "AZURE_AI_FOUNDRY_ENDPOINT",
       "AZURE_AI_FOUNDRY_API_KEY",
       "WHATSAPP_PHONE_NUMBER_ID",
       "WHATSAPP_ACCESS_TOKEN",
-      "UDC_DAFTRA_API_KEY",
+      "WHATSAPP_SALES_TO",
+      "DAFTRA_API_KEY",
       "DAFTRA_WEBHOOK_SECRET",
     ];
 
-    for (const key of requiredVars) {
+    for (const key of requiredEmptyVars) {
       expect(envExample).toMatch(new RegExp(`^${key}=$`, "m"));
     }
+
+    expect(envExample).toMatch(/^DAFTRA_SUBDOMAIN=alazab-co$/m);
+    expect(envExample).not.toContain("LOVABLE_API_KEY");
+    expect(envExample).not.toContain("UDC_DAFTRA_API_KEY");
   });
 
-  it("includes production SEO, robots, sitemap, and metadata files", () => {
+  it("builds direct Daftra API2 URLs for alazab-co and blocks unsafe subdomains or paths", () => {
+    expect(resolveDaftraSubdomain()).toBe("alazab-co");
+    expect(buildDaftraApiUrl("/invoices.json", { limit: 20 })).toBe(
+      "https://alazab-co.daftra.com/api2/invoices.json?limit=20",
+    );
+    expect(() => resolveDaftraSubdomain("evil.com/path")).toThrow();
+    expect(() => buildDaftraApiUrl("https://evil.com/invoices.json")).toThrow();
+    expect(() => buildDaftraApiUrl("/../secret")).toThrow();
+  });
+
+  it("keeps public /api/health minimal and restricts detailed checks to local diagnostics", () => {
+    const publicPayload = buildHealthPayload(false);
+    expect(publicPayload.status).toBe("ok");
+    expect(publicPayload.version).toBe("1.0.0");
+    expect("checks" in publicPayload).toBe(false);
+
+    const localPayload = buildHealthPayload(true);
+    expect("checks" in localPayload && Boolean(localPayload.checks)).toBe(true);
+  });
+
+  it("includes production SEO, robots, sitemap, and metadata files and removes bloated unused assets", () => {
     expect(existsSync(resolve(ROOT, "metadata.json"))).toBe(true);
     expect(existsSync(resolve(ROOT, "public/robots.txt"))).toBe(true);
     expect(existsSync(resolve(ROOT, "public/sitemap.xml"))).toBe(true);
+    expect(existsSync(resolve(ROOT, "public/error"))).toBe(false);
+    expect(existsSync(resolve(ROOT, "public/images/alazab-workspace-hero.webp"))).toBe(true);
 
     const robots = readFileSync(resolve(ROOT, "public/robots.txt"), "utf-8");
     expect(robots).toContain("Allow: /portfolio");
@@ -43,23 +71,48 @@ describe("Production Release v1.0.0 Readiness", () => {
     expect(sitemap).toContain("https://alazab.art/verify");
   });
 
-  it("sets version 1.0.0 and self-hosted server build scripts in package.json", () => {
+  it("sets version 1.0.0, pnpm package manager, and self-hosted server build scripts in package.json without unused AI packages", () => {
     const pkg = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf-8")) as {
       version?: string;
+      packageManager?: string;
       scripts?: Record<string, string>;
+      dependencies?: Record<string, string>;
+      pnpm?: { overrides?: Record<string, string> };
     };
     expect(pkg.version).toBe("1.0.0");
+    expect(pkg.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+/);
+    expect(pkg.pnpm?.overrides?.["rolldown"]).toBe("1.2.1");
+    expect(existsSync(resolve(ROOT, ".npmrc"))).toBe(true);
+    expect(existsSync(resolve(ROOT, "pnpm-lock.yaml"))).toBe(true);
     expect(pkg.scripts?.["release:check"]).toBeTruthy();
     expect(pkg.scripts?.["build"]).toBe("vite build");
     expect(pkg.scripts?.["build:server"]).toContain("NITRO_PRESET=node-server");
     expect(pkg.scripts?.["start:server"]).toContain(".output/server/index.mjs");
+    expect(pkg.dependencies?.["ai"]).toBeUndefined();
+    expect(pkg.dependencies?.["@ai-sdk/openai"]).toBeUndefined();
   });
 
-  it("includes company server deployment kit targeting /var/www/core and alazab.art domains", () => {
+  it("uses official company contact details and avoids browser window.confirm in core pages", () => {
+    const indexSrc = readFileSync(resolve(ROOT, "src/components/pages/Index.tsx"), "utf-8");
+    expect(indexSrc).not.toContain("+966 11 234 5678");
+    expect(indexSrc).not.toContain("© 2025");
+
+    for (const rel of [
+      "src/components/pages/Settings.tsx",
+      "src/components/pages/files/ProjectPage.tsx",
+      "src/components/pages/sign/SignDocumentDetailPage.tsx",
+    ]) {
+      const content = readFileSync(resolve(ROOT, rel), "utf-8");
+      expect(content).not.toContain("window.confirm");
+    }
+  });
+
+  it("includes company server deployment kit targeting /var/www/core, logrotate, and alazab.art domains", () => {
     const pm2Config = readFileSync(resolve(ROOT, "deploy/ecosystem.config.cjs"), "utf-8");
     const nginxConfig = readFileSync(resolve(ROOT, "deploy/nginx/alazab.art.conf"), "utf-8");
     const systemdUnit = readFileSync(resolve(ROOT, "deploy/alazab-core.service"), "utf-8");
     const deployScript = readFileSync(resolve(ROOT, "deploy/deploy.sh"), "utf-8");
+    const logrotateConfig = readFileSync(resolve(ROOT, "deploy/logrotate-alazab-core"), "utf-8");
 
     expect(pm2Config).toContain("/var/www/core");
     expect(pm2Config).toContain(".output/server/index.mjs");
@@ -72,7 +125,10 @@ describe("Production Release v1.0.0 Readiness", () => {
     expect(systemdUnit).toContain("EnvironmentFile=/var/www/core/.env");
 
     expect(deployScript).toContain('APP_DIR="/var/www/core"');
-    expect(deployScript).toContain("npm run build:server");
+    expect(deployScript).toContain("pnpm install --frozen-lockfile");
+    expect(deployScript).toContain("pnpm run build:server");
     expect(deployScript).toContain("--rollback");
+
+    expect(logrotateConfig).toContain("/var/log/alazab-core/*.log");
   });
 });

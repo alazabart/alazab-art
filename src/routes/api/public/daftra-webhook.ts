@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// Daftra calls this when an invoice / estimate is created or edited:
-//   https://alazab.art/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>
+// Daftra webhook receiver (supports direct Daftra calls or forwarding from hooks.alazab.com):
+//   Orchestrator: https://hooks.alazab.com/webhooks/daftra?token=<DAFTRA_WEBHOOK_SECRET>
+//   Core Sync:    https://alazab.art/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>
 // Without a document id in the payload (or for a scheduler) it re-syncs the newest documents.
 
 function findId(v: unknown, depth = 0): string | null {
@@ -30,7 +31,7 @@ async function handle(request: Request) {
   const url = new URL(request.url);
   const given = url.searchParams.get("token") ?? request.headers.get("x-webhook-token");
   if (!tokenOk(given, process.env["DAFTRA_WEBHOOK_SECRET"]))
-    return new Response("Unauthorized", { status: 401 });
+    return new Response("Forbidden", { status: 403 });
 
   let payload: unknown = null;
   if (request.method === "POST") {

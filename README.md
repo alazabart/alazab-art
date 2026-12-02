@@ -51,24 +51,24 @@
 
 ### المتطلبات
 - **Node.js 20+** (موصى به Node 22 LTS)
-- **npm** أو **Bun**
+- **pnpm 10+** (`corepack enable pnpm`)
 
 ### خطوات التشغيل
 ```bash
 git clone <REPOSITORY_URL>
 cd core
 cp .env.example .env
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 ### أوامر مفيدة أثناء التطوير
 ```bash
-npm run typecheck      # فحص TypeScript الصارم
-npm run lint           # فحص جودة الكود بـ ESLint
-npm test               # تشغيل جميع الاختبارات الآلية (Vitest)
-npm run release:check  # فحص شامل (TypeScript + Lint + Tests + Build)
-npm run build:server   # بناء نسخة خادم Node.js للإنتاج (.output/server/index.mjs)
+pnpm typecheck      # فحص TypeScript الصارم
+pnpm lint           # فحص جودة الكود بـ ESLint
+pnpm test           # تشغيل جميع الاختبارات الآلية (Vitest)
+pnpm release:check  # فحص شامل (TypeScript + Lint + Tests + Build)
+pnpm build:server   # بناء نسخة خادم Node.js للإنتاج (.output/server/index.mjs)
 ```
 
 ---
@@ -80,9 +80,9 @@ npm run build:server   # بناء نسخة خادم Node.js للإنتاج (.out
 | المجموعة | المتغيرات |
 |---|---|
 | **Supabase** | `SUPABASE_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_PROJECT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` |
-| **الذكاء الاصطناعي** | `GEMINI_API_KEY`, `LOVABLE_API_KEY`, `AZURE_AI_FOUNDRY_ENDPOINT`, `AZURE_AI_FOUNDRY_API_KEY`, `AZURE_AI_FOUNDRY_API_VERSION` |
+| **الذكاء الاصطناعي** | `GEMINI_API_KEY`, `AZURE_AI_FOUNDRY_ENDPOINT`, `AZURE_AI_FOUNDRY_API_KEY`, `AZURE_AI_FOUNDRY_API_VERSION` |
 | **واتساب (Meta Cloud API)** | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` |
-| **دفترة (Daftra)** | `UDC_DAFTRA_API_KEY`, `DAFTRA_WEBHOOK_SECRET` |
+| **دفترة (Daftra Direct API2)** | `DAFTRA_SUBDOMAIN=alazab-co`, `DAFTRA_API_KEY`, `DAFTRA_WEBHOOK_SECRET` |
 
 ---
 

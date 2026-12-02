@@ -11,8 +11,9 @@
 
 ### أ. متطلبات الخادم
 - **Node.js 20 LTS أو 22 LTS** (موصى به Node 22)
+- **pnpm 10+** (`corepack enable pnpm` أو `npm i -g pnpm`)
 - **Nginx** + **Certbot (Let's Encrypt)**
-- **PM2** (`npm i -g pm2`) أو **systemd**
+- **PM2** (`pnpm add -g pm2` أو `npm i -g pm2`) أو **systemd**
 - **Git**
 
 ### ب. استنساخ المشروع وتجهيز ملف البيئة (`.env`)
@@ -29,20 +30,22 @@ nano .env
 
 املأ القيم الحقيقية في `/var/www/core/.env` (ولا ترفع `.env` أبدًا إلى Git):
 - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`
-- `GEMINI_API_KEY` أو `LOVABLE_API_KEY` (للوكلاء الذكيين وتصنيف المستندات)
+- `GEMINI_API_KEY` (أو `AZURE_AI_FOUNDRY_ENDPOINT` و `AZURE_AI_FOUNDRY_API_KEY`) للوكلاء الذكيين وتصنيف المستندات
 - `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` (لإشعارات واتساب التلقائية)
-- `UDC_DAFTRA_API_KEY`, `DAFTRA_WEBHOOK_SECRET` (لفواتير وويب هوك دفترة)
+- `DAFTRA_SUBDOMAIN=alazab-co`, `DAFTRA_API_KEY`, `DAFTRA_WEBHOOK_SECRET` (للاتصال المباشر بفواتير دفترة ومطابقة ويب هوك `hooks.alazab.com`)
 
 ### ج. البناء والتشغيل الأولي عبر PM2
 ```bash
 cd /var/www/core
-npm ci
+corepack enable pnpm
+pnpm install --frozen-lockfile
 set -a && source .env && set +a
-npm run build:server
+pnpm run build:server
 
 pm2 start /var/www/core/deploy/ecosystem.config.cjs --env production
 pm2 save
 pm2 startup
+sudo cp /var/www/core/deploy/logrotate-alazab-core /etc/logrotate.d/alazab-core
 ```
 
 *(بديل systemd متوفر في `deploy/alazab-core.service` لمن يفضل إدارة الخدمة عبر `systemctl`)*
@@ -74,8 +77,8 @@ cd /var/www/core
 
 يقوم السكربت تلقائيًا بما يلي:
 1. سحب أحدث التغييرات من الفرع المطلوب (`git pull --ff-only`).
-2. تثبيت الاعتمادات المحدّثة (`bun install --frozen-lockfile` أو `npm ci`).
-3. حفظ نسخة احتياطية من البناء السابق (`.output.prev`) وبناء نسخة الخادم الجديدة (`npm run build:server`).
+2. تثبيت الاعتمادات المحدّثة (`pnpm install --frozen-lockfile`).
+3. حفظ نسخة احتياطية من البناء السابق (`.output.prev`) وبناء نسخة الخادم الجديدة (`pnpm run build:server`).
 4. إعادة تحميل PM2 بدون انقطاع (`pm2 reload alazab-core --update-env`).
 5. فحص تلقائي لمسارات `/api/health` و `/` و `/portfolio` — وفي حال فشل أي فحص، يتم **التراجع التلقائي الفوري** للنسخة السابقة.
 
@@ -92,5 +95,5 @@ cd /var/www/core && ./deploy/deploy.sh --rollback
 2. `https://www.alazab.art` ← يتحول تلقائيًا `301` إلى `https://alazab.art`.
 3. `https://alazab.art/portfolio` ← معرض الأعمال (2,609 صورة) واستوديو 3D يعملان فورًا بدون تسجيل دخول.
 4. `https://alazab.art/auth` ← تسجيل الدخول يفتح مساحة العمل الإنتاجية `/files`.
-5. ضبط عنوان Webhook في دفترة على: `https://alazab.art/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>`.
+5. تأكد من تطابق `DAFTRA_WEBHOOK_SECRET` بين `/etc/az-webhook/.env` (`https://hooks.alazab.com/webhooks/daftra`) و `/var/www/core/.env` (`https://alazab.art/api/public/daftra-webhook`).
 6. إضافة `https://alazab.art/**` و `https://www.alazab.art/**` في إعدادات **Redirect URLs** داخل لوحة Supabase Auth.

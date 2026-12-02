@@ -6,9 +6,7 @@ import {
   ArrowUpLeft,
   Award,
   Bot,
-  Building2,
   CheckCircle2,
-  ClipboardCheck,
   Compass,
   ExternalLink,
   FileText,
@@ -21,12 +19,10 @@ import {
   Mail,
   PenTool,
   Phone,
-  Route as RouteIcon,
   Search,
   Settings as SettingsIcon,
   ShieldCheck,
   Users,
-  Wrench,
   X,
 } from "lucide-react";
 import portalHeroImg from "@/assets/images/alazab_portal_hero_1796055165955.jpg";
@@ -49,6 +45,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { COMPANY } from "@/lib/azdocs/company";
+import { submitQuoteInquiry } from "@/lib/inquiries/quote.functions";
+import {
+  GENERAL_WORK_SCOPES,
+  ServicesScopeSection,
+} from "@/components/landing/ServicesScopeSection";
 
 const TABS = ["all", "public", "private", "frappe"] as const;
 type Tab = (typeof TABS)[number];
@@ -89,12 +91,14 @@ export default function Index() {
 
   // Interactive Quote Request Modal state
   const [quoteOpen, setQuoteOpen] = useState(false);
-  const [quoteService, setQuoteService] = useState("البناء والتشييد");
+  const [quoteService, setQuoteService] = useState("مقاولات عامة متكاملة (تسليم مفتاح)");
   const [quoteName, setQuoteName] = useState("");
   const [quoteContact, setQuoteContact] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
   const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [quoteSubmitting, setQuoteSubmitting] = useState(false);
   const [quoteRef, setQuoteRef] = useState<string | null>(null);
+  const [quoteWaUrl, setQuoteWaUrl] = useState<string | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const webLinkRef = useRef<HTMLAnchorElement>(null);
@@ -154,11 +158,13 @@ export default function Index() {
     if (serviceTitle) setQuoteService(serviceTitle);
     setQuoteError(null);
     setQuoteRef(null);
+    setQuoteWaUrl(null);
     setQuoteOpen(true);
   };
 
-  const submitQuote = (e: React.FormEvent) => {
+  const submitQuote = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (quoteSubmitting) return;
     const cleanName = quoteName.trim();
     const cleanContact = quoteContact.trim();
     if (cleanName.length < 2) {
@@ -166,7 +172,7 @@ export default function Index() {
       return;
     }
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanContact);
-    const validPhone = /^[+\d][\d\s-]{7,}$/.test(cleanContact);
+    const validPhone = /^[+\d][\d\s()-]{6,}$/.test(cleanContact);
     if (!validEmail && !validPhone) {
       setQuoteError(
         isArabic
@@ -176,43 +182,44 @@ export default function Index() {
       return;
     }
     setQuoteError(null);
-    const ref = `AZ-Q-${String(Date.now()).slice(-5)}`;
-    setQuoteRef(ref);
+    setQuoteSubmitting(true);
+    try {
+      const result = await submitQuoteInquiry({
+        data: {
+          source: "homepage",
+          service: quoteService,
+          name: cleanName,
+          contact: cleanContact,
+          notes: quoteNotes.trim(),
+          lang,
+        },
+      });
+      if (!result.ok) {
+        setQuoteError(result.message);
+        return;
+      }
+      setQuoteRef(result.ref);
+      setQuoteWaUrl(result.whatsappFollowUpUrl);
+    } catch {
+      setQuoteError(
+        isArabic
+          ? "تعذر إرسال الطلب حاليًا. يرجى المحاولة مجددًا أو التواصل معنا عبر واتساب."
+          : "Unable to submit your request right now. Please try again or reach us on WhatsApp.",
+      );
+    } finally {
+      setQuoteSubmitting(false);
+    }
   };
 
-  const services = [
+  const quoteServiceOptions = [
     {
-      id: "construction",
-      icon: Building2,
-      title: isArabic ? "البناء والتشييد" : "Construction & Building",
-      desc: isArabic
-        ? "إنشاء المباني السكنية والتجارية والصناعية وفق أعلى المواصفات الهندسية"
-        : "Residential, commercial, and industrial construction engineered to exacting standards",
+      id: "turnkey",
+      title: isArabic ? "مقاولات عامة متكاملة (تسليم مفتاح)" : "Full Turnkey Contracting",
     },
-    {
-      id: "renovation",
-      icon: Wrench,
-      title: isArabic ? "الترميم والصيانة" : "Renovation & Maintenance",
-      desc: isArabic
-        ? "خدمات الترميم والتأهيل والصيانة الدورية للمباني والمنشآت"
-        : "Structural rehabilitation, fit-out upgrades, and scheduled facility maintenance",
-    },
-    {
-      id: "infrastructure",
-      icon: RouteIcon,
-      title: isArabic ? "البنية التحتية" : "Infrastructure Works",
-      desc: isArabic
-        ? "أعمال الطرق والجسور والشبكات والصرف الصحي والمياه"
-        : "Roads, bridges, utility corridors, drainage, and municipal water networks",
-    },
-    {
-      id: "management",
-      icon: ClipboardCheck,
-      title: isArabic ? "إدارة المشاريع" : "Project Management",
-      desc: isArabic
-        ? "إدارة وتنفيذ المشاريع وضمان الجودة والالتزام بالجدول الزمني"
-        : "End-to-end execution oversight, quality assurance, and on-schedule delivery",
-    },
+    ...GENERAL_WORK_SCOPES.map((item) => ({
+      id: item.id,
+      title: isArabic ? item.titleAr : item.titleEn,
+    })),
   ];
 
   const featuredProjects = [
@@ -236,7 +243,7 @@ export default function Index() {
     },
     {
       id: "p3",
-      image: "/images/alazab-workspace-hero.png",
+      image: "/images/alazab-workspace-hero.webp",
       sector: isArabic ? "تطوير عمراني متكامل · 42 وحدة" : "Mixed-Use Complex · 42 Units",
       title: isArabic ? "مشروع الواجهة السكنية المتكاملة" : "Integrated Residential Quarter",
       outcome: isArabic
@@ -294,7 +301,7 @@ export default function Index() {
 
   const heroMetrics = [
     {
-      value: "25+",
+      value: "17+",
       label: isArabic ? "سنة خبرة" : "Years Experience",
       icon: Award,
     },
@@ -318,7 +325,7 @@ export default function Index() {
       <section id="hero" className="relative isolate overflow-hidden bg-[#111318] text-white">
         {!heroImgFailed ? (
           <img
-            src="/images/alazab-workspace-hero.png"
+            src="/images/alazab-workspace-hero.webp"
             alt={
               isArabic
                 ? "موقع إنشاءات ومشروعات شركة العزب للمقاولات"
@@ -362,8 +369,8 @@ export default function Index() {
 
             <p className="max-w-xl text-base leading-8 text-white/85 sm:text-lg">
               {isArabic
-                ? "شركة العزب للمقاولات — شريكك الموثوق في المقاولات والإنشاءات منذ 25 عامًا، نقدم حلولًا متكاملة من التصميم إلى التنفيذ بأعلى معايير الجودة والسلامة."
-                : "Alazab Contracting — your trusted construction partner for over 25 years, delivering integrated engineering from concept to handover with uncompromising quality and safety."}
+                ? "شركة العزب للإنشاءات والمقاولات — شريكك الأمثل بخبرة تمتد لأكثر من 17 عامًا في الإنشاءات الجديدة والتجديد والتشطيبات الفاخرة من مرحلة ما قبل الإنشاء حتى التسليم في الموعد."
+                : "Alazab Construction & Contracting — your trusted partner with over 17 years of expertise delivering ground-up construction, renovations, and high-end finishes from pre-construction to on-schedule handover."}
             </p>
 
             {/* Primary + Secondary CTAs */}
@@ -423,50 +430,8 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Section 2: "خدماتنا المتكاملة" — Clean Crisp Surface Matching Mockup */}
-      <section
-        id="services"
-        aria-labelledby="services-heading"
-        className="bg-card py-16 sm:py-20 border-b border-border"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2
-              id="services-heading"
-              className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
-            >
-              {isArabic ? "خدماتنا المتكاملة" : "Our Integrated Services"}
-            </h2>
-            <p className="mt-2.5 text-sm leading-7 text-muted-foreground sm:text-base">
-              {isArabic
-                ? "حلول هندسية وإنشائية متكاملة تلبي احتياجاتك من التخطيط حتى التسليم"
-                : "Comprehensive engineering and contracting solutions tailored from planning to final handover"}
-            </p>
-          </div>
-
-          <div className="mt-11 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((service) => {
-              const Icon = service.icon;
-              return (
-                <button
-                  key={service.id}
-                  type="button"
-                  onClick={() => openQuoteWithService(service.title)}
-                  className="group flex flex-col items-center rounded-2xl border border-border/80 bg-secondary/45 px-6 py-8 text-center transition-all hover:-translate-y-0.5 hover:border-[#F27D16]/60 hover:bg-card"
-                >
-                  <span className="grid size-14 place-items-center rounded-full bg-[#F27D16] text-white transition-transform duration-200 group-hover:scale-105">
-                    <Icon className="size-6" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-5 font-display text-lg font-bold text-foreground">
-                    {service.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-6 text-muted-foreground">{service.desc}</p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* Section 2: Comprehensive Services, What We Deliver & General Work Scope */}
+      <ServicesScopeSection isArabic={isArabic} dir={dir} onRequestQuote={openQuoteWithService} />
 
       {/* Section 3: Featured Contracting Projects Proof */}
       <section
@@ -931,7 +896,7 @@ export default function Index() {
           <div className="flex flex-wrap items-center gap-3">
             <AlazabTriangleMark className="size-7 shrink-0" />
             <span className="font-semibold text-white">
-              © 2025 {isArabic ? "شركة العزب للمقاولات" : "Alazab Contracting"}
+              © 2026 {isArabic ? "شركة العزب للمقاولات" : "Alazab Contracting"}
             </span>
             <span aria-hidden="true" className="text-white/30">
               |
@@ -941,23 +906,23 @@ export default function Index() {
               |
             </span>
             <a
-              href="mailto:info@alazab.com"
+              href={`mailto:${COMPANY.email}`}
               className="inline-flex items-center gap-1 hover:text-[#F27D16]"
               dir="ltr"
             >
               <Mail className="size-3.5 text-[#F27D16]" aria-hidden="true" />
-              info@alazab.com
+              {COMPANY.email}
             </a>
             <span aria-hidden="true" className="text-white/30">
               |
             </span>
             <a
-              href="tel:+966112345678"
+              href={`tel:${COMPANY.phone}`}
               className="inline-flex items-center gap-1 font-mono tabular-nums hover:text-[#F27D16]"
               dir="ltr"
             >
               <Phone className="size-3.5 text-[#F27D16]" aria-hidden="true" />
-              +966 11 234 5678
+              {COMPANY.phone}
             </a>
           </div>
 
@@ -1005,15 +970,27 @@ export default function Index() {
                   ? `رقم المرجع الخاص بطلبك هو ${quoteRef} لخدمة «${quoteService}».`
                   : `Your reference number is ${quoteRef} for "${quoteService}".`}
               </p>
-              <div className="pt-3">
+              <div className="pt-3 flex flex-col gap-2 sm:flex-row sm:justify-center">
+                {quoteWaUrl && (
+                  <a
+                    href={quoteWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center justify-center rounded-md bg-[#25D366] px-4 text-sm font-semibold text-[#0B1F13] transition-colors hover:bg-[#22c55e]"
+                  >
+                    {isArabic ? "متابعة فورية عبر واتساب" : "Follow up on WhatsApp"}
+                  </a>
+                )}
                 <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setQuoteOpen(false);
                     setQuoteName("");
                     setQuoteContact("");
                     setQuoteNotes("");
                     setQuoteRef(null);
+                    setQuoteWaUrl(null);
                   }}
                 >
                   {isArabic ? "إغلاق" : "Done"}
@@ -1030,7 +1007,7 @@ export default function Index() {
                   onChange={(e) => setQuoteService(e.target.value)}
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
                 >
-                  {services.map((s) => (
+                  {quoteServiceOptions.map((s) => (
                     <option key={s.id} value={s.title}>
                       {s.title}
                     </option>
@@ -1061,7 +1038,7 @@ export default function Index() {
                   dir="ltr"
                   value={quoteContact}
                   onChange={(e) => setQuoteContact(e.target.value)}
-                  placeholder="+966 5X XXX XXXX / name@company.com"
+                  placeholder={`${COMPANY.phone} / ${COMPANY.email}`}
                 />
               </div>
 
@@ -1090,9 +1067,16 @@ export default function Index() {
                 </Button>
                 <Button
                   type="submit"
+                  disabled={quoteSubmitting}
                   className="bg-[#F27D16] text-[#111318] font-bold hover:bg-[#ff8e2b]"
                 >
-                  {isArabic ? "إرسال طلب عرض السعر" : "Submit Request"}
+                  {quoteSubmitting
+                    ? isArabic
+                      ? "جارٍ الإرسال..."
+                      : "Sending..."
+                    : isArabic
+                      ? "إرسال طلب عرض السعر"
+                      : "Submit Request"}
                 </Button>
               </DialogFooter>
             </form>

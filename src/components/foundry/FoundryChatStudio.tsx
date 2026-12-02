@@ -401,10 +401,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
     if (runtimeStatus.activeProvider === "gemini") {
       return tx("وضع التشغيل النشط عبر Gemini Server", "Active via Gemini Server Runtime");
     }
-    if (runtimeStatus.activeProvider === "lovable_gateway") {
-      return tx("وضع التشغيل النشط عبر بوابة الذكاء", "Active via AI Gateway");
-    }
-    return tx("بانتظار إعداد مفاتيح فوندري بالخادم", "Awaiting server Foundry keys");
+    return tx("بانتظار إعداد مفاتيح الذكاء بالخادم", "Awaiting server AI keys");
   }, [runtimeStatus, tx]);
 
   const starterPrompts =
@@ -950,9 +947,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                     ? "Azure Foundry"
                     : msg.provider === "gemini"
                       ? "Gemini"
-                      : msg.provider === "lovable_gateway"
-                        ? "AI Gateway"
-                        : null;
+                      : null;
 
                 return (
                   <div key={msg.id} className={`flex ${isUser ? "justify-end" : "justify-start"}`}>

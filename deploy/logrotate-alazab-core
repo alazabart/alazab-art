@@ -1,0 +1,12 @@
+# Install to: /etc/logrotate.d/alazab-core
+# Test with:  sudo logrotate -d /etc/logrotate.d/alazab-core
+/var/log/alazab-core/*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    create 0640 root adm
+}

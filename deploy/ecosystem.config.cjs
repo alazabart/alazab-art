@@ -35,6 +35,7 @@ function loadDotEnv(filePath) {
 
 const APP_DIR = "/var/www/core";
 const envFromFile = loadDotEnv(path.join(APP_DIR, ".env"));
+const configuredInstances = Math.max(1, Number.parseInt(envFromFile.PM2_INSTANCES || "1", 10) || 1);
 
 module.exports = {
   apps: [
@@ -43,8 +44,8 @@ module.exports = {
       cwd: APP_DIR,
       script: ".output/server/index.mjs",
       interpreter: "node",
-      instances: 2,
-      exec_mode: "cluster",
+      instances: configuredInstances,
+      exec_mode: configuredInstances > 1 ? "cluster" : "fork",
       autorestart: true,
       watch: false,
       max_memory_restart: "1G",
