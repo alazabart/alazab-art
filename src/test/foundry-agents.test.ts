@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { streamResponse, type GatewayStream, type ResponsesEvent } from "@lovable.dev/ai-gateway";
 import {
   DEFAULT_BOT_BUTTON_CONFIG,
   DEFAULT_FOUNDRY_AGENTS,
@@ -7,7 +8,30 @@ import {
   isSafeFoundryEndpoint,
   isValidFoundryIdentifier,
 } from "@/lib/foundry/agents";
-import { checkPublicBotRateLimit, runPublicFoundryBotTurn } from "@/lib/foundry/chat.server";
+import {
+  checkPublicBotRateLimit,
+  runFoundryAgentTurn,
+  runPublicFoundryBotTurn,
+} from "@/lib/foundry/chat.server";
+
+vi.mock("@lovable.dev/ai-gateway", () => ({
+  GatewayError: class GatewayError extends Error {},
+  streamResponse: vi.fn(),
+}));
+
+function makeGatewayStream(events: ResponsesEvent[]): GatewayStream<ResponsesEvent> {
+  return {
+    async *[Symbol.asyncIterator]() {
+      yield* events;
+    },
+    toResponse: () => new Response(),
+  };
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.clearAllMocks();
+});
 
 describe("Foundry multi-agent & simple bot button helpers", () => {
   it("provides a populated default multi-agent Foundry roster", () => {
@@ -77,6 +101,58 @@ describe("Foundry multi-agent & simple bot button helpers", () => {
     if (!rejected.ok) {
       expect(rejected.code).toBe("invalid");
     }
+  });
+
+  it("uses the AI Gateway Responses stream when Azure Foundry and Gemini are not configured", async () => {
+    vi.stubEnv("AZURE_AI_FOUNDRY_ENDPOINT", "");
+    vi.stubEnv("AZURE_AI_FOUNDRY_API_KEY", "");
+    vi.stubEnv("GEMINI_API_KEY", "");
+
+    vi.mocked(streamResponse).mockResolvedValue(
+      makeGatewayStream([
+        {
+          type: "response.output_text.delta",
+          delta: "Project review ",
+          content_index: 0,
+          item_id: "item-1",
+          output_index: 0,
+          sequence_number: 0,
+        },
+        {
+          type: "response.output_text.delta",
+          delta: "completed.",
+          content_index: 0,
+          item_id: "item-1",
+          output_index: 0,
+          sequence_number: 1,
+        },
+      ]),
+    );
+
+    const result = await runFoundryAgentTurn({
+      request: undefined,
+      agentName: "Project Agent",
+      foundryIdentifier: "project-agent",
+      mode: "foundry_inference",
+      systemPrompt: "You are a project assistant.",
+      messages: [
+        { role: "user", content: "Review this project." },
+        { role: "assistant", content: "I will review it." },
+        { role: "user", content: "Continue." },
+      ],
+      lang: "en",
+    });
+
+    expect(result).toMatchObject({ ok: true, reply: "Project review completed.", provider: "lovable_gateway" });
+    expect(streamResponse).toHaveBeenCalledWith({
+      model: "openai/gpt-6-astra",
+      instructions: "You are a project assistant.",
+      input: [
+        { role: "user", content: "Review this project." },
+        { role: "assistant", content: "I will review it." },
+        { role: "user", content: "Continue." },
+      ],
+    });
   });
 
   it("enforces sliding-window rate limits per client on the public bot endpoint", () => {

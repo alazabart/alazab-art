@@ -36,6 +36,7 @@
     "@google/genai": "^3.6.1",
     "@google/model-viewer": "^4.4.0",
     "@hookform/resolvers": "^5.2.2",
+    "@lovable.dev/ai-gateway": "^0.3.4",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-aspect-ratio": "^1.1.8",

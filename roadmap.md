@@ -1,5 +1,8 @@
 # Roadmap
 
+## Current production-readiness milestone
+- [ ] Restore the Foundry assistant's server build and Gateway fallback using the supported SDK; verify its streaming response and the app build.
+
 ## Professional file gallery (ALAZAB Files)
 - [x] Database: projects, members, folders, documents, versions, approvals, share links, audit log + access rules
 - [x] Private file storage with per-project access

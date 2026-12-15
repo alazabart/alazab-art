@@ -401,6 +401,9 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
     if (runtimeStatus.activeProvider === "gemini") {
       return tx("وضع التشغيل النشط عبر Gemini Server", "Active via Gemini Server Runtime");
     }
+    if (runtimeStatus.activeProvider === "lovable_gateway") {
+      return tx("متصل عبر مساعد Alazab الذكي", "Connected to Alazab AI assistant");
+    }
     return tx("بانتظار إعداد مفاتيح الذكاء بالخادم", "Awaiting server AI keys");
   }, [runtimeStatus, tx]);
 

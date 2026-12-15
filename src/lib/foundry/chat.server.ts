@@ -1,7 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import { createOpenAI } from "@ai-sdk/openai";
-import { generateText } from "ai";
-import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId } from "@/lib/ai/run-id.server";
+import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import {
   findBuiltInFoundryAgent,
   isSafeFoundryEndpoint,
@@ -17,7 +15,6 @@ export interface FoundryTurnInput {
 export interface FoundryRuntimeStatus {
   foundryConfigured: boolean;
   geminiConfigured: boolean;
-  gatewayConfigured: boolean;
   activeProvider: "azure_foundry" | "gemini" | "lovable_gateway" | "none";
 }
 
@@ -38,7 +35,6 @@ export type FoundryChatResult =
 const DEFAULT_FOUNDRY_API_VERSION = "2024-05-01-preview";
 const DEFAULT_ASSISTANT_API_VERSION = "2025-05-01";
 const GEMINI_MODEL = "gemini-4-hydrogen";
-const LOVABLE_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1";
 const LOVABLE_GATEWAY_MODEL = "openai/gpt-6-astra";
 
 function readSafeFoundryConfig(): {
@@ -65,20 +61,16 @@ function readSafeFoundryConfig(): {
 export function getFoundryRuntimeStatusServer(): FoundryRuntimeStatus {
   const foundryConfigured = Boolean(readSafeFoundryConfig());
   const geminiConfigured = Boolean(process.env["GEMINI_API_KEY"]?.trim());
-  const gatewayConfigured = Boolean(process.env["LOVABLE_API_KEY"]?.trim());
 
   const activeProvider: FoundryRuntimeStatus["activeProvider"] = foundryConfigured
     ? "azure_foundry"
     : geminiConfigured
       ? "gemini"
-      : gatewayConfigured
-        ? "lovable_gateway"
-        : "none";
+      : "lovable_gateway";
 
   return {
     foundryConfigured,
     geminiConfigured,
-    gatewayConfigured,
     activeProvider,
   };
 }
@@ -303,35 +295,66 @@ async function callGeminiServer(opts: {
 }
 
 async function callLovableGateway(opts: {
-  request: Request | undefined;
-  apiKey: string;
   systemPrompt: string;
   messages: FoundryTurnInput[];
+  lang: "ar" | "en";
 }): Promise<string> {
-  const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(opts.request));
-  const provider = createOpenAI({
-    baseURL: LOVABLE_GATEWAY_URL,
-    apiKey: opts.apiKey,
-    headers: { "Lovable-API-Key": opts.apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-    fetch: runIdFetch.fetch,
-  });
+  try {
+    const stream = await streamResponse({
+      model: LOVABLE_GATEWAY_MODEL,
+      instructions: opts.systemPrompt,
+      input: opts.messages.map((message) => ({
+        role: message.role,
+        content: message.content,
+      })),
+    });
 
-  const result = await generateText({
-    model: provider.responses(LOVABLE_GATEWAY_MODEL),
-    system: opts.systemPrompt,
-    messages: opts.messages.map((m) => ({
-      role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
-      content: m.content,
-    })),
-    maxRetries: 0,
-    ...(opts.request?.signal ? { abortSignal: opts.request.signal } : {}),
-  });
+    let responseText = "";
+    for await (const event of stream) {
+      if (event.type === "response.output_text.delta" || event.type === "response.refusal.delta") {
+        responseText += event.delta;
+      }
+    }
 
-  const text = result.text.trim();
-  if (!text) {
-    throw new Error("AI gateway returned an empty response");
+    const text = responseText.trim();
+    if (!text) {
+      throw new Error("AI gateway returned an empty response");
+    }
+    return text;
+  } catch (error) {
+    if (error instanceof GatewayError) {
+      console.error("[foundry] AI Gateway request failed", {
+        code: error.code,
+        httpStatus: error.httpStatus,
+        outcome: error.outcome,
+        recovery: error.recovery,
+        remote: error.remote,
+        ids: error.ids,
+      });
+
+      if (error.code === "payment_required") {
+        throw new Error(
+          opts.lang === "ar"
+            ? "رصيد استخدام المساعد غير متاح حاليًا. حاول لاحقًا."
+            : "AI assistant usage is currently unavailable. Please try again later.",
+        );
+      }
+      if (error.code === "rate_limited") {
+        throw new Error(
+          opts.lang === "ar"
+            ? "هناك ضغط مؤقت على المساعد الذكي. حاول مرة أخرى بعد قليل."
+            : "The AI assistant is temporarily busy. Please try again shortly.",
+        );
+      }
+      throw new Error(
+        opts.lang === "ar"
+          ? "تعذر إكمال الطلب عبر المساعد الذكي. حاول مرة أخرى لاحقًا."
+          : "The AI assistant could not complete this request. Please try again later.",
+      );
+    }
+
+    throw error;
   }
-  return text;
 }
 
 export async function runFoundryAgentTurn(opts: {
@@ -448,43 +471,31 @@ export async function runFoundryAgentTurn(opts: {
     }
   }
 
-  const lovableKey = process.env["LOVABLE_API_KEY"]?.trim();
-  if (lovableKey) {
-    try {
-      const reply = await callLovableGateway({
-        request: opts.request,
-        apiKey: lovableKey,
-        systemPrompt: opts.systemPrompt,
-        messages: opts.messages,
-      });
-      return {
-        ok: true,
-        reply,
-        provider: "lovable_gateway",
-        modelOrAgent: opts.agentName,
-      };
-    } catch (error) {
-      console.error("[foundry] AI gateway fallback failed:", error);
-      return {
-        ok: false,
-        code: "upstream_error",
-        message:
-          error instanceof Error
-            ? error.message
-            : ar
-              ? "تعذر الاتصال بمحرك الذكاء الاصطناعي حاليًا."
-              : "Could not reach the AI service right now.",
-      };
-    }
+  try {
+    const reply = await callLovableGateway({
+      systemPrompt: opts.systemPrompt,
+      messages: opts.messages,
+      lang: opts.lang,
+    });
+    return {
+      ok: true,
+      reply,
+      provider: "lovable_gateway",
+      modelOrAgent: opts.agentName,
+    };
+  } catch (error) {
+    console.error("[foundry] AI Gateway fallback failed:", error);
+    return {
+      ok: false,
+      code: "upstream_error",
+      message:
+        error instanceof Error
+          ? error.message
+          : ar
+            ? "تعذر الاتصال بمحرك الذكاء الاصطناعي حاليًا."
+            : "Could not reach the AI service right now.",
+    };
   }
-
-  return {
-    ok: false,
-    code: "not_configured",
-    message: ar
-      ? "لم يتم إعداد مفاتيح منصة فوندري أو الذكاء الاصطناعي على الخادم بعد (AZURE_AI_FOUNDRY_ENDPOINT و AZURE_AI_FOUNDRY_API_KEY أو GEMINI_API_KEY)."
-      : "Server AI credentials are not configured yet (set AZURE_AI_FOUNDRY_ENDPOINT & AZURE_AI_FOUNDRY_API_KEY, or GEMINI_API_KEY in server secrets).",
-  };
 }
 
 const PUBLIC_BOT_WINDOW_MS = 10 * 60 * 1000;
