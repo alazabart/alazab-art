@@ -25,7 +25,7 @@ export type SharePayload =
  * checks expiry/revocation itself and returns only the shared file, with short-lived URLs.
  */
 export const resolveShare = createServerFn({ method: "GET" })
-  .inputValidator((input: { token: string }) => {
+  .validator((input: { token: string }) => {
     if (typeof input?.token !== "string" || !/^[a-f0-9]{64}$/.test(input.token)) {
       return { token: "" };
     }

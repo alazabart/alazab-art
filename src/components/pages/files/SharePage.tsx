@@ -1,11 +1,13 @@
-import { Download, FolderOpen, Link2Off, Clock } from "lucide-react";
-import { getRouteApi } from "@tanstack/react-router";
+import { Download, Link2Off, Clock } from "lucide-react";
+import { Link, getRouteApi } from "@tanstack/react-router";
 
 const Route = getRouteApi("/share/$token");
 import { useLang, useTx } from "@/lib/i18n";
 import { DOC_TYPES, formatBytes, formatDateTime, labelOf } from "@/lib/files/constants";
 import FilePreview from "@/components/files/FilePreview";
 import { Button } from "@/components/ui/button";
+import { AlazabTriangleMark } from "@/components/layout/PublicHeader";
+import { PublicFooter } from "@/components/layout/PublicFooter";
 
 export default function SharePage() {
   const data = Route.useLoaderData();
@@ -16,12 +18,13 @@ export default function SharePage() {
     <div className="min-h-screen flex flex-col">
       <header className="glass-header">
         <div className="section-container h-16 flex items-center gap-3">
-          <span className="grid place-items-center w-9 h-9 rounded-xl bg-primary text-primary-foreground">
-            <FolderOpen className="w-5 h-5" />
-          </span>
-          <span className="font-display font-bold">
-            ALAZAB <span className="text-primary">ART</span>
-          </span>
+          <Link to="/" className="flex items-center gap-2.5 font-display font-bold">
+            <AlazabTriangleMark className="w-8 h-8 shrink-0" />
+            <span>{lang === "ar" ? "العزب ارت" : "ALAZAB ART"}</span>
+            <span className="hidden sm:inline font-mono text-xs text-primary">
+              {lang === "ar" ? "ALAZAB ART" : "العزب ارت"}
+            </span>
+          </Link>
           <span className="flex-1" />
           <button
             onClick={() => setLang(lang === "ar" ? "en" : "ar")}
@@ -95,6 +98,7 @@ export default function SharePage() {
           </div>
         )}
       </main>
+      <PublicFooter />
     </div>
   );
 }

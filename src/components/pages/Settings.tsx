@@ -21,6 +21,8 @@ import { STARTER_CATALOG, type ServiceItem, type ServiceCategory } from "@/data/
 import { useLang } from "@/lib/i18n";
 import ServiceIcon, { ICON_OPTIONS } from "@/components/ServiceIcon";
 import { ThemeSegmentedControl, ThemeToggle } from "@/components/ThemeToggle";
+import { AlazabTriangleMark } from "@/components/layout/PublicHeader";
+import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const EMPTY_FORM: Omit<ServiceItem, "id"> = {
@@ -127,7 +129,12 @@ export default function Settings() {
               <span>{t.backHome}</span>
             </Link>
             <div className="h-5 w-px bg-border hidden sm:block" />
-            <h1 className="font-display font-bold text-lg hidden sm:block">{t.settingsTitle}</h1>
+            <div className="hidden sm:flex items-center gap-2">
+              <AlazabTriangleMark className="size-6 shrink-0" />
+              <h1 className="font-display font-bold text-lg">
+                {lang === "ar" ? "العزب ارت" : "ALAZAB ART"} · {t.settingsTitle}
+              </h1>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -496,6 +503,7 @@ export default function Settings() {
         cancelLabel={lang === "ar" ? "إلغاء" : "Cancel"}
         onConfirm={confirmDeleteService}
       />
+      <PublicFooter />
     </div>
   );
 }

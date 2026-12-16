@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Brand } from "@/components/sign/Brand";
+import { PublicFooter } from "@/components/layout/PublicFooter";
 import { OFFICIAL_STAMPS, sha256Hex } from "@/lib/sign/render";
 import { verifyPublicDocumentFn } from "@/lib/sign/sign.functions";
 import { ROLE_LABEL, STATUS_LABEL, fmtDateTime } from "@/lib/sign/types";
@@ -44,10 +45,10 @@ export function SignVerifyPage({ code }: { code?: string | undefined }) {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <Link to="/" aria-label="ALAZAB ART">
+          <Link to="/" aria-label="العزب ارت — ALAZAB ART">
             <Brand />
           </Link>
           <div className="flex items-center gap-2">
@@ -58,7 +59,7 @@ export function SignVerifyPage({ code }: { code?: string | undefined }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+      <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8">
         <div>
           <h1 className="text-2xl font-bold">التحقق من مستند</h1>
           <p className="text-sm text-muted-foreground">
@@ -263,6 +264,7 @@ export function SignVerifyPage({ code }: { code?: string | undefined }) {
           </div>
         )}
       </main>
+      <PublicFooter />
     </div>
   );
 }

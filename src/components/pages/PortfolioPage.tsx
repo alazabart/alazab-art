@@ -17,7 +17,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { PublicHeader, AlazabTriangleMark } from "@/components/layout/PublicHeader";
+import { PublicHeader } from "@/components/layout/PublicHeader";
+import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Model3DViewer } from "@/components/portfolio/Model3DViewer";
 import { PortfolioLightbox } from "@/components/portfolio/PortfolioLightbox";
@@ -481,8 +482,8 @@ export default function PortfolioPage() {
             <div className="space-y-6 lg:col-span-6">
               <p className="font-mono text-xs font-semibold tracking-wider text-[#F27D16]">
                 {isArabic
-                  ? "معرض الأعمال والكتالوج التفاعلي · ALAZAB ART"
-                  : "CLIENT SHOWCASE & 3D ARCHIVE · ALAZAB ART"}
+                  ? "العزب ارت · معرض الأعمال والكتالوج التفاعلي"
+                  : "ALAZAB ART · CLIENT SHOWCASE & 3D ARCHIVE"}
               </p>
 
               <h1
@@ -1159,8 +1160,8 @@ export default function PortfolioPage() {
             </h2>
             <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
               {isArabic
-                ? "شارك قائمة اختياراتك مباشرة مع الفريق الهندسي لشركة العزب للحصول على دراسة فنية وعرض سعر مخصص."
-                : "Share your shortlist directly with Alazab Contracting's engineering team for a tailored technical proposal and quote."}
+                ? "شارك قائمة اختياراتك مباشرة مع الفريق الهندسي لمنصة العزب ارت للحصول على دراسة فنية وعرض سعر مخصص."
+                : "Share your shortlist directly with ALAZAB ART's engineering team for a tailored technical proposal and quote."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -1184,34 +1185,8 @@ export default function PortfolioPage() {
         </div>
       </section>
 
-      {/* Corporate Footer */}
-      <footer className="border-t border-white/10 bg-[#111318] text-white/80">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <AlazabTriangleMark className="size-7 shrink-0" />
-            <span className="font-semibold text-white">
-              © 2026 {isArabic ? "شركة العزب للمقاولات" : "Alazab Contracting"}
-            </span>
-            <span aria-hidden="true" className="text-white/30">
-              |
-            </span>
-            <span>
-              {isArabic ? "معرض الأعمال والنماذج ثلاثية الأبعاد" : "Portfolio & 3D Archive"}
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link to="/" className="hover:text-[#F27D16] transition-colors">
-              {isArabic ? "الرئيسية" : "Home"}
-            </Link>
-            <Link to="/verify" className="hover:text-[#F27D16] transition-colors">
-              {isArabic ? "التحقق من مستند" : "Verify"}
-            </Link>
-            <Link to="/auth" search={{}} className="hover:text-[#F27D16] transition-colors">
-              {isArabic ? "دخول مساحة العمل" : "Workspace"}
-            </Link>
-          </div>
-        </div>
-      </footer>
+      {/* Corporate Footer with Legal Suite */}
+      <PublicFooter />
 
       {/* Full-Screen Editorial Image Lightbox */}
       {lightboxIndex !== null && filteredImages[lightboxIndex] && (

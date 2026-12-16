@@ -11,6 +11,9 @@ import {
   FolderOpen,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AlazabTriangleMark } from "@/components/layout/PublicHeader";
+import { PublicFooter } from "@/components/layout/PublicFooter";
+import { useLang } from "@/lib/i18n";
 
 type Provider = {
   id: string;
@@ -57,18 +60,28 @@ const PROVIDERS: Provider[] = [
 ];
 
 export default function Storage() {
+  const { lang } = useLang();
+  const isArabic = lang === "ar";
   const [q, setQ] = useState("");
   const list = PROVIDERS.filter((p) => (p.name + p.desc).toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <div dir="rtl" className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       <header className="border-b border-border bg-card">
-        <div className="section-container py-6 flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-primary flex items-center gap-2">
-              <FolderOpen className="w-6 h-6" /> إدارة المخازن السحابية
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">كل مساحات التخزين في واجهة واحدة</p>
+        <div className="section-container py-5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <AlazabTriangleMark className="size-8 shrink-0" />
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-primary flex items-center gap-2">
+                <FolderOpen className="w-5 h-5" />{" "}
+                {isArabic ? "العزب ارت — إدارة المخازن السحابية" : "ALAZAB ART — Cloud Storage Hub"}
+              </h1>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                {isArabic
+                  ? "كل مساحات التخزين السحابية في واجهة واحدة"
+                  : "All cloud storage workspaces in one interface"}
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <ThemeToggle />
@@ -76,20 +89,20 @@ export default function Storage() {
               to="/"
               className="text-sm text-primary inline-flex items-center gap-1 hover:underline"
             >
-              <ArrowRight className="w-4 h-4" /> البوابة
+              <ArrowRight className="w-4 h-4" /> {isArabic ? "البوابة" : "Portal"}
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="section-container py-8 space-y-6">
+      <main className="section-container flex-1 py-8 space-y-6">
         <div className="relative max-w-md">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="ابحث عن مخزن..."
-            className="w-full rounded-lg border border-input bg-background py-2 pr-9 pl-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            placeholder={isArabic ? "ابحث عن مخزن..." : "Search storage provider..."}
+            className="w-full rounded-lg border border-input bg-background py-2 ps-9 pe-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
 
@@ -105,10 +118,14 @@ export default function Storage() {
                   <div className="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                     <Icon className="w-6 h-6" />
                   </div>
-                  <span
-                    className={`text-xs px-2 py-1 rounded-full ${p.status === "connected" ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground"}`}
-                  >
-                    {p.status === "connected" ? "مربوط" : "بانتظار الربط"}
+                  <span className="text-xs text-muted-foreground">
+                    {p.status === "connected"
+                      ? isArabic
+                        ? "مربوط"
+                        : "Connected"
+                      : isArabic
+                        ? "بانتظار الربط"
+                        : "Ready to link"}
                   </span>
                 </div>
                 <div>
@@ -121,13 +138,15 @@ export default function Storage() {
                   rel="noopener noreferrer"
                   className="mt-auto inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground py-2 text-sm font-medium hover:opacity-90"
                 >
-                  فتح المخزن <ExternalLink className="w-4 h-4" />
+                  {isArabic ? "فتح المخزن" : "Open Storage"} <ExternalLink className="w-4 h-4" />
                 </a>
               </div>
             );
           })}
         </div>
       </main>
+
+      <PublicFooter />
     </div>
   );
 }

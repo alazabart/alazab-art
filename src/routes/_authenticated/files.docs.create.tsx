@@ -18,7 +18,10 @@ export const Route = createFileRoute("/_authenticated/files/docs/create")({
     ...(typeof search["edit"] === "string" && search["edit"] ? { edit: search["edit"] } : {}),
   }),
   head: () => ({
-    meta: [{ title: "إنشاء مستند — ALAZAB ART" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [
+      { title: "إنشاء مستند | العزب ارت — ALAZAB ART" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
   }),
   component: CreateDocumentRoute,
 });

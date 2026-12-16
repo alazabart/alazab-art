@@ -1,5 +1,4 @@
 import { GoogleGenAI } from "@google/genai";
-import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import {
   findBuiltInFoundryAgent,
   isSafeFoundryEndpoint,
@@ -15,27 +14,26 @@ export interface FoundryTurnInput {
 export interface FoundryRuntimeStatus {
   foundryConfigured: boolean;
   geminiConfigured: boolean;
-  activeProvider: "azure_foundry" | "gemini" | "lovable_gateway" | "none";
+  activeProvider: "azure_foundry" | "gemini" | "none";
 }
 
 export type FoundryChatResult =
   | {
       ok: true;
       reply: string;
-      provider: "azure_foundry" | "gemini" | "lovable_gateway";
+      provider: "azure_foundry" | "gemini";
       modelOrAgent: string;
       threadId?: string;
     }
   | {
       ok: false;
-      code: "not_configured" | "invalid" | "upstream_error" | "rate_limited";
+      code: "not_configured" | "invalid" | "upstream_error" | "rate_limited" | "forbidden";
       message: string;
     };
 
 const DEFAULT_FOUNDRY_API_VERSION = "2024-05-01-preview";
 const DEFAULT_ASSISTANT_API_VERSION = "2025-05-01";
 const GEMINI_MODEL = "gemini-4-hydrogen";
-const LOVABLE_GATEWAY_MODEL = "openai/gpt-6-astra";
 
 function readSafeFoundryConfig(): {
   endpoint: string;
@@ -66,7 +64,7 @@ export function getFoundryRuntimeStatusServer(): FoundryRuntimeStatus {
     ? "azure_foundry"
     : geminiConfigured
       ? "gemini"
-      : "lovable_gateway";
+      : "none";
 
   return {
     foundryConfigured,
@@ -269,7 +267,7 @@ async function callGeminiServer(opts: {
     apiKey: opts.apiKey,
     httpOptions: {
       headers: {
-        "User-Agent": "aistudio-build",
+        "User-Agent": "alazab-art/1.0",
       },
     },
   });
@@ -292,69 +290,6 @@ async function callGeminiServer(opts: {
     throw new Error("Gemini returned an empty response");
   }
   return text;
-}
-
-async function callLovableGateway(opts: {
-  systemPrompt: string;
-  messages: FoundryTurnInput[];
-  lang: "ar" | "en";
-}): Promise<string> {
-  try {
-    const stream = await streamResponse({
-      model: LOVABLE_GATEWAY_MODEL,
-      instructions: opts.systemPrompt,
-      input: opts.messages.map((message) => ({
-        role: message.role,
-        content: message.content,
-      })),
-    });
-
-    let responseText = "";
-    for await (const event of stream) {
-      if (event.type === "response.output_text.delta" || event.type === "response.refusal.delta") {
-        responseText += event.delta;
-      }
-    }
-
-    const text = responseText.trim();
-    if (!text) {
-      throw new Error("AI gateway returned an empty response");
-    }
-    return text;
-  } catch (error) {
-    if (error instanceof GatewayError) {
-      console.error("[foundry] AI Gateway request failed", {
-        code: error.code,
-        httpStatus: error.httpStatus,
-        outcome: error.outcome,
-        recovery: error.recovery,
-        remote: error.remote,
-        ids: error.ids,
-      });
-
-      if (error.code === "payment_required") {
-        throw new Error(
-          opts.lang === "ar"
-            ? "رصيد استخدام المساعد غير متاح حاليًا. حاول لاحقًا."
-            : "AI assistant usage is currently unavailable. Please try again later.",
-        );
-      }
-      if (error.code === "rate_limited") {
-        throw new Error(
-          opts.lang === "ar"
-            ? "هناك ضغط مؤقت على المساعد الذكي. حاول مرة أخرى بعد قليل."
-            : "The AI assistant is temporarily busy. Please try again shortly.",
-        );
-      }
-      throw new Error(
-        opts.lang === "ar"
-          ? "تعذر إكمال الطلب عبر المساعد الذكي. حاول مرة أخرى لاحقًا."
-          : "The AI assistant could not complete this request. Please try again later.",
-      );
-    }
-
-    throw error;
-  }
 }
 
 export async function runFoundryAgentTurn(opts: {
@@ -471,31 +406,13 @@ export async function runFoundryAgentTurn(opts: {
     }
   }
 
-  try {
-    const reply = await callLovableGateway({
-      systemPrompt: opts.systemPrompt,
-      messages: opts.messages,
-      lang: opts.lang,
-    });
-    return {
-      ok: true,
-      reply,
-      provider: "lovable_gateway",
-      modelOrAgent: opts.agentName,
-    };
-  } catch (error) {
-    console.error("[foundry] AI Gateway fallback failed:", error);
-    return {
-      ok: false,
-      code: "upstream_error",
-      message:
-        error instanceof Error
-          ? error.message
-          : ar
-            ? "تعذر الاتصال بمحرك الذكاء الاصطناعي حاليًا."
-            : "Could not reach the AI service right now.",
-    };
-  }
+  return {
+    ok: false,
+    code: "not_configured",
+    message: ar
+      ? "لم يتم إعداد مفاتيح منصة فوندري أو الذكاء الاصطناعي على الخادم بعد (AZURE_AI_FOUNDRY_ENDPOINT و AZURE_AI_FOUNDRY_API_KEY أو GEMINI_API_KEY)."
+      : "Server AI credentials are not configured yet (set AZURE_AI_FOUNDRY_ENDPOINT & AZURE_AI_FOUNDRY_API_KEY, or GEMINI_API_KEY in server secrets).",
+  };
 }
 
 const PUBLIC_BOT_WINDOW_MS = 10 * 60 * 1000;

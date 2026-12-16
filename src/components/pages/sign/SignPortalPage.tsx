@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Brand } from "@/components/sign/Brand";
+import { PublicFooter } from "@/components/layout/PublicFooter";
 import PdfPages from "@/components/sign/PdfPages";
 import SignaturePad from "@/components/sign/SignaturePad";
 import { isAwaitingSignatures } from "@/lib/sign/lifecycle";
@@ -89,14 +90,17 @@ export function SignPortalPage({ token }: { token: string }) {
   const requiredLeft = mine.filter((f) => f.required && !isFilled(f));
 
   const shell = (children: React.ReactNode) => (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <Brand />
+          <Link to="/" aria-label="العزب ارت — ALAZAB ART">
+            <Brand />
+          </Link>
           <ThemeToggle />
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
+      <PublicFooter />
     </div>
   );
 

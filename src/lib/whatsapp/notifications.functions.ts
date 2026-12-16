@@ -90,7 +90,7 @@ export const getWANotificationStatusFn = createServerFn({ method: "GET" })
 
 export const saveWANotificationSettingsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof saveSettingsSchema>) => saveSettingsSchema.parse(input))
+  .validator((input: z.infer<typeof saveSettingsSchema>) => saveSettingsSchema.parse(input))
   .handler(async ({ context, data }): Promise<WANotificationSettings> => {
     await requireStaff(context);
     return saveNotificationSettingsServer(data);
@@ -98,7 +98,7 @@ export const saveWANotificationSettingsFn = createServerFn({ method: "POST" })
 
 export const sendWANotificationFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof sendSchema>) => sendSchema.parse(input))
+  .validator((input: z.infer<typeof sendSchema>) => sendSchema.parse(input))
   .handler(async ({ context, data }): Promise<WANotificationLog> => {
     const staff = await requireStaff(context);
     return sendWhatsAppNotificationServer({

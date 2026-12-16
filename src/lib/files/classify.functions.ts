@@ -21,7 +21,7 @@ const inputSchema = z.object({
 /** Staff-only: suggests category, discipline and issuing party from a document's title and description. */
 export const suggestDocumentClassification = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof inputSchema>) => inputSchema.parse(input))
+  .validator((input: z.infer<typeof inputSchema>) => inputSchema.parse(input))
   .handler(async ({ data, context }): Promise<ClassifyResult> => {
     const ar = data.lang === "ar";
     const title = data.title.trim();

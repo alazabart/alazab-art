@@ -26,7 +26,7 @@ const submitQuoteSchema = z.object({
 
 /** Public: validates, persists, and alerts sales for website & portfolio quote requests. */
 export const submitQuoteInquiry = createServerFn({ method: "POST" })
-  .inputValidator((input: z.input<typeof submitQuoteSchema>) => submitQuoteSchema.parse(input))
+  .validator((input: z.input<typeof submitQuoteSchema>) => submitQuoteSchema.parse(input))
   .handler(async ({ data }): Promise<QuoteInquiryResult> => {
     return createQuoteInquiryServer({
       request: getRequest(),

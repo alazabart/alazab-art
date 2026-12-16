@@ -3,11 +3,11 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 export type Lang = "ar" | "en";
 
 const ar = {
-  appName: "ALAZAB ART",
-  tagline: "بوابة واحدة لكل خدمات العزب",
+  appName: "العزب ارت",
+  tagline: "العزب ارت — بوابة واحدة لكل الخدمات",
   taglineSub:
-    "كل ما تقدمه العزب في مكان واحد — واضح، وسريع، ومنظم. دون تسجيل، ودون معرفة أين يستضيف كل نظام.",
-  searchPlaceholder: "ابحث في خدمات العزب أو الويب…",
+    "كل ما تقدمه العزب ارت في مكان واحد — واضح، وسريع، ومنظم. دون تسجيل، ودون معرفة أين يستضيف كل نظام.",
+  searchPlaceholder: "ابحث في خدمات العزب ارت أو الويب…",
   webSearch: "ابحث في الويب",
   webSearchFor: (q: string) => `ابحث في الويب عن «${q}»`,
   settings: "الإعدادات",
@@ -21,10 +21,10 @@ const ar = {
     private: "دخول عند الفتح",
     frappe: "بيئة Frappe",
   },
-  noResults: "لا توجد نتائج مطابقة في دليل العزب.",
+  noResults: "لا توجد نتائج مطابقة في دليل العزب ارت.",
   openService: "فتح",
   footerNote: "تُدار خدمات البوابة من الإعدادات — أضف أي موقع أو نظام جديد دون إعادة تصميم.",
-  footerRights: "ALAZAB ART — المنصة الرقمية الموحدة لمجموعة العزب",
+  footerRights: "العزب ارت (ALAZAB ART) — المنصة الرقمية الموحدة لمجموعة العزب",
   notFoundTitle: "الصفحة غير موجودة",
   notFoundBody: "الرابط الذي فتحته غير موجود في البوابة.",
   backHome: "العودة إلى البوابة",

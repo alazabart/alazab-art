@@ -129,7 +129,19 @@ export function FoundryBotButton() {
             content: signedIn ? m.content : m.content.slice(0, 1200),
           }));
 
-        const res = signedIn
+        const publicHistory = nextHistory
+          .filter((m) => !m.error)
+          .slice(-10)
+          .map((m) => ({
+            role: m.role,
+            content: m.content.slice(0, 1200),
+          }));
+
+        const builtInAgentId = DEFAULT_FOUNDRY_AGENTS.some((a) => a.id === activeAgent.id)
+          ? activeAgent.id
+          : DEFAULT_FOUNDRY_AGENTS[0]!.id;
+
+        let res = signedIn
           ? await sendFoundryAgentMessage({
               data: {
                 agentId: activeAgent.id,
@@ -142,11 +154,21 @@ export function FoundryBotButton() {
             })
           : await sendPublicFoundryBotMessage({
               data: {
-                agentId: activeAgent.id,
-                messages: cleanHistory,
+                agentId: builtInAgentId,
+                messages: publicHistory,
                 lang,
               },
             });
+
+        if (signedIn && !res.ok && res.code === "forbidden") {
+          res = await sendPublicFoundryBotMessage({
+            data: {
+              agentId: builtInAgentId,
+              messages: publicHistory,
+              lang,
+            },
+          });
+        }
 
         const replyMsg: FoundryChatMessage = res.ok
           ? {
@@ -208,7 +230,7 @@ export function FoundryBotButton() {
               </span>
               <div className="min-w-0">
                 <div className="text-xs font-bold truncate">
-                  {tx("وكلاء فوندري — ALAZAB ART", "Foundry Agents — ALAZAB ART")}
+                  {tx("وكلاء فوندري — العزب ارت", "Foundry Agents — ALAZAB ART")}
                 </div>
                 <div className="text-[10px] text-white/75 truncate">
                   {lang === "ar" ? activeAgent.nameAr : activeAgent.nameEn}

@@ -8,13 +8,13 @@ export const Route = createFileRoute("/auth")({
     typeof search["redirect"] === "string" ? { redirect: search["redirect"] } : {},
   head: () => ({
     meta: [
-      { title: "تسجيل الدخول | ALAZAB ART" },
+      { title: "تسجيل الدخول | العزب ارت — ALAZAB ART" },
       {
         name: "description",
-        content: "دخول موظفي وعملاء العزب إلى منصة مستندات وملفات مشروعات ALAZAB ART.",
+        content: "دخول موظفي وعملاء العزب ارت إلى منصة مستندات وملفات مشروعات ALAZAB ART.",
       },
-      { property: "og:title", content: "تسجيل الدخول | ALAZAB ART" },
-      { property: "og:description", content: "دخول موظفي وعملاء العزب إلى منصة ALAZAB ART." },
+      { property: "og:title", content: "تسجيل الدخول | العزب ارت — ALAZAB ART" },
+      { property: "og:description", content: "دخول موظفي وعملاء العزب ارت إلى منصة ALAZAB ART." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

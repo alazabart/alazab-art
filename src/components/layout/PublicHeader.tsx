@@ -15,7 +15,7 @@ export function AlazabTriangleMark({ className = "size-8" }: { className?: strin
     >
       <img
         src="/assets/aistudio/a_6cbaf517.png"
-        alt="شعار شركة العزب للمقاولات"
+        alt="شعار العزب ارت"
         referrerPolicy="no-referrer"
         className="h-full w-full object-contain"
       />
@@ -73,7 +73,7 @@ export function PublicHeader({ onOpenQuote }: PublicHeaderProps) {
           className="flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
         >
           <AlazabTriangleMark className="size-7 shrink-0" />
-          <span>{isArabic ? "شركة العزب للمقاولات" : "Alazab Contracting"}</span>
+          <span>{isArabic ? "العزب ارت" : "ALAZAB ART"}</span>
         </Link>
 
         {/* Zone 2: Clean single-line navigation links */}

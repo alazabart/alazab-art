@@ -4,6 +4,10 @@ Allow: /portfolio
 Allow: /verify
 Allow: /storage
 Allow: /settings
+Allow: /privacy
+Allow: /terms
+Allow: /cookies
+Allow: /legal
 Disallow: /files/
 Disallow: /azdocs/
 Disallow: /auth

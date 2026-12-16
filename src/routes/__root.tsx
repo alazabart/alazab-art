@@ -32,7 +32,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     >
       <div className="max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
         <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#F27D16]">
-          ALAZAB ART
+          العزب ارت · ALAZAB ART
         </p>
         <h1 className="mt-2 font-display text-xl font-bold tracking-tight text-foreground">
           تعذّر تحميل هذه الصفحة مؤقتًا
@@ -71,19 +71,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#111318" },
       { name: "color-scheme", content: "light dark" },
-      { name: "author", content: "ALAZAB ART — شركة العزب للمقاولات" },
-      { title: "ALAZAB ART — شركة العزب للمقاولات" },
+      { name: "author", content: "العزب ارت — ALAZAB ART | شركة العزب للمقاولات" },
+      { title: "العزب ارت | ALAZAB ART — المنصة الرقمية وخدمات المشروعات" },
       {
         name: "description",
         content:
-          "المنصة الرقمية الموحدة لشركة العزب للمقاولات: البوابة العامة، معرض الأعمال والنماذج ثلاثية الأبعاد، مركز المستندات، التوقيع الإلكتروني AZ-SIGN، إشعارات واتساب، ومساحة العمل الإنتاجية.",
+          "المنصة الرقمية الموحدة لعلامة العزب ارت (ALAZAB ART) التابعة لشركة العزب للمقاولات: البوابة العامة، معرض الأعمال والنماذج ثلاثية الأبعاد، مركز المستندات، التوقيع الإلكتروني AZ-SIGN، إشعارات واتساب، ومساحة العمل الإنتاجية.",
       },
-      { property: "og:site_name", content: "ALAZAB ART" },
-      { property: "og:title", content: "ALAZAB ART — شركة العزب للمقاولات" },
+      { property: "og:site_name", content: "العزب ارت · ALAZAB ART" },
+      { property: "og:title", content: "العزب ارت | ALAZAB ART — المنصة الرقمية وخدمات المشروعات" },
       {
         property: "og:description",
         content:
-          "المنصة الرقمية الموحدة لشركة العزب للمقاولات: معرض الأعمال 3D، مركز المستندات، التوقيع الإلكتروني، ومساحة العمل الإنتاجية.",
+          "المنصة الرقمية الموحدة لعلامة العزب ارت (ALAZAB ART): معرض الأعمال 3D، مركز المستندات، التوقيع الإلكتروني، ومساحة العمل الإنتاجية.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

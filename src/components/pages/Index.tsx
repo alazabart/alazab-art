@@ -16,9 +16,7 @@ import {
   HardHat,
   LayoutGrid,
   List,
-  Mail,
   PenTool,
-  Phone,
   Search,
   Settings as SettingsIcon,
   ShieldCheck,
@@ -32,7 +30,8 @@ import { STARTER_CATALOG, type ServiceItem } from "@/data/catalog";
 import { useLang } from "@/lib/i18n";
 import ServiceIcon from "@/components/ServiceIcon";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { AlazabTriangleMark, PublicHeader } from "@/components/layout/PublicHeader";
+import { PublicHeader } from "@/components/layout/PublicHeader";
+import { PublicFooter } from "@/components/layout/PublicFooter";
 import {
   Dialog,
   DialogContent,
@@ -369,8 +368,8 @@ export default function Index() {
 
             <p className="max-w-xl text-base leading-8 text-white/85 sm:text-lg">
               {isArabic
-                ? "شركة العزب للإنشاءات والمقاولات — شريكك الأمثل بخبرة تمتد لأكثر من 17 عامًا في الإنشاءات الجديدة والتجديد والتشطيبات الفاخرة من مرحلة ما قبل الإنشاء حتى التسليم في الموعد."
-                : "Alazab Construction & Contracting — your trusted partner with over 17 years of expertise delivering ground-up construction, renovations, and high-end finishes from pre-construction to on-schedule handover."}
+                ? "العزب ارت (ALAZAB ART) — شريكك الأمثل في المقاولات والتصميم الهندسي بخبرة تمتد لأكثر من 17 عامًا في الإنشاءات الجديدة والتجديد والتشطيبات الفاخرة حتى التسليم في الموعد."
+                : "ALAZAB ART — your trusted engineering & contracting partner with over 17 years of expertise delivering ground-up construction, renovations, and high-end finishes on schedule."}
             </p>
 
             {/* Primary + Secondary CTAs */}
@@ -890,67 +889,15 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Dark Corporate Footer Matching Mockup */}
-      <footer className="mt-auto border-t border-white/10 bg-[#111318] text-white/80">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <AlazabTriangleMark className="size-7 shrink-0" />
-            <span className="font-semibold text-white">
-              © 2026 {isArabic ? "شركة العزب للمقاولات" : "Alazab Contracting"}
-            </span>
-            <span aria-hidden="true" className="text-white/30">
-              |
-            </span>
-            <span>{isArabic ? "جميع الحقوق محفوظة" : "All rights reserved"}</span>
-            <span aria-hidden="true" className="text-white/30">
-              |
-            </span>
-            <a
-              href={`mailto:${COMPANY.email}`}
-              className="inline-flex items-center gap-1 hover:text-[#F27D16]"
-              dir="ltr"
-            >
-              <Mail className="size-3.5 text-[#F27D16]" aria-hidden="true" />
-              {COMPANY.email}
-            </a>
-            <span aria-hidden="true" className="text-white/30">
-              |
-            </span>
-            <a
-              href={`tel:${COMPANY.phone}`}
-              className="inline-flex items-center gap-1 font-mono tabular-nums hover:text-[#F27D16]"
-              dir="ltr"
-            >
-              <Phone className="size-3.5 text-[#F27D16]" aria-hidden="true" />
-              {COMPANY.phone}
-            </a>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <Link to="/verify" className="hover:text-white">
-              {isArabic ? "التحقق" : "Verify"}
-            </Link>
-            <Link to="/storage" className="hover:text-white">
-              {isArabic ? "التخزين" : "Storage"}
-            </Link>
-            <Link to="/settings" className="hover:text-white">
-              {t.settings}
-            </Link>
-            <Link to="/auth" search={{}} className="font-semibold text-[#F27D16] hover:underline">
-              {isArabic ? "دخول مساحة العمل" : "Workspace Login"}
-            </Link>
-          </div>
-        </div>
-      </footer>
+      {/* Corporate Footer with Legal Suite */}
+      <PublicFooter />
 
       {/* Interactive Request Quote Modal */}
       <Dialog open={quoteOpen} onOpenChange={setQuoteOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {isArabic
-                ? "طلب عرض سعر — شركة العزب للمقاولات"
-                : "Request a Quote — Alazab Contracting"}
+              {isArabic ? "طلب عرض سعر — العزب ارت" : "Request a Quote — ALAZAB ART"}
             </DialogTitle>
             <DialogDescription>
               {isArabic

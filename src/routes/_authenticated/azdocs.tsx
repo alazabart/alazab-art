@@ -31,13 +31,13 @@ import {
 export const Route = createFileRoute("/_authenticated/azdocs")({
   head: () => ({
     meta: [
-      { title: "الفواتير وعروض الأسعار | ALAZAB ART" },
+      { title: "الفواتير وعروض الأسعار | العزب ارت — ALAZAB ART" },
       {
         name: "description",
-        content: "فواتير وعروض أسعار دفترة بقالب ALAZAB ART الرسمي للطباعة A4.",
+        content: "فواتير وعروض أسعار دفترة بقالب العزب ارت (ALAZAB ART) الرسمي للطباعة A4.",
       },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "الفواتير وعروض الأسعار | ALAZAB ART" },
+      { property: "og:title", content: "الفواتير وعروض الأسعار | العزب ارت — ALAZAB ART" },
       { property: "og:description", content: "مستندات المبيعات من دفترة بقالب الطباعة الرسمي." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -113,7 +113,8 @@ function AzDocsPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary">
-            <FileText className="size-4" aria-hidden="true" /> مستندات المبيعات — ALAZAB ART
+            <FileText className="size-4" aria-hidden="true" /> مستندات المبيعات — العزب ارت · ALAZAB
+            ART
           </span>
           <h1 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
             الفواتير وعروض الأسعار (دفترة)

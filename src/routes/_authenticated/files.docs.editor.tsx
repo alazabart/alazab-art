@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/files/docs/editor")({
   }),
   head: () => ({
     meta: [
-      { title: "محرر القوالب — ALAZAB ART" },
+      { title: "محرر القوالب | العزب ارت — ALAZAB ART" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

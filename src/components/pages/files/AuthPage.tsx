@@ -119,7 +119,7 @@ export default function AuthPage() {
             className="flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-white"
           >
             <AlazabTriangleMark className="size-7 shrink-0" />
-            <span>{tx("شركة العزب للمقاولات", "Alazab Contracting")}</span>
+            <span>{tx("العزب ارت · ALAZAB ART", "ALAZAB ART · العزب ارت")}</span>
           </Link>
           <Link
             to="/"
@@ -170,7 +170,10 @@ export default function AuthPage() {
 
         <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-4 text-xs text-white/70">
           <span>
-            {tx("شركة العزب للمقاولات والتصميم الهندسي", "Alazab Engineering & Contracting")}
+            {tx(
+              "العزب ارت — شركة العزب للمقاولات والتصميم الهندسي",
+              "ALAZAB ART — Alazab Engineering & Contracting",
+            )}
           </span>
           <Link
             to="/verify"
@@ -215,8 +218,8 @@ export default function AuthPage() {
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
               {tx(
-                "مخصص لفريق عمل العزب والعملاء المصرّح لهم.",
-                "For Alazab staff and authorized client accounts.",
+                "مخصص لفريق عمل العزب ارت والعملاء المصرّح لهم.",
+                "For ALAZAB ART staff and authorized client accounts.",
               )}
             </p>
           </div>
@@ -361,8 +364,27 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <div className="text-center text-xs text-muted-foreground lg:text-start">
-          ALAZAB ART · {tx("بوابة الدخول الآمنة", "Secure Workspace Gateway")}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-foreground">
+          <span>
+            {tx("العزب ارت · بوابة الدخول الآمنة", "ALAZAB ART · Secure Workspace Gateway")}
+          </span>
+          <nav
+            aria-label={tx("الصفحات القانونية", "Legal pages")}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1"
+          >
+            <Link to="/privacy" className="hover:text-foreground transition-colors">
+              {tx("الخصوصية", "Privacy")}
+            </Link>
+            <Link to="/terms" className="hover:text-foreground transition-colors">
+              {tx("الشروط", "Terms")}
+            </Link>
+            <Link to="/cookies" className="hover:text-foreground transition-colors">
+              {tx("الكوكيز", "Cookies")}
+            </Link>
+            <Link to="/legal" className="hover:text-foreground transition-colors">
+              {tx("الإشعار القانوني", "Legal")}
+            </Link>
+          </nav>
         </div>
       </div>
     </div>

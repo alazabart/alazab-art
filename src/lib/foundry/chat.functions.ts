@@ -1,7 +1,9 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 import { DEFAULT_FOUNDRY_AGENTS, isValidFoundryIdentifier } from "./agents";
 import {
   getFoundryRuntimeStatusServer,
@@ -57,20 +59,44 @@ const sendPublicBotInputSchema = z.object({
   lang: z.enum(["ar", "en"]),
 });
 
-/** Authenticated: reports safe runtime readiness booleans without exposing any keys or URLs. */
+async function isStaffUser(supabase: SupabaseClient<Database>, userId: string): Promise<boolean> {
+  const { data: roleRows } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+  const roles = (roleRows ?? []).map((r) => r.role);
+  return roles.includes("admin") || roles.includes("staff");
+}
+
+/** Staff-only: reports safe runtime readiness booleans without exposing any keys or URLs. */
 export const getFoundryRuntimeStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async (): Promise<FoundryRuntimeStatus> => {
+  .handler(async ({ context }): Promise<FoundryRuntimeStatus> => {
+    const allowed = await isStaffUser(context.supabase, context.userId);
+    if (!allowed) {
+      return {
+        foundryConfigured: false,
+        geminiConfigured: false,
+        activeProvider: "none",
+      };
+    }
     return getFoundryRuntimeStatusServer();
   });
 
-/** Authenticated: executes a multi-turn chat request for the full Foundry Chat Studio workspace. */
+/** Staff-only: executes a multi-turn chat request for the full Foundry Chat Studio workspace. */
 export const sendFoundryAgentMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof sendFoundryInputSchema>) =>
-    sendFoundryInputSchema.parse(input),
-  )
-  .handler(async ({ data }): Promise<FoundryChatResult> => {
+  .validator((input: z.infer<typeof sendFoundryInputSchema>) => sendFoundryInputSchema.parse(input))
+  .handler(async ({ data, context }): Promise<FoundryChatResult> => {
+    const allowed = await isStaffUser(context.supabase, context.userId);
+    if (!allowed) {
+      return {
+        ok: false,
+        code: "forbidden",
+        message:
+          data.lang === "ar"
+            ? "استوديو وكلاء الذكاء الاصطناعي متاح لموظفي الشركة فقط."
+            : "The full AI Agents Studio is restricted to company staff.",
+      };
+    }
+
     const serverSystemPrompt = resolveServerSystemPrompt(data.agentId);
     return runFoundryAgentTurn({
       request: getRequest(),
@@ -92,7 +118,7 @@ export const sendFoundryAgentMessage = createServerFn({ method: "POST" })
  * Only built-in allowlisted Foundry agents can be invoked; custom agents and the full chat studio remain authenticated.
  */
 export const sendPublicFoundryBotMessage = createServerFn({ method: "POST" })
-  .inputValidator((input: z.infer<typeof sendPublicBotInputSchema>) =>
+  .validator((input: z.infer<typeof sendPublicBotInputSchema>) =>
     sendPublicBotInputSchema.parse(input),
   )
   .handler(async ({ data }): Promise<FoundryChatResult> => {

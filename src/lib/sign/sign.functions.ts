@@ -105,7 +105,7 @@ const createDocSchema = z.object({
 
 export const createSignDocumentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof createDocSchema>) => createDocSchema.parse(input))
+  .validator((input: z.infer<typeof createDocSchema>) => createDocSchema.parse(input))
   .handler(async ({ context, data }): Promise<{ id: string; doc_no: string }> => {
     const staff = await requireStaffContext(context);
     return createSignDocumentServer({
@@ -119,7 +119,7 @@ export const createSignDocumentFn = createServerFn({ method: "POST" })
 
 export const getSignDetailFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { docId: string }) => ({ docId: uuidSchema.parse(input.docId) }))
+  .validator((input: { docId: string }) => ({ docId: uuidSchema.parse(input.docId) }))
   .handler(async ({ context, data }): Promise<SignEnvelope | null> => {
     await requireStaffContext(context);
     return getSignDetailServer(data.docId);
@@ -127,7 +127,7 @@ export const getSignDetailFn = createServerFn({ method: "GET" })
 
 export const getSignEditorFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { docId: string }) => ({ docId: uuidSchema.parse(input.docId) }))
+  .validator((input: { docId: string }) => ({ docId: uuidSchema.parse(input.docId) }))
   .handler(async ({ context, data }) => {
     await requireStaffContext(context);
     return getSignEditorServer(data.docId);
@@ -167,7 +167,7 @@ const saveDraftSchema = z.object({
 
 export const saveSignDraftFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof saveDraftSchema>) => saveDraftSchema.parse(input))
+  .validator((input: z.infer<typeof saveDraftSchema>) => saveDraftSchema.parse(input))
   .handler(async ({ context, data }): Promise<SignEnvelope> => {
     const staff = await requireStaffContext(context);
     return saveSignDraftServer({
@@ -207,7 +207,7 @@ const sendDocSchema = z.object({
 
 export const sendSignDocumentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof sendDocSchema>) => sendDocSchema.parse(input))
+  .validator((input: z.infer<typeof sendDocSchema>) => sendDocSchema.parse(input))
   .handler(async ({ context, data }): Promise<SignEnvelope> => {
     const staff = await requireStaffContext(context);
     return sendSignDocumentServer({
@@ -230,7 +230,7 @@ const updateStatusSchema = z.object({
 
 export const updateSignStatusFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof updateStatusSchema>) => updateStatusSchema.parse(input))
+  .validator((input: z.infer<typeof updateStatusSchema>) => updateStatusSchema.parse(input))
   .handler(async ({ context, data }): Promise<SignEnvelope> => {
     const staff = await requireStaffContext(context);
     return updateSignStatusServer({
@@ -244,7 +244,7 @@ export const updateSignStatusFn = createServerFn({ method: "POST" })
 
 export const deleteSignDraftFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { docId: string }) => ({ docId: uuidSchema.parse(input.docId) }))
+  .validator((input: { docId: string }) => ({ docId: uuidSchema.parse(input.docId) }))
   .handler(async ({ context, data }): Promise<{ ok: true }> => {
     const staff = await requireStaffContext(context);
     await deleteSignDraftServer({
@@ -257,7 +257,7 @@ export const deleteSignDraftFn = createServerFn({ method: "POST" })
 
 export const retryFinalizeSignDocumentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { docId: string }) => ({ docId: uuidSchema.parse(input.docId) }))
+  .validator((input: { docId: string }) => ({ docId: uuidSchema.parse(input.docId) }))
   .handler(async ({ context, data }): Promise<SignEnvelope> => {
     const staff = await requireStaffContext(context);
     return retryFinalizeSignDocumentServer({
@@ -274,7 +274,7 @@ const downloadSchema = z.object({
 
 export const getSignDownloadUrlFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof downloadSchema>) => downloadSchema.parse(input))
+  .validator((input: z.infer<typeof downloadSchema>) => downloadSchema.parse(input))
   .handler(async ({ context, data }): Promise<{ url: string; fileName: string }> => {
     const staff = await requireStaffContext(context);
     return getSignDownloadUrlServer({
@@ -294,7 +294,7 @@ const logEventSchema = z.object({
 
 export const logSignEventFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof logEventSchema>) => logEventSchema.parse(input))
+  .validator((input: z.infer<typeof logEventSchema>) => logEventSchema.parse(input))
   .handler(async ({ context, data }): Promise<{ ok: true }> => {
     const staff = await requireStaffContext(context);
     await logSignEventServer({
@@ -326,7 +326,7 @@ const saveProfileSchema = z.object({
 
 export const saveSignProfileFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.infer<typeof saveProfileSchema>) => saveProfileSchema.parse(input))
+  .validator((input: z.infer<typeof saveProfileSchema>) => saveProfileSchema.parse(input))
   .handler(async ({ context, data }): Promise<SignProfile> => {
     await requireStaffContext(context);
     const patch: Partial<Omit<SignProfile, "user_id" | "updated_at">> = {};
@@ -343,7 +343,7 @@ export const saveSignProfileFn = createServerFn({ method: "POST" })
 
 /** Public: resolves a recipient's cryptographic signing token without requiring sign-in. */
 export const getPublicSignSessionFn = createServerFn({ method: "POST" })
-  .inputValidator((input: { token: string }) => ({ token: tokenSchema.parse(input.token) }))
+  .validator((input: { token: string }) => ({ token: tokenSchema.parse(input.token) }))
   .handler(async ({ data }): Promise<PublicSignSession | null> => {
     return getPublicSignSessionServer({
       token: data.token,
@@ -368,7 +368,7 @@ const publicSubmitSchema = z.object({
 
 /** Public: submits a recipient's filled fields and flattens the final PDF once all signers complete. */
 export const submitPublicSignatureFn = createServerFn({ method: "POST" })
-  .inputValidator((input: z.infer<typeof publicSubmitSchema>) => publicSubmitSchema.parse(input))
+  .validator((input: z.infer<typeof publicSubmitSchema>) => publicSubmitSchema.parse(input))
   .handler(async ({ data }) => {
     const req = getRequest();
     return submitPublicSignatureServer({
@@ -387,7 +387,7 @@ const publicDeclineSchema = z.object({
 
 /** Public: records a recipient's refusal with a mandatory reason and closes the signing request. */
 export const declinePublicSignatureFn = createServerFn({ method: "POST" })
-  .inputValidator((input: z.infer<typeof publicDeclineSchema>) => publicDeclineSchema.parse(input))
+  .validator((input: z.infer<typeof publicDeclineSchema>) => publicDeclineSchema.parse(input))
   .handler(async ({ data }) => {
     return declinePublicSignatureServer({
       token: data.token,
@@ -406,7 +406,7 @@ const publicVerifySchema = z.object({
 
 /** Public: verifies a completed AZ-SIGN document by its verification code or SHA-256 fingerprint. */
 export const verifyPublicDocumentFn = createServerFn({ method: "POST" })
-  .inputValidator((input: z.infer<typeof publicVerifySchema>) => publicVerifySchema.parse(input))
+  .validator((input: z.infer<typeof publicVerifySchema>) => publicVerifySchema.parse(input))
   .handler(async ({ data }): Promise<VerifyDocumentResult> => {
     return verifyPublicDocumentServer({
       code: data.code,

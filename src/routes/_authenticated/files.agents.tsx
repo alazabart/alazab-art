@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_authenticated/files/agents")({
   },
   head: () => ({
     meta: [
-      { title: "وكلاء الذكاء الاصطناعي (Foundry) — ALAZAB ART" },
+      { title: "وكلاء الذكاء الاصطناعي (Foundry) | العزب ارت — ALAZAB ART" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

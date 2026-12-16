@@ -17,10 +17,13 @@ describe("App routing", () => {
 });
 
 describe("ALAZAB ART routes", () => {
-  it.each(["/settings", "/storage"])("matches a page for %s", (path) => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
-  });
+  it.each(["/settings", "/storage", "/privacy", "/terms", "/cookies", "/legal"])(
+    "matches a page for %s",
+    (path) => {
+      const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+      expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+    },
+  );
 });
 
 describe("File gallery, Documents Module & WhatsApp routes", () => {

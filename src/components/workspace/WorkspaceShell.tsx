@@ -308,7 +308,15 @@ export default function WorkspaceShell() {
           <AlazabTriangleMark className="size-7 shrink-0" />
           {!isCompact && (
             <span className="truncate text-base">
-              ALAZAB <span className="text-[#F27D16]">ART</span>
+              {lang === "ar" ? (
+                <>
+                  العزب <span className="text-[#F27D16]">ارت</span>
+                </>
+              ) : (
+                <>
+                  ALAZAB <span className="text-[#F27D16]">ART</span>
+                </>
+              )}
             </span>
           )}
         </Link>

@@ -1,5 +1,11 @@
-/** Company details printed on every AZ document (taken from the AzDocs designs). */
+/** Company details printed on every AZ document and displayed across ALAZAB ART portals. */
 export const COMPANY = {
+  brandAr: "العزب ارت",
+  brandEn: "ALAZAB ART",
+  legalEntityAr: "شركة العزب للمقاولات والتصميم الهندسي",
+  legalEntityEn: "Alazab Engineering & Contracting",
+  domain: "alazab.art",
+  siteUrl: "https://alazab.art",
   taxNumber: "577219804",
   address: "A8/500 St Maadi Cairo",
   email: "info@alazab.com",

@@ -4,7 +4,7 @@ import { TemplateLibraryPage } from "@/components/pages/documents/TemplateLibrar
 export const Route = createFileRoute("/_authenticated/files/docs/templates")({
   head: () => ({
     meta: [
-      { title: "مكتبة القوالب — ALAZAB ART" },
+      { title: "مكتبة القوالب | العزب ارت — ALAZAB ART" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

@@ -4,7 +4,7 @@ import { WhatsAppInboxPage } from "@/components/pages/whatsapp/WhatsAppInboxPage
 export const Route = createFileRoute("/_authenticated/files/whatsapp")({
   head: () => ({
     meta: [
-      { title: "محادثات واتساب — ALAZAB ART" },
+      { title: "محادثات واتساب | العزب ارت — ALAZAB ART" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

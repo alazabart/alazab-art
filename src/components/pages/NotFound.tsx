@@ -1,13 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Compass } from "lucide-react";
+import { AlazabTriangleMark } from "@/components/layout/PublicHeader";
 import { useLang } from "@/lib/i18n";
 
 export default function NotFound() {
-  const { t, dir } = useLang();
+  const { t, lang, dir } = useLang();
   const DirArrow = dir === "rtl" ? ArrowLeft : ArrowRight;
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 text-center">
+      <div className="mb-6 flex items-center gap-2.5 text-sm font-display font-bold text-foreground">
+        <AlazabTriangleMark className="size-8 shrink-0" />
+        <span>{lang === "ar" ? "العزب ارت — ALAZAB ART" : "ALAZAB ART — العزب ارت"}</span>
+      </div>
+
       <div className="w-16 h-16 rounded-2xl bg-secondary border border-border grid place-items-center mb-6 text-primary">
         <Compass className="w-8 h-8 animate-spin-slow" />
       </div>

@@ -50,7 +50,7 @@ const listSchema = z.object({
 /** Staff-only: one page (20) of Daftra invoices or estimates, newest first. */
 export const listSalesDocs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.input<typeof listSchema>) => listSchema.parse(input))
+  .validator((input: z.input<typeof listSchema>) => listSchema.parse(input))
   .handler(
     async ({
       data,
@@ -84,7 +84,7 @@ const getSchema = z.object({ kind: kindSchema, id: z.string().regex(/^\d{1,12}$/
 /** Staff-only: a single Daftra invoice / estimate with line items, product codes and photos. */
 export const getSalesDoc = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: z.input<typeof getSchema>) => getSchema.parse(input))
+  .validator((input: z.input<typeof getSchema>) => getSchema.parse(input))
   .handler(async ({ data, context }): Promise<{ ok: true; doc: SalesDoc } | DaftraFailure> => {
     if (!(await ensureStaff(context)))
       return { ok: false, code: "forbidden", message: "Staff only." };

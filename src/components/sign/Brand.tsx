@@ -10,7 +10,7 @@ export function BrandMark({ className }: { className?: string }) {
     >
       <img
         src="/assets/aistudio/a_6cbaf517.png"
-        alt="شعار شركة العزب للمقاولات"
+        alt="شعار العزب ارت"
         referrerPolicy="no-referrer"
         className="h-full w-full object-contain"
       />
@@ -23,11 +23,11 @@ export function Brand({ className }: { className?: string }) {
     <span className={cn("flex items-center gap-2.5", className)}>
       <BrandMark />
       <span className="leading-tight">
-        <span className="block text-base font-bold tracking-wide" dir="ltr">
-          AZ-SIGN
+        <span className="block text-base font-bold tracking-wide">
+          العزب ارت <span className="text-muted-foreground font-normal">· AZ-SIGN</span>
         </span>
         <span className="block text-[11px] text-muted-foreground">
-          العزب للمقاولات وإدارة المشروعات
+          ALAZAB ART — بوابة التوقيع والمشروعات
         </span>
       </span>
     </span>

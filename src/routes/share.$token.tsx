@@ -7,11 +7,14 @@ export const Route = createFileRoute("/share/$token")({
   staleTime: Infinity,
   head: () => ({
     meta: [
-      { title: "مستند مُشارك | ALAZAB ART" },
-      { name: "description", content: "مستند مُشارك من منصة ALAZAB ART برابط محدود المدة." },
+      { title: "مستند مُشارك | العزب ارت — ALAZAB ART" },
+      {
+        name: "description",
+        content: "مستند مُشارك من منصة العزب ارت (ALAZAB ART) برابط محدود المدة.",
+      },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "مستند مُشارك | ALAZAB ART" },
-      { property: "og:description", content: "مستند مُشارك من منصة ALAZAB ART." },
+      { property: "og:title", content: "مستند مُشارك | العزب ارت — ALAZAB ART" },
+      { property: "og:description", content: "مستند مُشارك من منصة العزب ارت (ALAZAB ART)." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
