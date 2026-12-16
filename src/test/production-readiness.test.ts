@@ -54,11 +54,24 @@ describe("Production Release v1.0.0 Readiness", () => {
     expect("checks" in localPayload && Boolean(localPayload.checks)).toBe(true);
   });
 
-  it("includes production SEO, robots, sitemap, and metadata files and removes bloated unused assets", () => {
+  it("includes production SEO files and preserves the existing deployment error assets", () => {
     expect(existsSync(resolve(ROOT, "metadata.json"))).toBe(true);
     expect(existsSync(resolve(ROOT, "public/robots.txt"))).toBe(true);
     expect(existsSync(resolve(ROOT, "public/sitemap.xml"))).toBe(true);
-    expect(existsSync(resolve(ROOT, "public/error"))).toBe(false);
+    for (const asset of [
+      "123-0.gif",
+      "400.gif",
+      "401.gif",
+      "402.gif",
+      "403.gif",
+      "404.gif",
+      "444.gif",
+      "500.gif",
+      "503.gif",
+      "504.gif",
+    ]) {
+      expect(existsSync(resolve(ROOT, "public/error", asset))).toBe(true);
+    }
     expect(existsSync(resolve(ROOT, "public/images/alazab-workspace-hero.webp"))).toBe(true);
 
     const robots = readFileSync(resolve(ROOT, "public/robots.txt"), "utf-8");

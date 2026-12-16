@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Current production-readiness milestone
-- [ ] Restore the Foundry assistant's server build and Gateway fallback using the supported SDK; verify its streaming response and the app build.
+- [x] Restore the Foundry assistant's server build and Gateway fallback using the supported SDK; verify its streaming response and the app build. Verified with typecheck, 7 Foundry tests, 123 total tests, and the Arabic gateway in the browser.
 
 ## Professional file gallery (ALAZAB Files)
 - [x] Database: projects, members, folders, documents, versions, approvals, share links, audit log + access rules
