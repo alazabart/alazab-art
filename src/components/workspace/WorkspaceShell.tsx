@@ -12,6 +12,7 @@ import {
   FileText,
   FolderKanban,
   Globe,
+  HardDrive,
   Images,
   Layers,
   LayoutGrid,
@@ -150,6 +151,12 @@ export default function WorkspaceShell() {
             show: true,
           },
           {
+            to: "/files/drive",
+            label: tx("Google Drive", "Google Drive"),
+            icon: HardDrive,
+            show: true,
+          },
+          {
             to: "/portfolio",
             label: tx("معرض الأعمال للعملاء", "Client Portfolio 3D"),
             icon: Globe,
@@ -255,6 +262,7 @@ export default function WorkspaceShell() {
     if (p === "/files" || p === "/files/") return [root, tx("لوحة القيادة", "Dashboard")];
     if (p.startsWith("/files/projects")) return [root, tx("المشروعات", "Projects")];
     if (p.startsWith("/files/gallery")) return [root, tx("معرض الملفات", "File Gallery")];
+    if (p.startsWith("/files/drive")) return [root, "Google Drive"];
     if (p.startsWith("/files/documents")) return [root, tx("تفاصيل المستند", "Document Details")];
     if (p.startsWith("/files/docs/create"))
       return [root, tx("المستندات", "Documents"), tx("إنشاء مستند", "Create")];

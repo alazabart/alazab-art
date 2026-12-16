@@ -8,6 +8,7 @@ import {
   FileText,
   FolderKanban,
   Globe,
+  HardDrive,
   Images,
   Languages,
   LayoutGrid,
@@ -96,6 +97,15 @@ export function WorkspaceCommandDialog({
         icon: Images,
         show: true,
         run: () => go("/files/gallery"),
+      },
+      {
+        id: "drive",
+        label: tx("ملفات Google Drive", "Google Drive Files"),
+        keywords: "google drive cloud storage files جوجل درايف تخزين ملفات",
+        group: "navigation",
+        icon: HardDrive,
+        show: true,
+        run: () => go("/files/drive"),
       },
       {
         id: "docs",

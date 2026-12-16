@@ -87,7 +87,7 @@ export function PublicFooter() {
                   to="/storage"
                   className="hover:text-[#F27D16] hover:underline underline-offset-4"
                 >
-                  {isArabic ? "التخزين السحابي" : "Cloud Storage"}
+                  {isArabic ? "التخزين السحابي (Google Drive)" : "Cloud Storage (Google Drive)"}
                 </Link>
               </li>
               <li>

@@ -40,6 +40,7 @@ describe("File gallery, Documents Module & WhatsApp routes", () => {
     ["/files/projects", "/_authenticated/files/projects/"],
     ["/files/projects/abc", "/_authenticated/files/projects/$projectId"],
     ["/files/gallery", "/_authenticated/files/gallery"],
+    ["/files/drive", "/_authenticated/files/drive"],
     ["/files/documents/abc", "/_authenticated/files/documents/$documentId"],
     ["/files/approvals", "/_authenticated/files/approvals"],
     ["/files/shares", "/_authenticated/files/shares"],
