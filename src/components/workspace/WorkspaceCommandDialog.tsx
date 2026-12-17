@@ -108,6 +108,15 @@ export function WorkspaceCommandDialog({
         run: () => go("/files/drive"),
       },
       {
+        id: "contacts",
+        label: tx("جهات اتصال Google", "Google Contacts"),
+        keywords: "google contacts people directory phone email جهات اتصال جوجل دليل",
+        group: "navigation",
+        icon: Users,
+        show: true,
+        run: () => go("/files/contacts"),
+      },
+      {
         id: "docs",
         label: tx("مركز المستندات", "Document Center"),
         keywords: "documents docs templates مركز المستندات مستند",

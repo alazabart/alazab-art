@@ -17,7 +17,7 @@ describe("App routing", () => {
 });
 
 describe("ALAZAB ART routes", () => {
-  it.each(["/settings", "/storage", "/privacy", "/terms", "/cookies", "/legal"])(
+  it.each(["/settings", "/storage", "/contacts", "/privacy", "/terms", "/cookies", "/legal"])(
     "matches a page for %s",
     (path) => {
       const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
@@ -41,6 +41,7 @@ describe("File gallery, Documents Module & WhatsApp routes", () => {
     ["/files/projects/abc", "/_authenticated/files/projects/$projectId"],
     ["/files/gallery", "/_authenticated/files/gallery"],
     ["/files/drive", "/_authenticated/files/drive"],
+    ["/files/contacts", "/_authenticated/files/contacts"],
     ["/files/documents/abc", "/_authenticated/files/documents/$documentId"],
     ["/files/approvals", "/_authenticated/files/approvals"],
     ["/files/shares", "/_authenticated/files/shares"],

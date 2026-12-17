@@ -25,6 +25,21 @@ export const GOOGLE_DRIVE_SCOPES = [
   "https://www.googleapis.com/auth/drive.scripts",
 ] as const;
 
+export const GOOGLE_CONTACTS_SCOPES = [
+  "https://www.googleapis.com/auth/contacts",
+  "https://www.googleapis.com/auth/contacts.other.readonly",
+  "https://www.googleapis.com/auth/contacts.readonly",
+  "https://www.googleapis.com/auth/directory.readonly",
+  "https://www.googleapis.com/auth/user.addresses.read",
+  "https://www.googleapis.com/auth/user.birthday.read",
+  "https://www.googleapis.com/auth/user.emails.read",
+  "https://www.googleapis.com/auth/user.gender.read",
+  "https://www.googleapis.com/auth/user.organization.read",
+  "https://www.googleapis.com/auth/user.phonenumbers.read",
+] as const;
+
+export const GOOGLE_WORKSPACE_SCOPES = [...GOOGLE_DRIVE_SCOPES, ...GOOGLE_CONTACTS_SCOPES] as const;
+
 let cachedApp: FirebaseApp | null = null;
 let cachedAuth: Auth | null = null;
 let cachedProvider: GoogleAuthProvider | null = null;
@@ -44,7 +59,7 @@ function getFirebaseClient(): { auth: Auth; provider: GoogleAuthProvider } | nul
   }
   if (!cachedProvider) {
     const provider = new GoogleAuthProvider();
-    for (const scope of GOOGLE_DRIVE_SCOPES) {
+    for (const scope of GOOGLE_WORKSPACE_SCOPES) {
       provider.addScope(scope);
     }
     provider.setCustomParameters({ prompt: "select_account" });
@@ -82,7 +97,7 @@ export function initDriveAuth(
 export async function googleDriveSignIn(): Promise<{ user: User; accessToken: string }> {
   const client = getFirebaseClient();
   if (!client) {
-    throw new Error("Google Drive sign-in is only available in the browser.");
+    throw new Error("Google sign-in is only available in the browser.");
   }
 
   try {
@@ -90,7 +105,7 @@ export async function googleDriveSignIn(): Promise<{ user: User; accessToken: st
     const result = await signInWithPopup(client.auth, client.provider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (!credential?.accessToken) {
-      throw new Error("Failed to obtain a Google Drive access token.");
+      throw new Error("Failed to obtain a Google Workspace access token.");
     }
 
     cachedAccessToken = credential.accessToken;
@@ -115,3 +130,10 @@ export async function logoutDrive(): Promise<void> {
     await client.auth.signOut();
   }
 }
+
+// Semantic aliases for shared Google Workspace consumers (Drive, Contacts, etc.)
+export const initWorkspaceAuth = initDriveAuth;
+export const googleWorkspaceSignIn = googleDriveSignIn;
+export const getWorkspaceAccessToken = getDriveAccessToken;
+export const clearWorkspaceAccessToken = clearDriveAccessToken;
+export const logoutWorkspace = logoutDrive;

@@ -157,6 +157,12 @@ export default function WorkspaceShell() {
             show: true,
           },
           {
+            to: "/files/contacts",
+            label: tx("جهات اتصال Google", "Google Contacts"),
+            icon: Users,
+            show: true,
+          },
+          {
             to: "/portfolio",
             label: tx("معرض الأعمال للعملاء", "Client Portfolio 3D"),
             icon: Globe,
@@ -263,6 +269,7 @@ export default function WorkspaceShell() {
     if (p.startsWith("/files/projects")) return [root, tx("المشروعات", "Projects")];
     if (p.startsWith("/files/gallery")) return [root, tx("معرض الملفات", "File Gallery")];
     if (p.startsWith("/files/drive")) return [root, "Google Drive"];
+    if (p.startsWith("/files/contacts")) return [root, tx("جهات اتصال Google", "Google Contacts")];
     if (p.startsWith("/files/documents")) return [root, tx("تفاصيل المستند", "Document Details")];
     if (p.startsWith("/files/docs/create"))
       return [root, tx("المستندات", "Documents"), tx("إنشاء مستند", "Create")];

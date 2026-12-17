@@ -92,6 +92,14 @@ export function PublicFooter() {
               </li>
               <li>
                 <Link
+                  to="/contacts"
+                  className="hover:text-[#F27D16] hover:underline underline-offset-4"
+                >
+                  {isArabic ? "جهات الاتصال (Google Contacts)" : "Directory (Google Contacts)"}
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/settings"
                   className="hover:text-[#F27D16] hover:underline underline-offset-4"
                 >
