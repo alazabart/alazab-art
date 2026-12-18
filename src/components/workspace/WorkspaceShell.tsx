@@ -239,7 +239,7 @@ export default function WorkspaceShell() {
           },
           {
             to: "/files/agents",
-            label: tx("وكلاء فوندري", "Foundry Agents"),
+            label: tx("البوت الذكي", "AI Bot Studio"),
             icon: Bot,
             show: true,
           },
@@ -259,6 +259,12 @@ export default function WorkspaceShell() {
             to: "/files/archive",
             label: tx("الأرشيف", "Archive"),
             icon: Archive,
+            show: isStaff,
+          },
+          {
+            to: "/files/admin",
+            label: tx("الإدارة التنفيذية", "Admin Console"),
+            icon: ShieldCheck,
             show: isStaff,
           },
           {
@@ -302,9 +308,10 @@ export default function WorkspaceShell() {
     if (p.startsWith("/files/approvals")) return [root, tx("الاعتمادات", "Approvals")];
     if (p.startsWith("/azdocs")) return [root, tx("فواتير دفترة", "Daftra Invoices")];
     if (p.startsWith("/files/whatsapp")) return [root, tx("محادثات واتساب", "WhatsApp Inbox")];
-    if (p.startsWith("/files/agents")) return [root, tx("وكلاء فوندري", "Foundry Agents")];
+    if (p.startsWith("/files/agents")) return [root, tx("البوت الذكي", "AI Bot Studio")];
     if (p.startsWith("/files/shares")) return [root, tx("روابط المشاركة", "Share Links")];
     if (p.startsWith("/files/archive")) return [root, tx("الأرشيف", "Archive")];
+    if (p.startsWith("/files/admin")) return [root, tx("الإدارة التنفيذية", "Admin Console")];
     if (p.startsWith("/files/users")) return [root, tx("المستخدمون", "Users")];
     return [root];
   }, [location.pathname, tx]);

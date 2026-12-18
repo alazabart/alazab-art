@@ -4,13 +4,13 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import { DEFAULT_FOUNDRY_AGENTS, isValidFoundryIdentifier } from "./agents";
+import { DEFAULT_BOT_AGENTS, isValidBotModelIdentifier } from "./agents";
 import {
-  getFoundryRuntimeStatusServer,
-  runFoundryAgentTurn,
-  runPublicFoundryBotTurn,
-  type FoundryChatResult,
-  type FoundryRuntimeStatus,
+  getBotRuntimeStatusServer,
+  runBotTurn,
+  runPublicBotTurn,
+  type BotChatResult,
+  type BotRuntimeStatus,
 } from "./chat.server";
 
 const FALLBACK_SYSTEM_PROMPT =
@@ -18,10 +18,10 @@ const FALLBACK_SYSTEM_PROMPT =
 
 function resolveServerSystemPrompt(agentId?: string): string {
   if (agentId) {
-    const match = DEFAULT_FOUNDRY_AGENTS.find((a) => a.id === agentId);
+    const match = DEFAULT_BOT_AGENTS.find((a) => a.id === agentId);
     if (match) return match.systemPrompt;
   }
-  return DEFAULT_FOUNDRY_AGENTS[0]?.systemPrompt ?? FALLBACK_SYSTEM_PROMPT;
+  return DEFAULT_BOT_AGENTS[0]?.systemPrompt ?? FALLBACK_SYSTEM_PROMPT;
 }
 
 const turnSchema = z.object({
@@ -34,18 +34,14 @@ const publicTurnSchema = z.object({
   content: z.string().min(1).max(1200),
 });
 
-const sendFoundryInputSchema = z.object({
+const sendBotInputSchema = z.object({
   agentId: z.string().min(1).max(80).optional(),
   agentName: z.string().min(1).max(120),
-  foundryIdentifier: z.string().min(1).max(120).refine(isValidFoundryIdentifier, {
-    message: "Invalid Foundry agent or deployment identifier",
+  modelIdentifier: z.string().min(1).max(120).refine(isValidBotModelIdentifier, {
+    message: "Invalid bot model or channel identifier",
   }),
-  mode: z.enum(["foundry_inference", "foundry_assistant"]),
+  providerPreference: z.enum(["auto", "gemini", "external_api"]),
   messages: z.array(turnSchema).min(1).max(20),
-  threadId: z
-    .string()
-    .regex(/^[a-zA-Z0-9_-]{1,120}$/)
-    .optional(),
   lang: z.enum(["ar", "en"]),
 });
 
@@ -66,25 +62,26 @@ async function isStaffUser(supabase: SupabaseClient<Database>, userId: string): 
 }
 
 /** Staff-only: reports safe runtime readiness booleans without exposing any keys or URLs. */
-export const getFoundryRuntimeStatus = createServerFn({ method: "GET" })
+export const getBotRuntimeStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<FoundryRuntimeStatus> => {
+  .handler(async ({ context }): Promise<BotRuntimeStatus> => {
     const allowed = await isStaffUser(context.supabase, context.userId);
     if (!allowed) {
       return {
-        foundryConfigured: false,
         geminiConfigured: false,
+        externalProviderConfigured: false,
+        externalProviderFormat: "openai_compatible",
         activeProvider: "none",
       };
     }
-    return getFoundryRuntimeStatusServer();
+    return getBotRuntimeStatusServer();
   });
 
-/** Staff-only: executes a multi-turn chat request for the full Foundry Chat Studio workspace. */
-export const sendFoundryAgentMessage = createServerFn({ method: "POST" })
+/** Staff-only: executes a multi-turn chat request for the full AI Bot Studio workspace. */
+export const sendBotMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: z.infer<typeof sendFoundryInputSchema>) => sendFoundryInputSchema.parse(input))
-  .handler(async ({ data, context }): Promise<FoundryChatResult> => {
+  .validator((input: z.infer<typeof sendBotInputSchema>) => sendBotInputSchema.parse(input))
+  .handler(async ({ data, context }): Promise<BotChatResult> => {
     const allowed = await isStaffUser(context.supabase, context.userId);
     if (!allowed) {
       return {
@@ -92,37 +89,36 @@ export const sendFoundryAgentMessage = createServerFn({ method: "POST" })
         code: "forbidden",
         message:
           data.lang === "ar"
-            ? "استوديو وكلاء الذكاء الاصطناعي متاح لموظفي الشركة فقط."
-            : "The full AI Agents Studio is restricted to company staff.",
+            ? "استوديو البوت الذكي متاح لموظفي الشركة فقط."
+            : "The full AI Bot Studio is restricted to company staff.",
       };
     }
 
     const serverSystemPrompt = resolveServerSystemPrompt(data.agentId);
-    return runFoundryAgentTurn({
+    return runBotTurn({
       request: getRequest(),
       agentName: data.agentName,
-      foundryIdentifier: data.foundryIdentifier,
-      mode: data.mode,
+      modelIdentifier: data.modelIdentifier,
+      providerPreference: data.providerPreference,
       systemPrompt: serverSystemPrompt,
       messages: data.messages.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
       })),
-      threadId: data.threadId,
       lang: data.lang,
     });
   });
 
 /**
  * Public: executes a quick chat turn from the floating Bot Button without requiring sign-in.
- * Only built-in allowlisted Foundry agents can be invoked; custom agents and the full chat studio remain authenticated.
+ * Only built-in allowlisted specialists can be invoked; custom profiles and the full studio remain authenticated.
  */
-export const sendPublicFoundryBotMessage = createServerFn({ method: "POST" })
+export const sendPublicBotMessage = createServerFn({ method: "POST" })
   .validator((input: z.infer<typeof sendPublicBotInputSchema>) =>
     sendPublicBotInputSchema.parse(input),
   )
-  .handler(async ({ data }): Promise<FoundryChatResult> => {
-    return runPublicFoundryBotTurn({
+  .handler(async ({ data }): Promise<BotChatResult> => {
+    return runPublicBotTurn({
       request: getRequest(),
       agentId: data.agentId,
       messages: data.messages,

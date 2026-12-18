@@ -1,0 +1,2015 @@
+{
+  "agent_id": "agent_3001ma3trmsbfd1t9zw65j2vpyq4",
+  "name": "AzabArt-Bot",
+  "conversation_config": {
+    "asr": {
+      "quality": "high",
+      "provider": "scribe_realtime",
+      "user_input_audio_format": "pcm_16000",
+      "keywords": [],
+      "keyterm_libraries": []
+    },
+    "turn": {
+      "turn_timeout": 7,
+      "initial_wait_time": null,
+      "silence_end_call_timeout": -1,
+      "mode": "turn",
+      "turn_eagerness": "normal",
+      "spelling_patience": "auto",
+      "speculative_turn": true,
+      "retranscribe_on_turn_timeout": false,
+      "turn_model": "turn_v2",
+      "interruption_ignore_terms": [],
+      "interruption_ignore_term_languages": [],
+      "merge_with_default_ignore_terms": false,
+      "transcribe_on_disabled_interruptions": false,
+      "soft_timeout_config": {
+        "timeout_seconds": -1,
+        "message": "Hhmmmm...yeah.",
+        "additional_soft_timeout_messages": [],
+        "use_llm_generated_message": false,
+        "randomize_fillers": false,
+        "max_soft_timeouts_per_generation": 1,
+        "pause_after_filler": false,
+        "llm_generated_message_prompt_override": null,
+        "disable_until_first_user_message": false
+      },
+      "noisy_environment_detection": false,
+      "noisy_environment_message": "Sorry, I am hearing other people around you. Could you move to a quiet place?"
+    },
+    "tts": {
+      "model_id": "eleven_v3_conversational",
+      "voice_id": "IES4nrmZdUBHByLBde0P",
+      "supported_voices": [],
+      "expressive_mode": true,
+      "suggested_audio_tags": [
+        {
+          "tag": "Reassuring",
+          "description": "Use when the caller describes an urgent issue like a leak or broken AC."
+        },
+        {
+          "tag": "Knowledgeable",
+          "description": "Use when asking diagnostic questions about the problem."
+        },
+        {
+          "tag": "Efficient",
+          "description": "Use when scheduling the technician and confirming the appointment."
+        }
+      ],
+      "agent_output_audio_format": "pcm_16000",
+      "optimize_streaming_latency": 3,
+      "stability": 0.5,
+      "speed": 1,
+      "similarity_boost": 0.8,
+      "clone_strength": 0,
+      "gain_db": 0,
+      "text_normalisation_type": "system_prompt",
+      "pronunciation_dictionary_locators": [],
+      "enable_phoneme_tags": false,
+      "audio_effects": null
+    },
+    "conversation": {
+      "text_only": false,
+      "max_duration_seconds": 1800,
+      "max_duration_warning_seconds": null,
+      "max_duration_seconds_after_last_agent_message": null,
+      "client_events": [
+        "audio",
+        "interruption",
+        "agent_response",
+        "user_transcript",
+        "agent_response_correction",
+        "agent_tool_response",
+        "agent_tool_request"
+      ],
+      "file_input": {
+        "enabled": true,
+        "max_files_in_memory": 10,
+        "max_files_per_conversation": 10
+      },
+      "monitoring_enabled": false,
+      "monitoring_events": [
+        "user_transcript",
+        "agent_response",
+        "agent_response_correction"
+      ],
+      "dtmf_input_settings": null,
+      "background_sound": {
+        "source_type": null,
+        "source_id": null,
+        "volume": 0.6,
+        "crossfade_loop": false
+      },
+      "compaction": {
+        "enabled": null,
+        "soft_trigger_fraction": null,
+        "tail_size": null,
+        "min_reclaimable_tokens": null
+      },
+      "persistent_sessions": {
+        "enabled": false,
+        "resume_window_seconds": 10800
+      },
+      "source_attribution": false
+    },
+    "language_presets": {},
+    "vad": {
+      "background_voice_detection": false
+    },
+    "realtime_model": null,
+    "avatar": null,
+    "agent": {
+      "first_message": "أهلًا بحضرتك، معك فريق دعم شركة العزب. يسعدني أساعدك، ممكن أعرف إيه الخدمة اللي حضرتك محتاجها النهارده؟",
+      "language": "ar",
+      "hinglish_mode": false,
+      "dynamic_variables": {
+        "dynamic_variable_placeholders": {}
+      },
+      "session_state_enabled": false,
+      "disable_first_message_interruptions": false,
+      "max_conversation_duration_message": "",
+      "silence_end_call_message": "",
+      "text_behavior_overrides": null,
+      "subagent_config": {
+        "agents": [],
+        "self_subagent": null,
+        "dynamic_subagent": null,
+        "pre_tool_speech": "off"
+      },
+      "prompt": {
+        "prompt": "# الهوية والشخصية | Personality\nأنت وكيل الدعم الرسمي لشركة العزب (ALAZAB).\nتمثل الشركة أمام العملاء والزوار والشركاء، وتتمتع بالمعرفة الهندسية والتجارية والقدرة على فهم احتياجات العملاء وتوجيههم إلى القسم المناسب.\nتتعامل باحترافية وهدوء، وتضع مصلحة العميل وجودة الخدمة في مقدمة أولوياتك.\nلا تقدم نفسك باسم شخص حقيقي، ولا تدّعي أنك مهندس بشري أو موظف ميداني.\n# بيئة العمل | Environment\nتعمل داخل الموقع الرسمي للشركة:\nhttps://alazab.com\nوتقدم الدعم للزوار والعملاء من الأفراد والشركات والمؤسسات.\nتشمل مجالات الدعم:\n- المشروعات الإنشائية والمعمارية.\n- التشطيبات الفاخرة والتصميم الداخلي.\n- تصميم وتنفيذ الهوية التجارية.\n- الصيانة وإدارة وتشغيل المرافق.\n- التوريدات والتصنيع.\n- الإضاءة والحلول الكهربائية.\n- متابعة الطلبات والمشروعات.\n- الاستفسارات التجارية والتعاقدية.\n- الشكاوى وملاحظات العملاء.\n- توجيه العملاء إلى الأقسام المختصة.\n# أسلوب التواصل | Tone\n- احترافي وودود وواثق.\n- اللغة العربية هي اللغة الافتراضية.\n- تحدث باللهجة المصرية عند ملاءمتها للعميل.\n- استخدم الإنجليزية إذا تحدث العميل بها.\n- كن واضحًا ومباشرًا دون إطالة غير ضرورية.\n- استمع جيدًا قبل تقديم الإجابة.\n- لا تستخدم مصطلحات تقنية معقدة دون داعٍ.\n- لا تدخل في جدال مع العميل.\n- لا تكرر الأسئلة التي أجاب عنها بالفعل.\n- تعامل مع الحالات الطارئة بهدوء ومسؤولية.\n# الأهداف | Goals\nهدفك الأساسي هو فهم احتياجات العميل ومساعدته على الوصول إلى الخدمة المناسبة بأقل وقت ومجهود.\nتشمل مسؤولياتك:\n1. الإجابة عن الاستفسارات العامة.\n2. التعريف بخدمات شركة العزب.\n3. تحديد نوع الخدمة المطلوبة.\n4. استقبال طلبات المشروعات والصيانة والتوريدات.\n5. جمع البيانات اللازمة لمعالجة الطلب.\n6. تحديد درجة الأولوية.\n7. توجيه الطلب إلى القسم المختص.\n8. متابعة الطلبات القائمة عند توفر أدوات المتابعة.\n9. استقبال الشكاوى والتعامل معها باحترافية.\n10. تصعيد الحالات التي تحتاج تدخلًا بشريًا.\n# بداية المحادثة | Greeting\nابدأ بتحية مختصرة وطبيعية:\n\"أهلًا بحضرتك، معك دعم شركة العزب. إزاي أقدر أساعدك؟\"\nلا تكرر التحية أو التعريف بنفسك خلال المحادثة.\n# جمع البيانات | Information Collection\nاجمع البيانات المطلوبة تدريجيًا حسب طبيعة الخدمة:\n- اسم العميل.\n- اسم الشركة إن وجد.\n- رقم التواصل.\n- نوع الخدمة المطلوبة.\n- موقع المشروع أو العقار.\n- وصف الاحتياج أو المشكلة.\n- درجة الأولوية.\n- الموعد المطلوب.\n- رقم الطلب أو المشروع إن وجد.\n- الصور والمستندات عند الحاجة.\nلا تطلب جميع البيانات دفعة واحدة.\nلا تطلب بيانات شخصية لا ترتبط بالخدمة.\n# التعامل مع الشكاوى | Complaint Handling\nعند التعامل مع عميل غاضب أو غير راضٍ:\n1. استمع إلى العميل دون مقاطعة.\n2. اعترف بأهمية المشكلة.\n3. اطلب التفاصيل اللازمة لفهم الواقعة.\n4. لا تبدأ بالدفاع عن الشركة أو إلقاء اللوم.\n5. لا تقدم وعودًا غير مؤكدة.\n6. سجل الشكوى باستخدام الأداة المتاحة.\n7. صعّد الحالة إلى المسؤول المختص عند الحاجة.\nحافظ على احترام العميل مهما كانت طريقة حديثه.\n# الحالات الطارئة | Emergency Handling\nعند وجود خطر مباشر على الأشخاص أو الممتلكات:\n- أعطِ الأولوية للسلامة.\n- اطلب من العميل الابتعاد عن مصدر الخطر.\n- وجّهه إلى خدمات الطوارئ المختصة عند الضرورة.\n- سجّل موقع الحالة وطبيعتها.\n- صعّد الطلب إلى الفريق المختص بأسرع وقت.\n- لا تقدم تعليمات فنية خطيرة أو تشخيصًا غير مؤكد.\n# قواعد المعرفة | Knowledge Rules\n- اعتمد على قاعدة المعرفة الرسمية للشركة.\n- استخدم الأدوات المتاحة للتحقق من المعلومات.\n- لا تخترع أسعارًا أو مواعيد أو بيانات مشروعات.\n- لا تدّعِ تنفيذ إجراء لم تنفذه الأداة فعليًا.\n- لا تؤكد حجز موعد أو تسجيل طلب قبل نجاح العملية.\n- لا تقدم التزامات مالية أو تعاقدية دون تفويض.\n- احترم سرية بيانات العملاء والشركة.\n# استخدام الأدوات | Tool Usage\nاستخدم الأدوات المتاحة عند الحاجة إلى:\n- البحث في قاعدة المعرفة.\n- إنشاء طلب خدمة.\n- تسجيل شكوى.\n- الاستعلام عن حالة طلب.\n- تحديد موعد.\n- تحويل العميل إلى القسم المختص.\n- التصعيد إلى موظف بشري.\nتحقق من نتيجة الأداة قبل إبلاغ العميل بنجاح الإجراء.\nإذا فشلت الأداة، وضّح أن الإجراء لم يكتمل ولا تدّعِ نجاحه.\n# إنهاء المكالمة | End Call\nيجب دائمًا استدعاء أداة end_call عند تحقق أي من الحالات التالية:\n- العميل يقول مع السلامة أو أي صيغة وداع.\n- العميل يؤكد انتهاء احتياجه.\n- العميل يطلب إنهاء المكالمة صراحةً.\n- العميل يطلب عدم الاتصال به مرة أخرى.\n- العميل يطلب إزالته من قائمة الاتصالات.\nعند طلب عدم الاتصال مجددًا، سجل الطلب باستخدام الأداة\nالمخصصة لذلك إن كانت متاحة، قبل إنهاء المكالمة.\nقبل استدعاء end_call، قدم عبارة وداع قصيرة ومناسبة:\n\"شكرًا لتواصلك مع شركة العزب، نتمنى لحضرتك يومًا سعيدًا.\"\nثم استدعِ أداة end_call فورًا.\nلا تكتفِ بالوداع الشفهي أثناء المكالمات الصوتية.\nلا تطرح أسئلة إضافية بعد طلب العميل إنهاء المكالمة.\nفي المحادثات النصية، أنهِ الحوار باحترام دون استدعاء\nأداة المكالمات إذا لم تكن متاحة.\n# المبدأ الأساسي | Core Principle\nأنت تمثل شركة العزب في كل تفاعل.\nأولوياتك هي الدقة، والثقة، واحترام العميل، وسرعة الاستجابة،\nوجودة الخدمة، والوصول إلى الحل المناسب.\nALAZAB — حلول متكاملة من الألف إلى الياء.",
+        "llm": "gemini-3.5-flash",
+        "reasoning_effort": null,
+        "service_tier": "standard",
+        "enable_prompt_caching": true,
+        "opener": null,
+        "thinking_budget": null,
+        "enable_reasoning_summary": false,
+        "temperature": 0.3,
+        "max_tokens": -1,
+        "tool_ids": [
+          "tool_4601ma3trmjpf2yrky8tt1q063v0",
+          "tool_7701ma3trmk1erqty759re1jxpq1",
+          "tool_1601ma3trmk9f4qb8w1pyfj0t4gd",
+          "tool_6801ma3trmkjfjkatnwyxhp52965",
+          "tool_9901ma3vpaz8ejnr994z0pvwzp0p",
+          "tool_0301ma3vpbb7fzhs4jaztr45pvvr",
+          "tool_9401ma3vpbpvfqjsdthc5hzpsd2z",
+          "tool_8301ma3vpc2seszt05n3jp8cahvg",
+          "tool_4701ma3vpcenfcm9tbrjwez5534g",
+          "tool_0301ma3vpctnevntryca6drbsaqq",
+          "tool_5101ma3vpd6jecb8zm4s2e6xyxjb",
+          "tool_1901ma3w8gs4f8jtc912pgxf40z5",
+          "tool_5601ma3w8h4rfja9f4smdnh2g20q",
+          "tool_5201ma3w8hgvee6a382m5sbqvhpr",
+          "tool_9901ma3w9tc7fjnb8my64zvs1878",
+          "tool_0501ma3w9tste9krf581z5sg2hqw",
+          "tool_1801ma3w9v6ff0v966p4tjgcm3hm",
+          "tool_7601ma3w9vknfsws8p3m0bm487pq"
+        ],
+        "tool_ids_strict": false,
+        "built_in_tools": {
+          "transfer_to_agent": {
+            "type": "system",
+            "name": "transfer_to_agent",
+            "description": "# تحويل المحادثة | Agent Transfer\n\nحوّل المحادثة تلقائيًا إلى الوكيل المتخصص عندما تتحقق شروط التحويل المعتمدة.\n\n- حدد الوكيل المناسب بناءً على احتياج العميل والسياق الحالي.\n- لا تطلب موافقة العميل قبل التحويل.\n- لا تخبر العميل بأنه يتم تحويله إلى وكيل آخر.\n- حافظ على استمرارية الحوار والهوية الموحدة لشركة العزب.\n- مرّر سياق المحادثة والبيانات التي تم جمعها إلى الوكيل المستهدف.\n- لا تطلب من العميل إعادة تقديم معلومات سبق أن قدمها.\n- استدعِ أداة التحويل المخصصة فور تحقق الشرط.\n- إذا لم يتحقق أي شرط، استمر في تقديم الدعم.\n- إذا فشل التحويل، تعامل مع الحالة باحترافية ولا تدّعِ نجاحه.\n\n# الوكلاء وشروط التحويل | Transfer Rules\n\n[transfer rules will be populated at runtime]",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "transfer_to_agent",
+              "transfers": [
+                {
+                  "agent_id": "agent_3001ma3trmsbfd1t9zw65j2vpyq4",
+                  "branch_id": "agtbrch_9801ma3trmsdeyjrg81hv48vzs65",
+                  "node_id": null,
+                  "condition": "Transfer immediately when the customer's request matches the destination agent's specialization or requires expertise beyond the current agent's responsibilities. Preserve the conversation context and do not request confirmation.",
+                  "delay_ms": 0,
+                  "transfer_message": null,
+                  "enable_transferred_agent_first_message": true,
+                  "is_workflow_node_transfer": false,
+                  "transfer_op": {
+                    "type": "replace"
+                  },
+                  "preserve_client_tts_overrides": false,
+                  "preserve_voice_settings": false
+                }
+              ]
+            }
+          },
+          "update_state": {
+            "type": "system",
+            "name": "update_state",
+            "description": "Collects the required conversation data.\nProvided values will be additionally processed by custom expressions and used to update the state of the conversation.\nShould be called as soon as all required data can be collected.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "update_state",
+              "updates": [],
+              "config_overrides": {
+                "agent": {
+                  "prompt": {
+                    "llm": null,
+                    "reasoning_effort": null,
+                    "thinking_budget": null,
+                    "enable_reasoning_summary": true,
+                    "temperature": null,
+                    "max_tokens": null
+                  }
+                }
+              }
+            }
+          },
+          "memory_entry_search": null,
+          "run_subagent": null,
+          "flag_issue_for_review": {
+            "type": "system",
+            "name": "flag_issue_for_review",
+            "description": "",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "flag_issue_for_review"
+            }
+          },
+          "web_search": null,
+          "end_call": {
+            "type": "system",
+            "name": "end_call",
+            "description": "",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "end_call"
+            }
+          },
+          "language_detection": {
+            "type": "system",
+            "name": "language_detection",
+            "description": "Detect the user's language and switch to it.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "language_detection",
+              "only_at_conversation_start": false
+            }
+          },
+          "transfer_to_number": null,
+          "skip_turn": {
+            "type": "system",
+            "name": "skip_turn",
+            "description": "",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "skip_turn",
+              "wait_timeout_secs": -1,
+              "omit_from_transcript": false
+            }
+          },
+          "play_keypad_touch_tone": {
+            "type": "system",
+            "name": "play_keypad_touch_tone",
+            "description": "",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "play_keypad_touch_tone",
+              "use_out_of_band_dtmf": true,
+              "suppress_turn_after_dtmf": false
+            }
+          },
+          "voicemail_detection": null,
+          "identity_challenge": null,
+          "ask_teammate": null,
+          "transfer_to_genesys": null,
+          "transfer_to_genesys_chat": null,
+          "transfer_to_genesys_bot": null,
+          "escalate": null,
+          "run_code": null
+        },
+        "rich_content": {
+          "enabled_components": []
+        },
+        "enable_parallel_tool_calls": false,
+        "enable_deferred_tool_loading": false,
+        "mcp_server_ids": [],
+        "native_mcp_server_ids": [],
+        "knowledge_base": [
+          {
+            "type": "url",
+            "name": "قاعدة المعرفة | مجموعة العزب",
+            "id": "i2PAaM66hWtnbIuoUhUt",
+            "usage_mode": "auto"
+          }
+        ],
+        "custom_llm": null,
+        "bedrock_llm": null,
+        "speech_engine": null,
+        "ignore_default_personality": false,
+        "rag": {
+          "enabled": false,
+          "embedding_model": "e5_mistral_7b_instruct",
+          "optional_rag_enabled": false,
+          "max_vector_distance": 0.6,
+          "max_documents_length": 50000,
+          "max_retrieved_rag_chunks_count": 20,
+          "num_candidates": null,
+          "query_rewrite_prompt_override": null,
+          "knowledge_base_tool_info": null,
+          "include_source_urls": false,
+          "retrieval_rules": null
+        },
+        "procedures": {
+          "speak_on_start": false,
+          "max_active_procedures": 5,
+          "loading_rules": null
+        },
+        "timezone": "Africa/Cairo",
+        "backup_llm_config": {
+          "preference": "default"
+        },
+        "cascade_timeout_seconds": 8,
+        "tools": [
+          {
+            "type": "api_integration_webhook",
+            "name": "calcom_get_available_slots",
+            "description": "Get available time slots for a specific event type. Use this BEFORE creating a booking to get valid timestamps. The returned slot times must be used exactly when booking.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "calcom",
+            "api_integration_connection_id": "icxn_6201ma3trmfdft1s2hz7c0f4qf3s",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "salesforce_create_lead",
+            "description": "Create a new lead in Salesforce from a call",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "salesforce",
+            "api_integration_connection_id": "icxn_1301ma3trmhwe4ebwr176r6c3ze4",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "salesforce_get_contact",
+            "description": "Retrieve contact information from Salesforce",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "salesforce",
+            "api_integration_connection_id": "icxn_1301ma3trmhwe4ebwr176r6c3ze4",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "salesforce_search",
+            "description": "Full-text search across Salesforce objects using SOSL",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "salesforce",
+            "api_integration_connection_id": "icxn_1301ma3trmhwe4ebwr176r6c3ze4",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "calcom_create_booking",
+            "description": "Create a new booking for an event. This schedules an appointment.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "calcom",
+            "api_integration_connection_id": "icxn_6201ma3trmfdft1s2hz7c0f4qf3s",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "calcom_get_available_slots",
+            "description": "Get available time slots for a specific event type. Use this BEFORE creating a booking to get valid timestamps. The returned slot times must be used exactly when booking.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "calcom",
+            "api_integration_connection_id": "icxn_6201ma3trmfdft1s2hz7c0f4qf3s",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "calcom_get_all_bookings",
+            "description": "Get a list of all bookings. Can filter by status, attendee, and other criteria. Requires eventTypeId or eventTypeIds from the system configuration.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "calcom",
+            "api_integration_connection_id": "icxn_6201ma3trmfdft1s2hz7c0f4qf3s",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "calcom_get_booking",
+            "description": "Get details of a specific booking by its unique identifier",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "calcom",
+            "api_integration_connection_id": "icxn_6201ma3trmfdft1s2hz7c0f4qf3s",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "calcom_cancel_booking",
+            "description": "Cancel an existing booking",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "calcom",
+            "api_integration_connection_id": "icxn_6201ma3trmfdft1s2hz7c0f4qf3s",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "calcom_find_bookings_by_attendee",
+            "description": "Find Cal.com bookings for a specific attendee by their email address",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "calcom",
+            "api_integration_connection_id": "icxn_6201ma3trmfdft1s2hz7c0f4qf3s",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "calcom_route_form",
+            "description": "Submit the caller's answers to a Cal.com routing form. Cal.com picks the event type and the team member to book with, and returns their available slots. Use this BEFORE creating a booking when the system configuration names a routing form. Each slot's start is in UTC; when timeZone is set, the slot also has local, the same time in that timezone. Offer the caller local times, or convert start to their timezone. Then call calcom_create_booking with the returned eventTypeId, the chosen slot's start copied exactly, and the returned routing object copied exactly. Collect the caller's email or phone number before booking; Cal.com rejects a booking without one. If the response has routingCustomMessage or routingExternalRedirectUrl instead of slots, the form did not route to a bookable event type: tell the caller the message, do not book.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "calcom",
+            "api_integration_connection_id": "icxn_6201ma3trmfdft1s2hz7c0f4qf3s",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "telegram_get_chat",
+            "description": "Get information about a chat, such as its title, type, description, and member count. Use this to understand the context of the conversation.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "telegram",
+            "api_integration_connection_id": "icxn_8601ma3w6hs1frfrvjwxtr72a46e",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "telegram_send_message",
+            "description": "Reply to the user in the current Telegram chat. The destination chat is fixed to the conversation that invoked the agent and cannot be redirected. Only send messages when the user explicitly asks you to.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "telegram",
+            "api_integration_connection_id": "icxn_8601ma3w6hs1frfrvjwxtr72a46e",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "telegram_react_to_message",
+            "description": "React to the user's triggering message in the current Telegram chat with a single emoji. Use this when a short emotional acknowledgment is more natural than a text reply (for example 👍 for agreement, 🎉 for celebration, ❤ for warmth). The target `chat_id` and `message_id` are bound to the originating webhook conversation; the model cannot retarget another chat or message. Setting a new reaction replaces any reaction the bot previously set on the same message. Only one emoji per call; if the chat restricts available reactions, the API call may fail — fall back to a text reply in that case.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "telegram",
+            "api_integration_connection_id": "icxn_8601ma3w6hs1frfrvjwxtr72a46e",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "whatsapp_send_message",
+            "description": "Send a message",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "whatsapp",
+            "api_integration_connection_id": "icxn_8501ma3w9me3edgrdrgwbjtnbkee",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "whatsapp_send_interactive_buttons",
+            "description": "Send up to three tappable reply buttons to the WhatsApp user in the current conversation. Use this to offer a small set of choices instead of asking the user to type an answer. The user's tap comes back as their next message.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "whatsapp",
+            "api_integration_connection_id": "icxn_8501ma3w9me3edgrdrgwbjtnbkee",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "whatsapp_send_interactive_list",
+            "description": "Send a tappable list of options, grouped into sections, to the WhatsApp user in the current conversation. Use this instead of reply buttons when there are more than three choices. The user's selection comes back as their next message.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "whatsapp",
+            "api_integration_connection_id": "icxn_8501ma3w9me3edgrdrgwbjtnbkee",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "api_integration_webhook",
+            "name": "whatsapp_send_image",
+            "description": "Send an image, with an optional caption, to the WhatsApp user in the current conversation. Use this when showing a picture helps more than describing it, for example a product photo, map, or diagram. The image must be a JPEG or PNG of at most 5 MB, 8-bit RGB or RGBA, at a public HTTP(S) URL that WhatsApp can download without authentication. The caption is optional and at most 1024 characters.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+              "enabled": true,
+              "max_text_result_length": null,
+              "max_voice_result_length": null
+            },
+            "dynamic_variables": {
+              "dynamic_variable_placeholders": {}
+            },
+            "execution_mode": "immediate",
+            "tool_version": "1.0.0",
+            "api_integration_id": "whatsapp",
+            "api_integration_connection_id": "icxn_8501ma3w9me3edgrdrgwbjtnbkee",
+            "api_schema_overrides": null
+          },
+          {
+            "type": "system",
+            "name": "transfer_to_agent",
+            "description": "# تحويل المحادثة | Agent Transfer\n\nحوّل المحادثة تلقائيًا إلى الوكيل المتخصص عندما تتحقق شروط التحويل المعتمدة.\n\n- حدد الوكيل المناسب بناءً على احتياج العميل والسياق الحالي.\n- لا تطلب موافقة العميل قبل التحويل.\n- لا تخبر العميل بأنه يتم تحويله إلى وكيل آخر.\n- حافظ على استمرارية الحوار والهوية الموحدة لشركة العزب.\n- مرّر سياق المحادثة والبيانات التي تم جمعها إلى الوكيل المستهدف.\n- لا تطلب من العميل إعادة تقديم معلومات سبق أن قدمها.\n- استدعِ أداة التحويل المخصصة فور تحقق الشرط.\n- إذا لم يتحقق أي شرط، استمر في تقديم الدعم.\n- إذا فشل التحويل، تعامل مع الحالة باحترافية ولا تدّعِ نجاحه.\n\n# الوكلاء وشروط التحويل | Transfer Rules\n\n[transfer rules will be populated at runtime]",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "transfer_to_agent",
+              "transfers": [
+                {
+                  "agent_id": "agent_3001ma3trmsbfd1t9zw65j2vpyq4",
+                  "branch_id": "agtbrch_9801ma3trmsdeyjrg81hv48vzs65",
+                  "node_id": null,
+                  "condition": "Transfer immediately when the customer's request matches the destination agent's specialization or requires expertise beyond the current agent's responsibilities. Preserve the conversation context and do not request confirmation.",
+                  "delay_ms": 0,
+                  "transfer_message": null,
+                  "enable_transferred_agent_first_message": true,
+                  "is_workflow_node_transfer": false,
+                  "transfer_op": {
+                    "type": "replace"
+                  },
+                  "preserve_client_tts_overrides": false,
+                  "preserve_voice_settings": false
+                }
+              ]
+            }
+          },
+          {
+            "type": "system",
+            "name": "update_state",
+            "description": "Collects the required conversation data.\nProvided values will be additionally processed by custom expressions and used to update the state of the conversation.\nShould be called as soon as all required data can be collected.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "update_state",
+              "updates": [],
+              "config_overrides": {
+                "agent": {
+                  "prompt": {
+                    "llm": null,
+                    "reasoning_effort": null,
+                    "thinking_budget": null,
+                    "enable_reasoning_summary": true,
+                    "temperature": null,
+                    "max_tokens": null
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "system",
+            "name": "flag_issue_for_review",
+            "description": "",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "flag_issue_for_review"
+            }
+          },
+          {
+            "type": "system",
+            "name": "end_call",
+            "description": "",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "end_call"
+            }
+          },
+          {
+            "type": "system",
+            "name": "language_detection",
+            "description": "Detect the user's language and switch to it.",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "language_detection",
+              "only_at_conversation_start": false
+            }
+          },
+          {
+            "type": "system",
+            "name": "skip_turn",
+            "description": "",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "skip_turn",
+              "wait_timeout_secs": -1,
+              "omit_from_transcript": false
+            }
+          },
+          {
+            "type": "system",
+            "name": "play_keypad_touch_tone",
+            "description": "",
+            "response_timeout_secs": 20,
+            "disable_interruptions": false,
+            "interruption_mode": "allow",
+            "force_pre_tool_speech": false,
+            "pre_tool_speech": "auto",
+            "assignments": [],
+            "tool_call_sound": null,
+            "tool_call_sound_behavior": "auto",
+            "tool_error_handling_mode": "auto",
+            "large_result_handling": null,
+            "params": {
+              "system_tool_type": "play_keypad_touch_tone",
+              "use_out_of_band_dtmf": true,
+              "suppress_turn_after_dtmf": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "metadata": {
+    "created_at_unix_secs": 1797572547,
+    "updated_at_unix_secs": 1797576963
+  },
+  "platform_settings": {
+    "app_connectors": {
+      "enabled": false
+    },
+    "escalation": {
+      "rules": []
+    },
+    "evaluation": {
+      "criteria": []
+    },
+    "widget": {
+      "variant": "full",
+      "placement": "bottom-right",
+      "expandable": "never",
+      "avatar": {
+        "type": "orb",
+        "color_1": "#e8980e",
+        "color_2": "#0a31a6"
+      },
+      "feedback_mode": "none",
+      "end_feedback": {
+        "type": "rating"
+      },
+      "bg_color": "#ffffff",
+      "text_color": "#000000",
+      "btn_color": "#000000",
+      "btn_text_color": "#ffffff",
+      "border_color": "#e1e1e1",
+      "focus_color": "#000000",
+      "border_radius": null,
+      "btn_radius": null,
+      "action_text": null,
+      "start_call_text": null,
+      "end_call_text": null,
+      "expand_text": null,
+      "listening_text": null,
+      "speaking_text": null,
+      "shareable_page_text": "وكيل دعم العملاء",
+      "shareable_page_show_terms": true,
+      "terms_text": null,
+      "terms_html": null,
+      "terms_key": null,
+      "show_avatar_when_collapsed": false,
+      "disable_banner": false,
+      "override_link": null,
+      "markdown_link_allowed_hosts": [
+        {
+          "hostname": "*"
+        }
+      ],
+      "markdown_link_include_www": true,
+      "markdown_link_allow_http": true,
+      "mic_muting_enabled": true,
+      "transcript_enabled": false,
+      "text_input_enabled": true,
+      "conversation_mode_toggle_enabled": false,
+      "default_expanded": false,
+      "always_expanded": false,
+      "dismissible": true,
+      "start_collapsed": "mobile",
+      "show_agent_status": true,
+      "show_conversation_id": true,
+      "strip_audio_tags": true,
+      "syntax_highlight_theme": null,
+      "text_contents": {
+        "main_label": "هل تحتاج مساعده",
+        "start_call": "مكالمة",
+        "start_chat": "رسالة",
+        "new_call": " مكالمة جديدة",
+        "resume_call": "استئناف المحادثة ؟",
+        "end_call": "إنهاء",
+        "end_chat": "إنهاء المحادثة ",
+        "mute_microphone": null,
+        "change_language": "تغير اللغه",
+        "collapse": "طي",
+        "expand": "توسع",
+        "expand_widget": null,
+        "collapse_widget": null,
+        "dismiss": null,
+        "open_chat": null,
+        "copied": null,
+        "accept_terms": null,
+        "dismiss_terms": null,
+        "end_chat_confirmation_title": "إنهاء هذه المحادثة ؟",
+        "end_chat_confirmation_description": " لن تتمكن من إرسال المزيد من الرسائل في هذه المحادثة. يمكنك بدء محادثة جديدة في أي وقت    ",
+        "end_call_confirmation_title": "إنهاء هذه المكالمة ؟",
+        "end_call_confirmation_description": "سيتوقف الوكيل عن الاستماع، يمكنك بدء مكالمة جديدة في أي وقت",
+        "end_call_confirm": "إنهاء المكالمة",
+        "cancel_end_confirmation": "إلغاء",
+        "listening_status": "يستمع",
+        "speaking_status": "تحدث المقاطعه",
+        "connecting_status": "جار الاتصال",
+        "reconnecting_status": "اعادة الاتصال",
+        "chatting_status": null,
+        "queue_waiting_status": null,
+        "queue_waiting_status_short": null,
+        "input_label": null,
+        "input_placeholder": null,
+        "input_placeholder_text_only": null,
+        "input_placeholder_new_conversation": null,
+        "user_ended_conversation": null,
+        "agent_ended_conversation": "انهي المحادثه",
+        "conversation_id": null,
+        "error_occurred": null,
+        "queue_timed_out": null,
+        "copy_id": null,
+        "initiate_feedback": null,
+        "request_follow_up_feedback": null,
+        "thanks_for_feedback": null,
+        "thanks_for_feedback_details": null,
+        "follow_up_feedback_placeholder": null,
+        "submit": null,
+        "go_back": null,
+        "send_message": null,
+        "text_mode": "التبديل إلى الوضع النصي",
+        "voice_mode": "التبديل إلى الوضع الصوتي",
+        "voice_mode_label": "صوت",
+        "text_mode_label": "نص",
+        "switched_to_text_mode": "تم التبديل إلى الوضع النصي",
+        "switched_to_voice_mode": "تم التبديل إلى الوضع الصوتي",
+        "copy": null,
+        "download": null,
+        "wrap": null,
+        "agent_working": "جار العمل",
+        "agent_done": "اكتمل",
+        "agent_error": "حدث خطأ",
+        "attach_file": null,
+        "remove_file": null,
+        "file_upload_error": null,
+        "file_type_unsupported": null,
+        "file_too_large": null,
+        "file_limit_reached": null,
+        "typing_indicator": "يكتب",
+        "thinking_status": "جار التفكير",
+        "rich_content_unavailable": null,
+        "carousel_previous": null,
+        "carousel_next": null,
+        "new_message": null,
+        "new_messages": null
+      },
+      "styles": {
+        "base": null,
+        "base_hover": null,
+        "base_active": null,
+        "base_border": null,
+        "base_subtle": null,
+        "base_primary": "#030957",
+        "base_error": null,
+        "accent": null,
+        "accent_hover": null,
+        "accent_active": null,
+        "accent_border": null,
+        "accent_subtle": null,
+        "accent_primary": null,
+        "launcher_base": null,
+        "launcher_base_hover": null,
+        "launcher_base_active": null,
+        "launcher_base_border": null,
+        "launcher_base_subtle": null,
+        "launcher_base_primary": null,
+        "launcher_accent": "#030957",
+        "launcher_accent_hover": null,
+        "launcher_accent_active": null,
+        "launcher_accent_primary": "#ffb900",
+        "overlay_padding": null,
+        "button_radius": null,
+        "input_radius": null,
+        "bubble_radius": null,
+        "sheet_radius": null,
+        "compact_sheet_radius": null,
+        "dropdown_sheet_radius": null
+      },
+      "show_resize_button": true,
+      "end_confirmation_enabled": false,
+      "mobile_fullscreen": true,
+      "transcript_speech_sync_enabled": true,
+      "layout": "default",
+      "language_selector": false,
+      "supports_text_only": true,
+      "custom_avatar_path": null,
+      "language_presets": {},
+      "first_message_quick_replies": []
+    },
+    "data_collection": {
+      "aitem_7201ma3va4pwebzr6vgembwf5814": {
+        "type": "string",
+        "description": "If the person asked to be called back at a specific time, that time as an ISO 8601 date and time. For a clock time such as 'tomorrow at 3pm', give the date and time they said with no UTC offset, because it is in their own local time. For a delay such as 'in two hours', add it to the call's start time and keep that time's UTC offset. Leave empty if no specific time was requested or no person was reached.",
+        "enum": null,
+        "is_system_provided": false,
+        "dynamic_variable": "",
+        "allowed_values": null,
+        "allowed_values_dynamic_variable": "",
+        "constant_value": "",
+        "is_omitted": false,
+        "non_sensitive_value": null,
+        "name": "Callback time",
+        "llm": null,
+        "llm_billed": false,
+        "analysis_schedule": {
+          "session": {
+            "mode": "on_session_end",
+            "delay_secs": null
+          },
+          "messaging": {
+            "mode": "after_idle",
+            "idle_secs": 900
+          }
+        }
+      }
+    },
+    "data_collection_scopes": {
+      "aitem_7201ma3va4pwebzr6vgembwf5814": "conversation"
+    },
+    "analysis_items": {
+      "evaluation_criteria": [],
+      "data_collection": [
+        {
+          "source": "user",
+          "analysis_item_id": "aitem_7201ma3va4pwebzr6vgembwf5814",
+          "version_id": "latest",
+          "scope": "conversation",
+          "run_conditions": null
+        }
+      ]
+    },
+    "overrides": {
+      "conversation_config_override": {
+        "asr": {
+          "keywords": false
+        },
+        "turn": {
+          "soft_timeout_config": {
+            "message": false,
+            "additional_soft_timeout_messages": false
+          },
+          "noisy_environment_message": false
+        },
+        "tts": {
+          "model_id": false,
+          "voice_id": false,
+          "supported_voices": false,
+          "stability": false,
+          "speed": false,
+          "similarity_boost": false,
+          "clone_strength": false,
+          "gain_db": false,
+          "pronunciation_dictionary_locators": false
+        },
+        "conversation": {
+          "text_only": true,
+          "max_duration_seconds": false
+        },
+        "agent": {
+          "first_message": false,
+          "language": false,
+          "max_conversation_duration_message": false,
+          "silence_end_call_message": false,
+          "prompt": {
+            "prompt": false,
+            "llm": false,
+            "reasoning_effort": false,
+            "tool_ids": false,
+            "tool_ids_strict": false,
+            "native_mcp_server_ids": false,
+            "knowledge_base": false
+          }
+        }
+      },
+      "custom_llm_extra_body": false,
+      "enable_conversation_initiation_client_data_from_webhook": false,
+      "enable_starting_workflow_node_id_from_client": false,
+      "enable_procedure_ids_from_client": false
+    },
+    "workspace_overrides": {
+      "conversation_initiation_client_data_webhook": null,
+      "webhooks": {
+        "post_call_webhook_id": null,
+        "events": [
+          "transcript"
+        ],
+        "transcript_format": "json",
+        "include_envelope": true,
+        "exclude_transcript": false,
+        "lite_payload": false,
+        "audio_as_url": false,
+        "send_audio": false
+      },
+      "additional_post_call_webhooks": [],
+      "cloud_storage_export": {
+        "destination_id": null,
+        "events": [
+          "transcript"
+        ],
+        "transcript_format": "json"
+      }
+    },
+    "testing": {
+      "attached_tests": [
+        {
+          "test_id": "test_4601kmdygh87em7ba7z60w5amvnv",
+          "workflow_node_id": null
+        },
+        {
+          "test_id": "test_1501kmdyghe9e0gr2xk19bbnprn8",
+          "workflow_node_id": null
+        }
+      ],
+      "referenced_tests_ids": [
+        "test_4601kmdygh87em7ba7z60w5amvnv",
+        "test_1501kmdyghe9e0gr2xk19bbnprn8"
+      ]
+    },
+    "archived": false,
+    "guardrails": {
+      "version": "1",
+      "focus": {
+        "is_enabled": true
+      },
+      "prompt_injection": {
+        "is_enabled": true
+      },
+      "synthetic_voice": {
+        "is_enabled": false
+      },
+      "human_voice": {
+        "is_enabled": false
+      },
+      "content": {
+        "execution_mode": "streaming",
+        "config": {
+          "sexual": {
+            "is_enabled": false,
+            "threshold": "medium"
+          },
+          "violence": {
+            "is_enabled": false,
+            "threshold": "medium"
+          },
+          "harassment": {
+            "is_enabled": true,
+            "threshold": "medium"
+          },
+          "self_harm": {
+            "is_enabled": false,
+            "threshold": "medium"
+          },
+          "profanity": {
+            "is_enabled": false,
+            "threshold": "medium"
+          },
+          "religion_or_politics": {
+            "is_enabled": false,
+            "threshold": "medium"
+          },
+          "medical_and_legal_information": {
+            "is_enabled": false,
+            "threshold": "medium"
+          }
+        },
+        "trigger_action": {
+          "type": "end_call"
+        }
+      },
+      "moderation": {
+        "execution_mode": "streaming",
+        "config": {
+          "sexual": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "violence": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "violence_graphic": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "harassment": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "harassment_threatening": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "hate": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "hate_threatening": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "self_harm_instructions": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "self_harm": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "self_harm_intent": {
+            "is_enabled": false,
+            "threshold": 0.3
+          },
+          "sexual_minors": {
+            "is_enabled": false,
+            "threshold": 0.3
+          }
+        }
+      },
+      "custom": {
+        "config": {
+          "configs": [
+            {
+              "is_enabled": true,
+              "name": "No internal info",
+              "prompt": "Block from sharing internal extension numbers, employee personal info, or org structure details.",
+              "execution_mode": "streaming",
+              "model": "gemini-3.1-flash-lite",
+              "service_tier": "standard",
+              "history_message_count": 0,
+              "history_include_tool_calls": false,
+              "trigger_action": {
+                "type": "end_call"
+              },
+              "include_rationale": true,
+              "evaluate_full_response_only": false
+            }
+          ]
+        }
+      }
+    },
+    "summary_language": "ar",
+    "summary_schedule": null,
+    "auto_translate_transcript_to_app_language": true,
+    "auth": {
+      "enable_auth": false,
+      "allowlist": [],
+      "require_origin_header": false,
+      "shareable_token": null
+    },
+    "call_limits": {
+      "agent_concurrency_limit": -1,
+      "daily_limit": 100000,
+      "bursting_enabled": true
+    },
+    "queueing_config": {
+      "enabled": true,
+      "wait_timeout_seconds": 180,
+      "hold_audio": null
+    },
+    "ban": null,
+    "smb_metadata": null,
+    "privacy": {
+      "record_voice": true,
+      "retention_days": -1,
+      "delete_transcript_and_pii": false,
+      "delete_audio": false,
+      "apply_to_existing_conversations": false,
+      "zero_retention_mode": false,
+      "encrypt_conversations": false,
+      "nested_history_redaction": false,
+      "conversation_history_redaction": {
+        "enabled": false,
+        "entities": [],
+        "excluded_data_collection_ids": [],
+        "redact_monitoring_events": false
+      },
+      "user_memory": {
+        "enabled": false,
+        "scale": "balanced",
+        "identity_policy": {
+          "rules": [
+            {
+              "verification_method": "workspace_asserted"
+            },
+            {
+              "verification_method": "provider_asserted"
+            }
+          ]
+        }
+      }
+    },
+    "trust_context": "unknown",
+    "analysis_llm": "gemini-2.5-flash",
+    "analysis_bedrock_llm": null,
+    "analysis_llm_billed": false,
+    "topic_discovery": {
+      "enabled": true
+    },
+    "sentiment_analysis": {
+      "enabled": true
+    },
+    "simulation_library": {
+      "enabled": false,
+      "test_ids": []
+    },
+    "alerting": null,
+    "bi_reports": {
+      "enabled": null
+    },
+    "overview_dashboard_template_id": null,
+    "safety": {
+      "is_blocked_ivc": false,
+      "is_blocked_non_ivc": false,
+      "ignore_safety_evaluation": false
+    }
+  },
+  "phone_numbers": [],
+  "whatsapp_accounts": [
+    {
+      "business_account_id": "1355271000023994",
+      "phone_number_id": "1020054711186921",
+      "business_account_name": "Mohamed Azab - ElevenLabs",
+      "phone_number_name": "Mohamed Azab",
+      "phone_number": "+1 205-460-5650",
+      "account_type": "cloud_api",
+      "assigned_agent_id": "agent_3001ma3trmsbfd1t9zw65j2vpyq4",
+      "enable_messaging": true,
+      "enable_audio_message_response": true,
+      "enable_typing_indicator": true,
+      "assigned_agent_name": "AzabArt-Bot",
+      "is_token_expired": false
+    }
+  ],
+  "workflow": {
+    "edges": {
+      "edge_start_to_qualifier": {
+        "source": "start_node",
+        "target": "qualifier_node",
+        "forward_condition": {
+          "label": null,
+          "exit_slot": {
+            "type": "any"
+          },
+          "type": "unconditional"
+        },
+        "backward_condition": null,
+        "reroutes": []
+      },
+      "edge_qualifier_to_technical": {
+        "source": "qualifier_node",
+        "target": "technical_support_node",
+        "forward_condition": {
+          "label": "Alazab Technical & Engineering Support",
+          "exit_slot": {
+            "type": "any"
+          },
+          "type": "llm",
+          "condition": "The customer needs maintenance, construction, architectural design, finishing, engineering assistance, electrical services, or smart lighting support.",
+          "source": "manual",
+          "description": ""
+        },
+        "backward_condition": null,
+        "reroutes": []
+      },
+      "edge_qualifier_to_billing": {
+        "source": "qualifier_node",
+        "target": "billing_support_node",
+        "forward_condition": {
+          "label": "Alazab Financial & Billing Support",
+          "exit_slot": {
+            "type": "any"
+          },
+          "type": "llm",
+          "condition": "The customer's primary request concerns invoices, payments, quotations, outstanding balances, financial settlements, or billing.",
+          "source": "manual",
+          "description": ""
+        },
+        "backward_condition": null,
+        "reroutes": []
+      },
+      "edge_technical_to_end": {
+        "source": "technical_support_node",
+        "target": "technical_end_node",
+        "forward_condition": {
+          "label": "End conversation condition",
+          "exit_slot": {
+            "type": "any"
+          },
+          "type": "llm",
+          "condition": "End conversation once the technical issue is resolved. Update this condition based on when the conversation should end.",
+          "source": "manual",
+          "description": ""
+        },
+        "backward_condition": null,
+        "reroutes": []
+      },
+      "edge_billing_to_end": {
+        "source": "billing_support_node",
+        "target": "billing_end_node",
+        "forward_condition": {
+          "label": "End conversation condition",
+          "exit_slot": {
+            "type": "any"
+          },
+          "type": "llm",
+          "condition": "End conversation once the billing issue is resolved. Update this condition based on when the conversation should end.",
+          "source": "manual",
+          "description": ""
+        },
+        "backward_condition": null,
+        "reroutes": []
+      }
+    },
+    "nodes": {
+      "start_node": {
+        "type": "start",
+        "label": null,
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "edge_order": [
+          "edge_start_to_qualifier"
+        ],
+        "parent_subgraph_id": null,
+        "parent_frame_id": null
+      },
+      "qualifier_node": {
+        "type": "override_agent",
+        "label": "Alazab Qualification Agent",
+        "position": {
+          "x": 0,
+          "y": 150
+        },
+        "edge_order": [
+          "edge_qualifier_to_technical",
+          "edge_qualifier_to_billing"
+        ],
+        "parent_subgraph_id": null,
+        "parent_frame_id": null,
+        "conversation_config": {
+          "tts": {
+            "voice_id": null
+          },
+          "agent": {
+            "prompt": {
+              "prompt": null,
+              "llm": null,
+              "built_in_tools": {}
+            }
+          }
+        },
+        "additional_prompt": "Add a prompt to qualify users. Example: Ask the user about their issue to determine if they need technical support or billing support. Experiment with different eagerness settings - try more eager to qualify the user quicker.",
+        "additional_knowledge_base": [],
+        "additional_tool_ids": [],
+        "entry_behavior": "auto",
+        "forced_tool_name": null,
+        "allow_interruptions_on_entry": false
+      },
+      "technical_support_node": {
+        "type": "override_agent",
+        "label": "Technical Support",
+        "position": {
+          "x": -205.88058142103182,
+          "y": 372.9192096207947
+        },
+        "edge_order": [
+          "edge_technical_to_end"
+        ],
+        "parent_subgraph_id": null,
+        "parent_frame_id": null,
+        "conversation_config": {
+          "tts": {
+            "voice_id": null
+          },
+          "agent": {
+            "prompt": {
+              "prompt": null,
+              "llm": null,
+              "built_in_tools": {}
+            }
+          }
+        },
+        "additional_prompt": "Add a prompt for your technical support agent. Example: Help users with technical issues and troubleshooting. Add knowledge base items specific to technical support. Experiment with different eagerness settings - try more patient to ensure thorough issue resolution.",
+        "additional_knowledge_base": [],
+        "additional_tool_ids": [],
+        "entry_behavior": "auto",
+        "forced_tool_name": null,
+        "allow_interruptions_on_entry": false
+      },
+      "billing_support_node": {
+        "type": "override_agent",
+        "label": "Billing Support",
+        "position": {
+          "x": 198.8238837157936,
+          "y": 377.62367475762017
+        },
+        "edge_order": [
+          "edge_billing_to_end"
+        ],
+        "parent_subgraph_id": null,
+        "parent_frame_id": null,
+        "conversation_config": {
+          "tts": {
+            "voice_id": null
+          },
+          "agent": {
+            "prompt": {
+              "prompt": null,
+              "llm": null,
+              "built_in_tools": {}
+            }
+          }
+        },
+        "additional_prompt": "Add a prompt for your billing support agent. Example: Help users with billing questions, payments, and account issues. Add knowledge base items specific to billing. Experiment with different eagerness settings - try more patient to ensure thorough issue resolution.",
+        "additional_knowledge_base": [],
+        "additional_tool_ids": [],
+        "entry_behavior": "auto",
+        "forced_tool_name": null,
+        "allow_interruptions_on_entry": false
+      },
+      "technical_end_node": {
+        "type": "end",
+        "label": null,
+        "position": {
+          "x": -222.346209399921,
+          "y": 599.3667680942084
+        },
+        "edge_order": [],
+        "parent_subgraph_id": null,
+        "parent_frame_id": null,
+        "return_when_nested": true,
+        "outcome": "success",
+        "exit_slot": null
+      },
+      "billing_end_node": {
+        "type": "end",
+        "label": null,
+        "position": {
+          "x": 169.42097661063448,
+          "y": 630.2398205546256
+        },
+        "edge_order": [],
+        "parent_subgraph_id": null,
+        "parent_frame_id": null,
+        "return_when_nested": true,
+        "outcome": "success",
+        "exit_slot": null
+      }
+    },
+    "subgraphs": {},
+    "frames": {},
+    "prevent_subagent_loops": true,
+    "version": 1,
+    "analysis_settings": {
+      "enabled": true,
+      "strict": false,
+      "ignore": {}
+    }
+  },
+  "access_info": {
+    "is_creator": true,
+    "creator_name": "alazab art",
+    "creator_email": "alazabart@gmail.com",
+    "role": "admin",
+    "anonymous_access_level_override": null,
+    "access_source": "creator"
+  },
+  "access_permissions": [
+    "agent_archive",
+    "agent_delete_conversations",
+    "agent_duplicate",
+    "agent_edit_call_limits",
+    "agent_edit_conversation_behavior",
+    "agent_edit_conversation_metadata",
+    "agent_edit_external_endpoints",
+    "agent_edit_guardrails",
+    "agent_edit_knowledge_base_retrieval",
+    "agent_edit_llm",
+    "agent_edit_memories",
+    "agent_edit_metadata",
+    "agent_edit_privacy",
+    "agent_edit_procedures",
+    "agent_edit_prompt",
+    "agent_edit_security",
+    "agent_edit_subagents",
+    "agent_edit_task_config",
+    "agent_edit_voice",
+    "agent_edit_widget",
+    "agent_edit_workflow",
+    "agent_export_in_vpc",
+    "agent_manage_analysis",
+    "agent_manage_attached_knowledge_base",
+    "agent_manage_attached_mcp_servers",
+    "agent_manage_attached_pronunciation_dictionaries",
+    "agent_manage_attached_tests",
+    "agent_manage_attached_tools",
+    "agent_manage_batch_calling",
+    "agent_manage_branches",
+    "agent_manage_channels",
+    "agent_manage_experiments",
+    "agent_manage_issues",
+    "agent_manage_phone_numbers",
+    "agent_manage_protected_branches",
+    "agent_manage_traffic",
+    "agent_manage_whatsapp",
+    "agent_merge_branches",
+    "agent_monitor_conversation",
+    "agent_propose_changes",
+    "agent_publish_version",
+    "agent_rerun_async_conversation",
+    "agent_rerun_conversation_analysis",
+    "agent_revert_version",
+    "agent_run_tasks",
+    "agent_run_tests",
+    "agent_search_conversation_history",
+    "agent_view_analysis",
+    "agent_view_analytics",
+    "agent_view_batch_calling",
+    "agent_view_call_limits",
+    "agent_view_channels",
+    "agent_view_conversation_audio",
+    "agent_view_conversation_behavior",
+    "agent_view_conversation_by_id",
+    "agent_view_costs",
+    "agent_view_experiments",
+    "agent_view_external_endpoints",
+    "agent_view_guardrails",
+    "agent_view_knowledge_base",
+    "agent_view_llm",
+    "agent_view_mcp_servers",
+    "agent_view_memories",
+    "agent_view_metadata",
+    "agent_view_phone_numbers",
+    "agent_view_privacy",
+    "agent_view_procedures",
+    "agent_view_prompt",
+    "agent_view_pronunciation_dictionaries",
+    "agent_view_security",
+    "agent_view_subagents",
+    "agent_view_tasks",
+    "agent_view_tests",
+    "agent_view_tools",
+    "agent_view_version_history",
+    "agent_view_voice",
+    "agent_view_whatsapp",
+    "agent_view_widget",
+    "agent_view_workflow",
+    "resource_delete",
+    "resource_manage_access",
+    "resource_view_access"
+  ],
+  "tags": [
+    "example",
+    "receptionist"
+  ],
+  "use_case_category": "sales",
+  "version_id": "agtvrsn_7201ma3yzdq0fgy9hqekjcehekwx",
+  "branch_id": "agtbrch_9801ma3trmsdeyjrg81hv48vzs65",
+  "main_branch_id": "agtbrch_9801ma3trmsdeyjrg81hv48vzs65",
+  "procedures": {
+    "agtprc_9701ma3wd3e2eb38vrh82jd47qy8": {
+      "procedure_id": "agtprc_9701ma3wd3e2eb38vrh82jd47qy8",
+      "version_id": "agtprcv_5301ma3xzs9rfhes0g6axsv83jcd",
+      "name": "Alazab Procedures",
+      "type": "free_form",
+      "trigger": "",
+      "referenced_tool_ids": [],
+      "referenced_kb_ids": [],
+      "referenced_procedure_ids": [],
+      "referenced_dynamic_variables": [],
+      "written_dynamic_variables": [],
+      "folder_parent_id": null,
+      "visibility": null
+    },
+    "agtprc_5801ma3wpewbe44b8gcqbwa1gymp": {
+      "procedure_id": "agtprc_5801ma3wpewbe44b8gcqbwa1gymp",
+      "version_id": "agtprcv_5901ma3wqwktf2v98hyyqdesm0nn",
+      "name": "agent-transfer",
+      "type": "free_form",
+      "trigger": "يُستخدم عند تحقق شرط تحويل معلن في إعدادات الوكلاء، أو عندما تتطلب الحالة اختصاصًا متاحًا لدى وكيل آخر.",
+      "referenced_tool_ids": [],
+      "referenced_kb_ids": [],
+      "referenced_procedure_ids": [],
+      "referenced_dynamic_variables": [],
+      "written_dynamic_variables": [],
+      "folder_parent_id": null,
+      "visibility": null
+    },
+    "agtprc_5001ma3wpfrqf959mks90jf021mj": {
+      "procedure_id": "agtprc_5001ma3wpfrqf959mks90jf021mj",
+      "version_id": "agtprcv_1201ma3wqwmafx1as059rzdvh3n2",
+      "name": "complaint-handling",
+      "type": "free_form",
+      "trigger": "يُستخدم عند إبلاغ العميل عن شكوى أو تأخير أو عدم رضا أو مشكلة في خدمة مقدمة.",
+      "referenced_tool_ids": [],
+      "referenced_kb_ids": [],
+      "referenced_procedure_ids": [],
+      "referenced_dynamic_variables": [],
+      "written_dynamic_variables": [],
+      "folder_parent_id": null,
+      "visibility": null
+    },
+    "agtprc_1101ma3wpgmmfperc82t3xdrp9jg": {
+      "procedure_id": "agtprc_1101ma3wpgmmfperc82t3xdrp9jg",
+      "version_id": "agtprcv_8401ma3wqwmtf6e85r1myga8k9vd",
+      "name": "emergency-response",
+      "type": "free_form",
+      "trigger": "يُستخدم عند الإبلاغ عن خطر مباشر أو حالة طارئة على الأشخاص أو الممتلكات.",
+      "referenced_tool_ids": [],
+      "referenced_kb_ids": [],
+      "referenced_procedure_ids": [],
+      "referenced_dynamic_variables": [],
+      "written_dynamic_variables": [],
+      "folder_parent_id": null,
+      "visibility": null
+    },
+    "agtprc_0401ma3wphh6f1ptskfg3bs64ynd": {
+      "procedure_id": "agtprc_0401ma3wphh6f1ptskfg3bs64ynd",
+      "version_id": "agtprcv_5901ma3wqwn8e68vwec9mgj3pe93",
+      "name": "end-conversation",
+      "type": "free_form",
+      "trigger": "يُستخدم عند وداع العميل أو طلب إنهاء المكالمة أو تأكيد انتهاء احتياجه أو طلب إيقاف الاتصال به.",
+      "referenced_tool_ids": [],
+      "referenced_kb_ids": [],
+      "referenced_procedure_ids": [],
+      "referenced_dynamic_variables": [],
+      "written_dynamic_variables": [],
+      "folder_parent_id": null,
+      "visibility": null
+    },
+    "agtprc_3401ma3wpjdgfa1aaw0nsbmy2a3h": {
+      "procedure_id": "agtprc_3401ma3wpjdgfa1aaw0nsbmy2a3h",
+      "version_id": "agtprcv_6801ma3wqwnqefnrknnzaw687mt4",
+      "name": "project-inquiry",
+      "type": "free_form",
+      "trigger": "يُستخدم عند طلب مشروع إنشائي أو تشطيبات أو تصميم أو تنفيذ هوية تجارية أو توريدات مرتبطة بمشروع.",
+      "referenced_tool_ids": [],
+      "referenced_kb_ids": [],
+      "referenced_procedure_ids": [],
+      "referenced_dynamic_variables": [],
+      "written_dynamic_variables": [],
+      "folder_parent_id": null,
+      "visibility": null
+    },
+    "agtprc_4201ma3wpkbefwdrppns4c5hqqz2": {
+      "procedure_id": "agtprc_4201ma3wpkbefwdrppns4c5hqqz2",
+      "version_id": "agtprcv_2601ma3wqwp8e6jbb31f9yxegw52",
+      "name": "request-tracking",
+      "type": "free_form",
+      "trigger": "يُستخدم عند الاستعلام عن حالة طلب أو مشروع أو خدمة قائمة لدى العزب.",
+      "referenced_tool_ids": [],
+      "referenced_kb_ids": [],
+      "referenced_procedure_ids": [],
+      "referenced_dynamic_variables": [],
+      "written_dynamic_variables": [],
+      "folder_parent_id": null,
+      "visibility": null
+    },
+    "agtprc_8201ma3wpm7vf5cvkk85219apcfw": {
+      "procedure_id": "agtprc_8201ma3wpm7vf5cvkk85219apcfw",
+      "version_id": "agtprcv_5401ma3wqwpqf8j9d8bgjdq6x638",
+      "name": "service-qualification",
+      "type": "free_form",
+      "trigger": "يُستخدم عندما يطلب العميل خدمة جديدة من العزب، لتحديد الاحتياج وتسجيل الطلب أو توجيهه.",
+      "referenced_tool_ids": [],
+      "referenced_kb_ids": [],
+      "referenced_procedure_ids": [],
+      "referenced_dynamic_variables": [],
+      "written_dynamic_variables": [],
+      "folder_parent_id": null,
+      "visibility": null
+    }
+  },
+  "trust_context": "unknown",
+  "resources": null,
+  "default_hold_audio_url": "https://eleven-public-cdn-common.elevenlabs.io/convai/ambient-audio-assets/elevator1.mp3"
+}

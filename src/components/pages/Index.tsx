@@ -288,13 +288,11 @@ export default function Index() {
       num: "04",
       span: "lg:col-span-2",
       icon: Bot,
-      title: isArabic
-        ? "فواتير دفترة، محادثات واتساب ووكلاء الذكاء الاصطناعي"
-        : "Daftra Invoices, WhatsApp Inbox & Foundry AI Agents",
+      title: isArabic ? "فواتير دفترة، واتساب والبوت الذكي" : "Daftra Invoices, WhatsApp & AI Bot",
       summary: isArabic
-        ? "مساحة تشغيلية واحدة تضم مزامنة فواتير وعروض أسعار دفترة، وصندوق محادثات واتساب للرد المباشر بقوالب Meta، ووكلاء فوندري المتخصصين."
-        : "One operational shell uniting Daftra sales docs, live WhatsApp staff inbox, and specialized Foundry AI agents.",
-      meta: isArabic ? "دفترة · واتساب للأعمال · وكلاء فوندري" : "Daftra · WhatsApp · Foundry AI",
+        ? "مساحة تشغيلية واحدة تضم مزامنة فواتير وعروض أسعار دفترة، وصندوق محادثات واتساب للرد المباشر بقوالب Meta، وبوت ذكاء اصطناعي متعدد المصادر."
+        : "One operational shell uniting Daftra sales docs, live WhatsApp staff inbox, and a multi-provider AI assistant.",
+      meta: isArabic ? "دفترة · واتساب للأعمال · بوت Gemini" : "Daftra · WhatsApp · Gemini AI Bot",
     },
   ];
 

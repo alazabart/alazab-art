@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FoundryAgentsPage } from "@/components/pages/foundry/FoundryAgentsPage";
+import { BotAgentsPage } from "@/components/pages/bot/BotAgentsPage";
 
 export const Route = createFileRoute("/_authenticated/files/agents")({
   validateSearch: (search: Record<string, unknown>): { agent?: string } => {
@@ -8,14 +8,14 @@ export const Route = createFileRoute("/_authenticated/files/agents")({
   },
   head: () => ({
     meta: [
-      { title: "وكلاء الذكاء الاصطناعي (Foundry) | العزب ارت — ALAZAB ART" },
+      { title: "البوت الذكي والمساعدون | العزب ارت — ALAZAB ART" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: FoundryAgentsRoute,
+  component: BotAgentsRoute,
 });
 
-function FoundryAgentsRoute() {
+function BotAgentsRoute() {
   const { agent } = Route.useSearch();
-  return <FoundryAgentsPage initialAgentId={agent} />;
+  return <BotAgentsPage initialAgentId={agent} />;
 }

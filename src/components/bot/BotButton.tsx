@@ -5,17 +5,19 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang, useTx } from "@/lib/i18n";
 import {
+  BOT_CONFIG_EVENT,
+  DEFAULT_BOT_AGENTS,
   DEFAULT_BOT_BUTTON_CONFIG,
-  DEFAULT_FOUNDRY_AGENTS,
-  FOUNDRY_BOT_CONFIG_EVENT,
+  ELEVENLABS_WIDGET_SCRIPT_URL,
+  isValidElevenLabsAgentId,
+  loadStoredBotAgents,
   loadStoredBotButtonConfig,
-  loadStoredFoundryAgents,
+  type BotAgentProfile,
   type BotButtonAccent,
-  type FoundryAgentProfile,
-  type FoundryChatMessage,
+  type BotChatMessage,
   type SimpleBotButtonConfig,
-} from "@/lib/foundry/agents";
-import { sendFoundryAgentMessage, sendPublicFoundryBotMessage } from "@/lib/foundry/chat.functions";
+} from "@/lib/bot/agents";
+import { sendBotMessage, sendPublicBotMessage } from "@/lib/bot/chat.functions";
 
 const ACCENT_STYLES: Record<BotButtonAccent, string> = {
   navy: "bg-[#030957] hover:bg-[#050E7A] text-white",
@@ -24,11 +26,11 @@ const ACCENT_STYLES: Record<BotButtonAccent, string> = {
 };
 
 /**
- * Simple floating Bot Button mounted globally to provide 1-click public access
- * to ALAZAB ART's Foundry AI assistant from any screen, while the full multi-agent
- * chat studio (/files/agents) remains sign-in protected.
+ * Global floating Bot widget: mounts the official ElevenLabs AzabArt-Bot ConvAI widget
+ * by default and automatically falls back to ALAZAB's server-side Gemini bot if offline,
+ * if the CDN script fails to load, or when switched to Gemini in Bot Studio.
  */
-export function FoundryBotButton() {
+export function BotButton() {
   const tx = useTx();
   const { lang } = useLang();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -36,12 +38,14 @@ export function FoundryBotButton() {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [online, setOnline] = useState(true);
+  const [elevenLabsFailed, setElevenLabsFailed] = useState(false);
   const [config, setConfig] = useState<SimpleBotButtonConfig>(DEFAULT_BOT_BUTTON_CONFIG);
-  const [agents, setAgents] = useState<FoundryAgentProfile[]>(DEFAULT_FOUNDRY_AGENTS);
+  const [agents, setAgents] = useState<BotAgentProfile[]>(DEFAULT_BOT_AGENTS);
   const [selectedAgentId, setSelectedAgentId] = useState<string>(
     DEFAULT_BOT_BUTTON_CONFIG.defaultAgentId,
   );
-  const [messages, setMessages] = useState<FoundryChatMessage[]>([]);
+  const [messages, setMessages] = useState<BotChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -49,8 +53,10 @@ export function FoundryBotButton() {
 
   useEffect(() => {
     setMounted(true);
+    setOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+
     const loadedConfig = loadStoredBotButtonConfig();
-    const loadedAgents = loadStoredFoundryAgents();
+    const loadedAgents = loadStoredBotAgents();
     setConfig(loadedConfig);
     setAgents(loadedAgents);
     setSelectedAgentId(loadedConfig.defaultAgentId);
@@ -65,21 +71,73 @@ export function FoundryBotButton() {
 
     const onConfigChange = (e: Event) => {
       const detail = (e as CustomEvent<SimpleBotButtonConfig>).detail;
-      if (detail) {
-        setConfig(detail);
-        setSelectedAgentId(detail.defaultAgentId);
-      } else {
-        setConfig(loadStoredBotButtonConfig());
-      }
-      setAgents(loadStoredFoundryAgents());
+      const next = detail ?? loadStoredBotButtonConfig();
+      setConfig(next);
+      setSelectedAgentId(next.defaultAgentId);
+      setElevenLabsFailed(false);
+      setAgents(loadStoredBotAgents());
     };
 
-    window.addEventListener(FOUNDRY_BOT_CONFIG_EVENT, onConfigChange);
+    const onOnline = () => {
+      setOnline(true);
+      setElevenLabsFailed(false);
+    };
+    const onOffline = () => {
+      setOnline(false);
+    };
+
+    window.addEventListener(BOT_CONFIG_EVENT, onConfigChange);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
     return () => {
       authSub.subscription.unsubscribe();
-      window.removeEventListener(FOUNDRY_BOT_CONFIG_EVENT, onConfigChange);
+      window.removeEventListener(BOT_CONFIG_EVENT, onConfigChange);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
     };
   }, []);
+
+  const isStudioRoute = pathname === "/files/agents";
+  const shouldRenderElevenLabs =
+    mounted &&
+    config.enabled &&
+    !isStudioRoute &&
+    config.widgetProvider === "elevenlabs" &&
+    isValidElevenLabsAgentId(config.elevenLabsAgentId) &&
+    online &&
+    !elevenLabsFailed;
+
+  useEffect(() => {
+    if (!shouldRenderElevenLabs) return;
+
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[data-elevenlabs-convai="true"]',
+    );
+    if (existing) {
+      if (existing.dataset["loadFailed"] === "true") {
+        setElevenLabsFailed(true);
+      }
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = ELEVENLABS_WIDGET_SCRIPT_URL;
+    script.async = true;
+    script.type = "text/javascript";
+    script.dataset["elevenlabsConvai"] = "true";
+
+    const handleScriptError = () => {
+      script.dataset["loadFailed"] = "true";
+      setElevenLabsFailed(true);
+    };
+
+    script.addEventListener("error", handleScriptError);
+    document.body.appendChild(script);
+
+    return () => {
+      script.removeEventListener("error", handleScriptError);
+    };
+  }, [shouldRenderElevenLabs]);
 
   useEffect(() => {
     if (open) {
@@ -87,9 +145,8 @@ export function FoundryBotButton() {
     }
   }, [messages.length, open]);
 
-  // Public visitors can chat with built-in allowlisted agents; signed-in staff can also pick custom agents.
   const availableAgents = useMemo(
-    () => (signedIn ? agents : DEFAULT_FOUNDRY_AGENTS),
+    () => (signedIn ? agents : DEFAULT_BOT_AGENTS),
     [agents, signedIn],
   );
 
@@ -97,7 +154,7 @@ export function FoundryBotButton() {
     () =>
       availableAgents.find((a) => a.id === selectedAgentId) ??
       availableAgents[0] ??
-      DEFAULT_FOUNDRY_AGENTS[0]!,
+      DEFAULT_BOT_AGENTS[0]!,
     [availableAgents, selectedAgentId],
   );
 
@@ -106,7 +163,7 @@ export function FoundryBotButton() {
       const text = rawText.trim();
       if (!text || sending) return;
 
-      const userMsg: FoundryChatMessage = {
+      const userMsg: BotChatMessage = {
         id: `bot-u-${Date.now()}`,
         role: "user",
         content: text,
@@ -137,22 +194,22 @@ export function FoundryBotButton() {
             content: m.content.slice(0, 1200),
           }));
 
-        const builtInAgentId = DEFAULT_FOUNDRY_AGENTS.some((a) => a.id === activeAgent.id)
+        const builtInAgentId = DEFAULT_BOT_AGENTS.some((a) => a.id === activeAgent.id)
           ? activeAgent.id
-          : DEFAULT_FOUNDRY_AGENTS[0]!.id;
+          : DEFAULT_BOT_AGENTS[0]!.id;
 
         let res = signedIn
-          ? await sendFoundryAgentMessage({
+          ? await sendBotMessage({
               data: {
                 agentId: activeAgent.id,
                 agentName,
-                foundryIdentifier: activeAgent.foundryIdentifier,
-                mode: activeAgent.mode,
+                modelIdentifier: activeAgent.modelIdentifier,
+                providerPreference: activeAgent.providerPreference,
                 messages: cleanHistory,
                 lang,
               },
             })
-          : await sendPublicFoundryBotMessage({
+          : await sendPublicBotMessage({
               data: {
                 agentId: builtInAgentId,
                 messages: publicHistory,
@@ -161,7 +218,7 @@ export function FoundryBotButton() {
             });
 
         if (signedIn && !res.ok && res.code === "forbidden") {
-          res = await sendPublicFoundryBotMessage({
+          res = await sendPublicBotMessage({
             data: {
               agentId: builtInAgentId,
               messages: publicHistory,
@@ -170,7 +227,7 @@ export function FoundryBotButton() {
           });
         }
 
-        const replyMsg: FoundryChatMessage = res.ok
+        const replyMsg: BotChatMessage = res.ok
           ? {
               id: `bot-a-${Date.now()}`,
               role: "assistant",
@@ -195,7 +252,7 @@ export function FoundryBotButton() {
         toast.error(
           err instanceof Error
             ? err.message
-            : tx("تعذر الاتصال بوكيل فوندري", "Could not reach Foundry agent"),
+            : tx("تعذر الاتصال بمساعد الذكاء الاصطناعي", "Could not reach AI bot"),
         );
       } finally {
         setSending(false);
@@ -208,20 +265,28 @@ export function FoundryBotButton() {
     void sendMessageText(input);
   }, [input, sendMessageText]);
 
-  // Do not render before hydration, when disabled, or on the dedicated /files/agents page
-  if (!mounted || !config.enabled || pathname === "/files/agents") {
+  if (!mounted || !config.enabled || isStudioRoute) {
     return null;
   }
 
+  if (shouldRenderElevenLabs) {
+    return (
+      <div className="print:hidden">
+        <elevenlabs-convai agent-id={config.elevenLabsAgentId.trim()} />
+      </div>
+    );
+  }
+
   const posClass = config.position === "start" ? "start-5" : "end-5";
+  const inWorkspaceShell = pathname.startsWith("/files") || pathname.startsWith("/azdocs");
+  const bottomClass = inWorkspaceShell ? "bottom-20 lg:bottom-5" : "bottom-5";
   const starterPrompts =
     lang === "ar" ? activeAgent.starterPromptsAr : activeAgent.starterPromptsEn;
 
   return (
-    <div className={`fixed bottom-5 ${posClass} z-40 print:hidden`}>
-      {/* Compact Public Multi-Agent Chat Popover */}
+    <div className={`fixed ${bottomClass} ${posClass} z-40 print:hidden`}>
       {open && (
-        <div className="mb-3 w-[calc(100vw-2.5rem)] sm:w-[375px] h-[510px] max-h-[78vh] rounded-2xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden">
+        <div className="mb-3 w-[calc(100vw-2.5rem)] sm:w-[375px] h-[510px] max-h-[75vh] rounded-2xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="px-3.5 py-3 bg-[#030957] text-white flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -230,7 +295,7 @@ export function FoundryBotButton() {
               </span>
               <div className="min-w-0">
                 <div className="text-xs font-bold truncate">
-                  {tx("وكلاء فوندري — العزب ارت", "Foundry Agents — ALAZAB ART")}
+                  {tx("مساعد العزب الذكي — ALAZAB ART", "ALAZAB AI Bot")}
                 </div>
                 <div className="text-[10px] text-white/75 truncate">
                   {lang === "ar" ? activeAgent.nameAr : activeAgent.nameEn}
@@ -243,7 +308,7 @@ export function FoundryBotButton() {
                 <Link
                   to="/files/agents"
                   onClick={() => setOpen(false)}
-                  title={tx("فتح واجهة الدردشة الكاملة", "Open full chat workspace")}
+                  title={tx("فتح استوديو البوت الكامل", "Open full AI Bot Studio")}
                   className="size-7 rounded-md grid place-items-center text-white/80 hover:bg-white/15 hover:text-white transition-colors"
                 >
                   <Maximize2 className="size-3.5" />
@@ -273,10 +338,10 @@ export function FoundryBotButton() {
             </div>
           </div>
 
-          {/* Agent Switcher Strip */}
+          {/* Specialist Switcher */}
           <div className="px-3 py-2 border-b border-border bg-secondary/30 flex items-center gap-2">
             <span className="text-[11px] font-medium text-muted-foreground shrink-0">
-              {tx("الوكيل:", "Agent:")}
+              {tx("التخصص:", "Specialist:")}
             </span>
             <select
               value={activeAgent.id}
@@ -291,7 +356,7 @@ export function FoundryBotButton() {
             </select>
           </div>
 
-          {/* Public Chat Body */}
+          {/* Message Stream */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-background/60">
             {messages.length === 0 ? (
               <div className="space-y-2.5">
@@ -360,7 +425,7 @@ export function FoundryBotButton() {
                   handleSend();
                 }
               }}
-              placeholder={tx("اكتب سؤالك للوكيل...", "Ask the agent...")}
+              placeholder={tx("اكتب سؤالك للمساعد...", "Ask the AI bot...")}
               className="flex-1 h-9 rounded-lg border border-input bg-background px-3 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
             />
             <button
@@ -374,7 +439,7 @@ export function FoundryBotButton() {
             </button>
           </div>
 
-          {/* Full Chat Interface Link (Sign-in gated for visitors) */}
+          {/* Sign-in footer for public visitors */}
           {!signedIn && (
             <div className="px-3 py-2 border-t border-border/70 bg-secondary/40 flex items-center justify-between gap-2 text-[11px]">
               <span className="text-muted-foreground truncate">
@@ -387,14 +452,14 @@ export function FoundryBotButton() {
                 className="inline-flex items-center gap-1 font-semibold text-primary hover:underline shrink-0"
               >
                 <LogIn className="size-3" />
-                {tx("دخول لواجهة الدردشة", "Sign in to Chat Studio")}
+                {tx("دخول لواجهة الدردشة", "Sign in to Studio")}
               </Link>
             </div>
           )}
         </div>
       )}
 
-      {/* Simple Bot Floating Launcher Button */}
+      {/* Floating Launcher Button */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -414,4 +479,4 @@ export function FoundryBotButton() {
   );
 }
 
-export default FoundryBotButton;
+export default BotButton;

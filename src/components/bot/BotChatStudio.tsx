@@ -7,7 +7,6 @@ import {
   Copy,
   Layers,
   Loader2,
-  MessageSquare,
   Plus,
   Search,
   Send,
@@ -19,31 +18,35 @@ import {
 import { toast } from "sonner";
 import { useLang, useTx } from "@/lib/i18n";
 import {
+  DEFAULT_BOT_AGENTS,
   DEFAULT_BOT_BUTTON_CONFIG,
-  DEFAULT_FOUNDRY_AGENTS,
+  DEFAULT_GEMINI_BOT_MODEL,
+  ELEVENLABS_AZABART_AGENT_ID,
   buildSimpleBotSnippet,
-  isValidFoundryIdentifier,
+  isValidBotModelIdentifier,
+  isValidElevenLabsAgentId,
+  loadStoredBotAgents,
   loadStoredBotButtonConfig,
-  loadStoredFoundryAgents,
-  loadStoredThreads,
+  loadStoredBotThreads,
+  saveStoredBotAgents,
   saveStoredBotButtonConfig,
-  saveStoredFoundryAgents,
-  saveStoredThreads,
+  saveStoredBotThreads,
+  type BotAgentColor,
+  type BotAgentProfile,
   type BotButtonAccent,
-  type FoundryAgentColor,
-  type FoundryAgentMode,
-  type FoundryAgentProfile,
-  type FoundryChatMessage,
+  type BotChatMessage,
+  type BotProviderPreference,
+  type FloatingWidgetProvider,
   type SimpleBotButtonConfig,
-} from "@/lib/foundry/agents";
-import { getFoundryRuntimeStatus, sendFoundryAgentMessage } from "@/lib/foundry/chat.functions";
+} from "@/lib/bot/agents";
+import { getBotRuntimeStatus, sendBotMessage } from "@/lib/bot/chat.functions";
 import { Button } from "@/components/ui/button";
 
-export interface FoundryChatStudioProps {
+export interface BotChatStudioProps {
   initialAgentId?: string | undefined;
 }
 
-const AGENT_COLOR_CLASSES: Record<FoundryAgentColor, string> = {
+const AGENT_COLOR_CLASSES: Record<BotAgentColor, string> = {
   navy: "bg-[#030957] text-white",
   gold: "bg-[#FFB900] text-slate-950",
   emerald: "bg-[#00A884] text-white",
@@ -57,49 +60,46 @@ const BOT_ACCENT_CLASSES: Record<BotButtonAccent, string> = {
   emerald: "bg-[#00A884] hover:bg-[#008F70] text-white",
 };
 
-export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
+export function BotChatStudio({ initialAgentId }: BotChatStudioProps) {
   const tx = useTx();
   const { lang } = useLang();
 
-  // Loaded in useEffect after mount so SSR and initial hydration match cleanly
-  const [agents, setAgents] = useState<FoundryAgentProfile[]>(DEFAULT_FOUNDRY_AGENTS);
-  const [threads, setThreads] = useState<Record<string, FoundryChatMessage[]>>({});
-  const [foundryThreadIds, setFoundryThreadIds] = useState<Record<string, string>>({});
+  const [agents, setAgents] = useState<BotAgentProfile[]>(DEFAULT_BOT_AGENTS);
+  const [threads, setThreads] = useState<Record<string, BotChatMessage[]>>({});
   const [botConfig, setBotConfig] = useState<SimpleBotButtonConfig>(DEFAULT_BOT_BUTTON_CONFIG);
 
   const [selectedAgentId, setSelectedAgentId] = useState<string>(
-    initialAgentId || DEFAULT_FOUNDRY_AGENTS[0]!.id,
+    initialAgentId || DEFAULT_BOT_AGENTS[0]!.id,
   );
   const [multiAgentMode, setMultiAgentMode] = useState(false);
   const [selectedMultiIds, setSelectedMultiIds] = useState<string[]>([
-    DEFAULT_FOUNDRY_AGENTS[0]!.id,
-    DEFAULT_FOUNDRY_AGENTS[1]!.id,
+    DEFAULT_BOT_AGENTS[0]!.id,
+    DEFAULT_BOT_AGENTS[1]!.id,
   ]);
   const [agentSearch, setAgentSearch] = useState("");
   const [promptInput, setPromptInput] = useState("");
   const [sending, setSending] = useState(false);
 
-  // Panels inside the studio
   const [botBuilderOpen, setBotBuilderOpen] = useState(false);
   const [addAgentOpen, setAddAgentOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
 
-  // Add Foundry Agent form state
+  // Add custom specialist state
   const [newNameAr, setNewNameAr] = useState("");
   const [newNameEn, setNewNameEn] = useState("");
   const [newRoleAr, setNewRoleAr] = useState("");
-  const [newFoundryId, setNewFoundryId] = useState("");
-  const [newMode, setNewMode] = useState<FoundryAgentMode>("foundry_inference");
+  const [newModelId, setNewModelId] = useState(DEFAULT_GEMINI_BOT_MODEL);
+  const [newProviderPref, setNewProviderPref] = useState<BotProviderPreference>("auto");
   const [newPrompt, setNewPrompt] = useState("");
-  const [newColor, setNewColor] = useState<FoundryAgentColor>("navy");
+  const [newColor, setNewColor] = useState<BotAgentColor>("navy");
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const storedAgents = loadStoredFoundryAgents();
+    const storedAgents = loadStoredBotAgents();
     setAgents(storedAgents);
-    setThreads(loadStoredThreads());
+    setThreads(loadStoredBotThreads());
     setBotConfig(loadStoredBotButtonConfig());
     if (initialAgentId && storedAgents.some((a) => a.id === initialAgentId)) {
       setSelectedAgentId(initialAgentId);
@@ -107,12 +107,12 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
   }, [initialAgentId]);
 
   const { data: runtimeStatus } = useQuery({
-    queryKey: ["foundry", "runtime-status"],
-    queryFn: () => getFoundryRuntimeStatus(),
+    queryKey: ["bot", "runtime-status"],
+    queryFn: () => getBotRuntimeStatus(),
   });
 
   const activeAgent = useMemo(
-    () => agents.find((a) => a.id === selectedAgentId) ?? agents[0] ?? DEFAULT_FOUNDRY_AGENTS[0]!,
+    () => agents.find((a) => a.id === selectedAgentId) ?? agents[0] ?? DEFAULT_BOT_AGENTS[0]!,
     [agents, selectedAgentId],
   );
 
@@ -120,7 +120,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
     const q = agentSearch.trim().toLowerCase();
     if (!q) return agents;
     return agents.filter((a) =>
-      `${a.nameAr} ${a.nameEn} ${a.roleAr} ${a.roleEn} ${a.foundryIdentifier}`
+      `${a.nameAr} ${a.nameEn} ${a.roleAr} ${a.roleEn} ${a.modelIdentifier}`
         .toLowerCase()
         .includes(q),
     );
@@ -134,12 +134,10 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
   }, [activeMessages.length, activeThreadKey]);
 
   const updateThreads = useCallback(
-    (
-      updater: (prev: Record<string, FoundryChatMessage[]>) => Record<string, FoundryChatMessage[]>,
-    ) => {
+    (updater: (prev: Record<string, BotChatMessage[]>) => Record<string, BotChatMessage[]>) => {
       setThreads((prev) => {
         const next = updater(prev);
-        saveStoredThreads(next);
+        saveStoredBotThreads(next);
         return next;
       });
     },
@@ -177,7 +175,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
 
       if (targetAgents.length === 0) return;
 
-      const userMsg: FoundryChatMessage = {
+      const userMsg: BotChatMessage = {
         id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         role: "user",
         content: text,
@@ -205,24 +203,18 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
         const responses = await Promise.all(
           targetAgents.map(async (agent) => {
             const agentDisplayName = lang === "ar" ? agent.nameAr : agent.nameEn;
-            const existingThreadId = foundryThreadIds[agent.id];
-            const res = await sendFoundryAgentMessage({
+            const res = await sendBotMessage({
               data: {
                 agentId: agent.id,
                 agentName: agentDisplayName,
-                foundryIdentifier: agent.foundryIdentifier,
-                mode: agent.mode,
+                modelIdentifier: agent.modelIdentifier,
+                providerPreference: agent.providerPreference,
                 messages: turnHistory,
-                ...(existingThreadId && !multiAgentMode ? { threadId: existingThreadId } : {}),
                 lang,
               },
             });
 
-            if (res.ok && res.threadId && !multiAgentMode) {
-              setFoundryThreadIds((prev) => ({ ...prev, [agent.id]: res.threadId! }));
-            }
-
-            const msg: FoundryChatMessage = res.ok
+            const msg: BotChatMessage = res.ok
               ? {
                   id: `a-${Date.now()}-${agent.id}-${Math.random().toString(36).slice(2, 6)}`,
                   role: "assistant",
@@ -253,7 +245,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
         toast.error(
           err instanceof Error
             ? err.message
-            : tx("تعذر إرسال الرسالة إلى وكيل فوندري", "Failed to reach Foundry agent"),
+            : tx("تعذر إرسال الرسالة إلى مساعد الذكاء الاصطناعي", "Failed to reach AI bot"),
         );
       } finally {
         setSending(false);
@@ -263,7 +255,6 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
       activeAgent,
       activeThreadKey,
       agents,
-      foundryThreadIds,
       lang,
       multiAgentMode,
       promptInput,
@@ -277,41 +268,40 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
 
   const handleAddAgent = useCallback(() => {
     const nameAr = newNameAr.trim();
-    const foundryId = newFoundryId.trim();
-    if (!nameAr || !foundryId) {
-      toast.error(
-        tx(
-          "يرجى إدخال اسم الوكيل ومعرّف فوندري (Agent ID أو Deployment)",
-          "Please enter agent name and Foundry identifier",
-        ),
-      );
+    const modelId = newModelId.trim() || DEFAULT_GEMINI_BOT_MODEL;
+    if (!nameAr) {
+      toast.error(tx("يرجى إدخال اسم المساعد", "Please enter specialist name"));
       return;
     }
-    if (!isValidFoundryIdentifier(foundryId)) {
+    if (!isValidBotModelIdentifier(modelId)) {
       toast.error(
         tx(
-          "معرّف فوندري يجب أن يحتوي على حروف إنجليزية وأرقام وشرطات فقط بدون مسافات",
-          "Foundry identifier may only contain letters, digits, dots, colons, dashes, or underscores",
+          "معرّف النموذج يجب أن يحتوي على حروف إنجليزية وأرقام وشرطات فقط بدون مسافات",
+          "Model identifier may only contain letters, digits, dots, slashes, colons, dashes, or underscores",
         ),
       );
       return;
     }
 
-    const created: FoundryAgentProfile = {
+    const created: BotAgentProfile = {
       id: `custom-${Date.now()}`,
       nameAr,
       nameEn: newNameEn.trim() || nameAr,
-      roleAr: newRoleAr.trim() || tx("وكيل فوندري مخصص", "Custom Foundry Agent"),
-      roleEn: newRoleAr.trim() || "Custom Foundry Agent",
+      roleAr: newRoleAr.trim() || tx("مساعد مخصص", "Custom Specialist"),
+      roleEn: newRoleAr.trim() || "Custom Specialist",
       descriptionAr:
         newPrompt.trim().slice(0, 110) ||
-        tx("وكيل مخصص متصل بمنصة Azure AI Foundry", "Custom agent connected to Azure AI Foundry"),
-      descriptionEn: newPrompt.trim().slice(0, 110) || "Custom agent connected to Azure AI Foundry",
-      foundryIdentifier: foundryId,
-      mode: newMode,
+        tx(
+          "مساعد مخصص يعمل عبر محرك البوت المتصل",
+          "Custom assistant connected to the AI bot engine",
+        ),
+      descriptionEn:
+        newPrompt.trim().slice(0, 110) || "Custom assistant connected to the AI bot engine",
+      modelIdentifier: modelId,
+      providerPreference: newProviderPref,
       systemPrompt:
         newPrompt.trim() ||
-        `You are ${nameAr}, an AI agent deployed on Azure AI Foundry for ALAZAB ART. Respond clearly in the user's language.`,
+        `You are ${nameAr}, an AI specialist for ALAZAB ART. Respond clearly in the user's language.`,
       starterPromptsAr: [
         tx("كيف يمكنك مساعدتي في مشروعي الحالي؟", "How can you help with my current project?"),
       ],
@@ -322,28 +312,38 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
 
     const nextAgents = [...agents, created];
     setAgents(nextAgents);
-    saveStoredFoundryAgents(nextAgents);
+    saveStoredBotAgents(nextAgents);
     setSelectedAgentId(created.id);
     setMultiAgentMode(false);
     setAddAgentOpen(false);
     setNewNameAr("");
     setNewNameEn("");
     setNewRoleAr("");
-    setNewFoundryId("");
+    setNewModelId(DEFAULT_GEMINI_BOT_MODEL);
     setNewPrompt("");
-    toast.success(tx("تمت إضافة وكيل فوندري بنجاح", "Foundry agent added"));
-  }, [agents, newColor, newFoundryId, newMode, newNameAr, newNameEn, newPrompt, newRoleAr, tx]);
+    toast.success(tx("تمت إضافة المساعد بنجاح", "Specialist added"));
+  }, [
+    agents,
+    newColor,
+    newModelId,
+    newNameAr,
+    newNameEn,
+    newPrompt,
+    newProviderPref,
+    newRoleAr,
+    tx,
+  ]);
 
   const handleDeleteAgent = useCallback(
     (agentId: string) => {
       const next = agents.filter((a) => a.id !== agentId);
       if (next.length === 0) return;
       setAgents(next);
-      saveStoredFoundryAgents(next);
+      saveStoredBotAgents(next);
       if (selectedAgentId === agentId) {
         setSelectedAgentId(next[0]!.id);
       }
-      toast.success(tx("تم حذف الوكيل المخصص", "Custom agent removed"));
+      toast.success(tx("تم حذف المساعد المخصص", "Custom specialist removed"));
     },
     [agents, selectedAgentId, tx],
   );
@@ -354,18 +354,11 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
       delete copy[activeThreadKey];
       return copy;
     });
-    if (!multiAgentMode) {
-      setFoundryThreadIds((prev) => {
-        const copy = { ...prev };
-        delete copy[activeAgent.id];
-        return copy;
-      });
-    }
     toast.success(tx("تم مسح المحادثة الحالية", "Conversation cleared"));
-  }, [activeAgent.id, activeThreadKey, multiAgentMode, tx, updateThreads]);
+  }, [activeThreadKey, tx, updateThreads]);
 
   const handleCopyMessage = useCallback(
-    async (msg: FoundryChatMessage) => {
+    async (msg: BotChatMessage) => {
       try {
         await navigator.clipboard.writeText(msg.content);
         setCopiedId(msg.id);
@@ -395,16 +388,18 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
 
   const runtimeLabel = useMemo(() => {
     if (!runtimeStatus) return tx("جارٍ التحقق من الخادم...", "Checking server...");
-    if (runtimeStatus.activeProvider === "azure_foundry") {
-      return tx("متصل مباشرة بـ Azure AI Foundry", "Connected to Azure AI Foundry");
-    }
     if (runtimeStatus.activeProvider === "gemini") {
-      return tx("وضع التشغيل النشط عبر Gemini Server", "Active via Gemini Server Runtime");
+      return runtimeStatus.externalProviderConfigured
+        ? tx("متصل بـ Gemini + مزوّد خارجي احتياطي", "Gemini Active + External Fallback")
+        : tx("متصل بمحرك Gemini على الخادم", "Active via Gemini Server");
     }
-    if (runtimeStatus.activeProvider === "lovable_gateway") {
-      return tx("متصل عبر مساعد Alazab الذكي", "Connected to Alazab AI assistant");
+    if (runtimeStatus.activeProvider === "external_api") {
+      return tx(
+        `متصل بمزوّد البوت الخارجي (${runtimeStatus.externalProviderFormat === "webhook" ? "Webhook" : "OpenAI API"})`,
+        `External Bot Provider (${runtimeStatus.externalProviderFormat === "webhook" ? "Webhook" : "OpenAI API"})`,
+      );
     }
-    return tx("بانتظار إعداد مفاتيح الذكاء بالخادم", "Awaiting server AI keys");
+    return tx("بانتظار إعداد GEMINI_API_KEY أو BOT_PROVIDER_URL", "Awaiting server bot provider");
   }, [runtimeStatus, tx]);
 
   const starterPrompts =
@@ -412,15 +407,14 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
 
   return (
     <div className="space-y-4">
-      {/* Main Split-Pane Multi-Agent Workspace */}
       <div className="rounded-xl border border-border bg-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px] lg:h-[calc(100vh-14.5rem)] lg:max-h-[800px]">
-        {/* Start Pane: Foundry Agents Roster */}
+        {/* Start Pane: Specialists Roster */}
         <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-e border-border flex flex-col min-h-0 bg-card">
           <div className="px-4 py-3 border-b border-border bg-secondary/20 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-bold text-foreground truncate">
-                  {tx("وكلاء منصة فوندري", "Foundry AI Agents")}
+                  {tx("مساعدو العزب الذكيون", "ALAZAB AI Specialists")}
                 </h2>
                 <span className="text-xs text-muted-foreground tabular-nums">
                   ({agents.length})
@@ -446,11 +440,10 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
               className="h-8 text-xs whitespace-nowrap shrink-0"
             >
               <Plus className="size-3.5" />
-              {tx("وكيل جديد", "Add Agent")}
+              {tx("مساعد جديد", "Add Bot")}
             </Button>
           </div>
 
-          {/* Search & Mode Switcher */}
           <div className="p-3 border-b border-border space-y-2.5">
             <div className="relative">
               <Search className="size-4 text-muted-foreground absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
@@ -458,10 +451,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 type="search"
                 value={agentSearch}
                 onChange={(e) => setAgentSearch(e.target.value)}
-                placeholder={tx(
-                  "ابحث باسم الوكيل أو معرّف فوندري...",
-                  "Search agent name or Foundry ID...",
-                )}
+                placeholder={tx("ابحث باسم المساعد أو النموذج...", "Search specialist or model...")}
                 className="w-full h-9 rounded-lg border border-input bg-background ps-9 pe-3 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
             </div>
@@ -476,7 +466,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {tx("وكيل واحد", "Single Agent")}
+                {tx("مساعد واحد", "Single Bot")}
               </button>
               <button
                 type="button"
@@ -488,17 +478,16 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 }`}
               >
                 <Layers className="size-3" />
-                {tx("تعدد الوكلاء", "Multi-Agent")}
+                {tx("تشاور جماعي", "Multi-Bot")}
               </button>
             </div>
           </div>
 
-          {/* Add Custom Foundry Agent Inline Form */}
           {addAgentOpen && (
             <div className="p-3.5 border-b border-border bg-secondary/25 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold">
-                  {tx("ربط وكيل جديد من منصة فوندري", "Register Foundry Agent")}
+                  {tx("إضافة مساعد ذكي مخصص", "Register Custom AI Bot")}
                 </span>
                 <button
                   type="button"
@@ -512,7 +501,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
               <input
                 value={newNameAr}
                 onChange={(e) => setNewNameAr(e.target.value)}
-                placeholder={tx("اسم الوكيل (بالعربية)*", "Agent Name (Arabic)*")}
+                placeholder={tx("اسم المساعد (بالعربية)*", "Bot Name (Arabic)*")}
                 className="w-full h-8 rounded-md border border-input bg-background px-2.5 text-xs"
               />
               <div className="grid grid-cols-2 gap-2">
@@ -530,28 +519,32 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 />
               </div>
               <input
-                value={newFoundryId}
-                onChange={(e) => setNewFoundryId(e.target.value)}
-                placeholder="asst_xxx or deployment-name*"
+                value={newModelId}
+                onChange={(e) => setNewModelId(e.target.value)}
+                placeholder="gemini-4-hydrogen or external model"
                 dir="ltr"
                 className="w-full h-8 rounded-md border border-input bg-background px-2.5 text-xs font-mono"
               />
               <div className="grid grid-cols-2 gap-2">
                 <select
-                  value={newMode}
-                  onChange={(e) => setNewMode(e.target.value as FoundryAgentMode)}
+                  value={newProviderPref}
+                  onChange={(e) => setNewProviderPref(e.target.value as BotProviderPreference)}
                   className="h-8 rounded-md border border-input bg-background px-2 text-xs"
                 >
-                  <option value="foundry_inference">
-                    {tx("نشر نموذج / Inference", "Model Deployment")}
-                  </option>
-                  <option value="foundry_assistant">
-                    {tx("وكيل Foundry (asst_)", "Foundry Assistant")}
+                  <option value="auto">{tx("تلقائي (Gemini أولًا)", "Auto (Gemini first)")}</option>
+                  <option value="gemini">{tx("Gemini Server", "Gemini Server")}</option>
+                  <option
+                    value="external_api"
+                    disabled={!runtimeStatus?.externalProviderConfigured}
+                  >
+                    {runtimeStatus?.externalProviderConfigured
+                      ? tx("مزوّد خارجي / Webhook", "External Bot API")
+                      : tx("مزوّد خارجي (غير مضاف بالخادم)", "External Bot API (Not configured)")}
                   </option>
                 </select>
                 <select
                   value={newColor}
-                  onChange={(e) => setNewColor(e.target.value as FoundryAgentColor)}
+                  onChange={(e) => setNewColor(e.target.value as BotAgentColor)}
                   className="h-8 rounded-md border border-input bg-background px-2 text-xs"
                 >
                   <option value="navy">{tx("أزرق ALAZAB", "ALAZAB Navy")}</option>
@@ -565,10 +558,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 rows={2}
                 value={newPrompt}
                 onChange={(e) => setNewPrompt(e.target.value)}
-                placeholder={tx(
-                  "تعليمات الوكيل ودوره (System Prompt)...",
-                  "Agent instructions (System Prompt)...",
-                )}
+                placeholder={tx("تعليمات المساعد (System Prompt)...", "Bot instructions...")}
                 className="w-full rounded-md border border-input bg-background p-2 text-xs"
               />
               <Button
@@ -577,12 +567,12 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 onClick={handleAddAgent}
                 className="w-full h-8 text-xs"
               >
-                {tx("حفظ وإضافة الوكيل", "Save Foundry Agent")}
+                {tx("حفظ وإضافة المساعد", "Save Custom Bot")}
               </Button>
             </div>
           )}
 
-          {/* Agents List */}
+          {/* Specialists List */}
           <div className="flex-1 overflow-y-auto divide-y divide-border/70">
             {filteredAgents.map((agent) => {
               const isSelected = multiAgentMode
@@ -639,7 +629,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                         <span>{lang === "ar" ? agent.roleAr : agent.roleEn}</span>
                         <span>·</span>
                         <span className="font-mono truncate" dir="ltr">
-                          {agent.foundryIdentifier}
+                          {agent.modelIdentifier}
                         </span>
                       </div>
                     </div>
@@ -649,7 +639,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                     <button
                       type="button"
                       onClick={() => handleDeleteAgent(agent.id)}
-                      aria-label={tx("حذف الوكيل", "Delete agent")}
+                      aria-label={tx("حذف المساعد", "Delete bot")}
                       className="mt-1 p-1 text-muted-foreground hover:text-destructive shrink-0"
                     >
                       <Trash2 className="size-3.5" />
@@ -661,9 +651,8 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
           </div>
         </aside>
 
-        {/* Main Pane: Chat Canvas + Simple Bot Button Studio */}
+        {/* Main Pane: Chat Canvas + Simple Bot Button Builder */}
         <section className="lg:col-span-8 flex flex-col min-h-0 bg-background">
-          {/* Chat Header */}
           <header className="px-4 py-3 border-b border-border bg-card flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div
@@ -679,8 +668,8 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 <h3 className="text-sm font-bold text-foreground truncate">
                   {multiAgentMode
                     ? tx(
-                        `محادثة متعددة الوكلاء (${selectedMultiIds.length} وكلاء محددون)`,
-                        `Multi-Agent Room (${selectedMultiIds.length} selected)`,
+                        `محادثة جماعية (${selectedMultiIds.length} مساعدين محددين)`,
+                        `Multi-Bot Room (${selectedMultiIds.length} selected)`,
                       )
                     : lang === "ar"
                       ? activeAgent.nameAr
@@ -699,7 +688,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                       <span>{lang === "ar" ? activeAgent.roleAr : activeAgent.roleEn}</span>
                       <span>·</span>
                       <span className="font-mono" dir="ltr">
-                        {activeAgent.foundryIdentifier}
+                        {activeAgent.modelIdentifier}
                       </span>
                     </>
                   )}
@@ -716,7 +705,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 className="h-8 text-xs whitespace-nowrap"
               >
                 <SlidersHorizontal className="size-3.5" />
-                {tx("زر البوت البسيط", "Simple Bot Button")}
+                {tx("زر البوت العائم", "Floating Bot Button")}
               </Button>
               {activeMessages.length > 0 && (
                 <Button
@@ -733,21 +722,20 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
             </div>
           </header>
 
-          {/* Simple Bot Button Builder Drawer (created directly from the chat interface) */}
           {botBuilderOpen && (
             <div className="border-b border-border bg-secondary/20 px-4 py-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h4 className="text-xs font-bold text-foreground">
                     {tx(
-                      "إعداد زر البوت البسيط (متصل بوكلاء فوندري)",
-                      "Simple Bot Button Builder (Foundry Connected)",
+                      "إعداد زر البوت العائم (ElevenLabs AzabArt-Bot + احتياطي Gemini)",
+                      "Floating Bot Button Studio (ElevenLabs AzabArt-Bot + Gemini Fallback)",
                     )}
                   </h4>
                   <p className="text-[11px] text-muted-foreground">
                     {tx(
-                      "خصّص الزر العائم البسيط ليعمل فورًا في جميع صفحات المنصة أو انسخ كوده لتضمينه.",
-                      "Customize the live floating bot button across the app or copy its simple launcher snippet.",
+                      "اختر محرك الزر العائم في الموقع أو انسخ كود التضمين الخاص به.",
+                      "Choose the live floating bot engine across the site or copy its HTML embed snippet.",
                     )}
                   </p>
                 </div>
@@ -763,115 +751,202 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-                {/* Controls */}
                 <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <label className="space-y-1">
+                  <label className="sm:col-span-2 space-y-1">
                     <span className="text-[11px] text-muted-foreground">
-                      {tx("نص الزر (عربي)", "Button Label (AR)")}
-                    </span>
-                    <input
-                      value={botConfig.labelAr}
-                      onChange={(e) => updateBotConfig({ labelAr: e.target.value })}
-                      className="w-full h-8 rounded-md border border-input bg-background px-2.5 text-xs"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-[11px] text-muted-foreground">
-                      {tx("نص الزر (إنجليزي)", "Button Label (EN)")}
-                    </span>
-                    <input
-                      value={botConfig.labelEn}
-                      onChange={(e) => updateBotConfig({ labelEn: e.target.value })}
-                      className="w-full h-8 rounded-md border border-input bg-background px-2.5 text-xs"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-[11px] text-muted-foreground">
-                      {tx("الوكيل الافتراضي", "Default Foundry Agent")}
+                      {tx("محرك الزر العائم بالموقع", "Floating Widget Engine")}
                     </span>
                     <select
-                      value={botConfig.defaultAgentId}
-                      onChange={(e) => updateBotConfig({ defaultAgentId: e.target.value })}
+                      value={botConfig.widgetProvider}
+                      onChange={(e) =>
+                        updateBotConfig({
+                          widgetProvider: e.target.value as FloatingWidgetProvider,
+                        })
+                      }
                       className="w-full h-8 rounded-md border border-input bg-background px-2 text-xs"
                     >
-                      {agents.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {lang === "ar" ? a.nameAr : a.nameEn}
-                        </option>
-                      ))}
+                      <option value="elevenlabs">
+                        {tx(
+                          "ElevenLabs AzabArt-Bot (صوت + نص + واتساب/Cal.com)",
+                          "ElevenLabs AzabArt-Bot (Voice + Text + WhatsApp/Cal.com)",
+                        )}
+                      </option>
+                      <option value="gemini">
+                        {tx(
+                          "Gemini Server (GEMINI_API_KEY — دردشة نصية مباشرة)",
+                          "Gemini Server (GEMINI_API_KEY — Direct Text Chat)",
+                        )}
+                      </option>
                     </select>
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <label className="space-y-1">
-                      <span className="text-[11px] text-muted-foreground">
-                        {tx("اللون", "Accent")}
-                      </span>
-                      <select
-                        value={botConfig.accent}
-                        onChange={(e) =>
-                          updateBotConfig({ accent: e.target.value as BotButtonAccent })
-                        }
-                        className="w-full h-8 rounded-md border border-input bg-background px-2 text-xs"
-                      >
-                        <option value="navy">{tx("أزرق ALAZAB", "Navy")}</option>
-                        <option value="gold">{tx("ذهبي", "Gold")}</option>
-                        <option value="emerald">{tx("أخضر", "Emerald")}</option>
-                      </select>
-                    </label>
-                    <label className="space-y-1">
-                      <span className="text-[11px] text-muted-foreground">
-                        {tx("الزاوية", "Corner")}
-                      </span>
-                      <select
-                        value={botConfig.position}
-                        onChange={(e) =>
-                          updateBotConfig({ position: e.target.value as "end" | "start" })
-                        }
-                        className="w-full h-8 rounded-md border border-input bg-background px-2 text-xs"
-                      >
-                        <option value="end">{tx("الزاوية السفلية", "Bottom End")}</option>
-                        <option value="start">{tx("الزاوية المقابلة", "Bottom Start")}</option>
-                      </select>
-                    </label>
-                  </div>
-                  <label className="sm:col-span-2 inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer pt-0.5">
-                    <input
-                      type="checkbox"
-                      checked={botConfig.compact}
-                      onChange={(e) => updateBotConfig({ compact: e.target.checked })}
-                      className="size-3.5 accent-primary"
-                    />
-                    {tx("وضع أيقونة دائرية مختصرة بدون نص", "Compact icon-only button")}
-                  </label>
+
+                  {botConfig.widgetProvider === "elevenlabs" ? (
+                    <div className="sm:col-span-2 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] text-muted-foreground">
+                          {tx("معرّف وكيل ElevenLabs (Agent ID)", "ElevenLabs Agent ID")}
+                        </span>
+                        {botConfig.elevenLabsAgentId !== ELEVENLABS_AZABART_AGENT_ID && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateBotConfig({ elevenLabsAgentId: ELEVENLABS_AZABART_AGENT_ID })
+                            }
+                            className="text-[11px] font-medium text-primary hover:underline"
+                          >
+                            {tx("استعادة AzabArt-Bot", "Reset AzabArt-Bot")}
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        value={botConfig.elevenLabsAgentId}
+                        onChange={(e) => updateBotConfig({ elevenLabsAgentId: e.target.value })}
+                        placeholder={ELEVENLABS_AZABART_AGENT_ID}
+                        dir="ltr"
+                        className="w-full h-8 rounded-md border border-input bg-background px-2.5 text-xs font-mono"
+                      />
+                      {!isValidElevenLabsAgentId(botConfig.elevenLabsAgentId) ? (
+                        <p className="text-[11px] text-destructive">
+                          {tx(
+                            "المعرّف غير صالح؛ سيتم التحويل تلقائيًا إلى مساعد Gemini حتى تصحيحه.",
+                            "Invalid agent ID; widget will fall back to Gemini until corrected.",
+                          )}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-muted-foreground">
+                          {tx(
+                            "يعمل الزر مباشرة بإعدادات AzabArt-Bot العربية (صوت + نص + أدوات الحجز وواتساب) مع تحويل تلقائي إلى Gemini عند عدم الاتصال.",
+                            "Runs AzabArt-Bot with Arabic UI, voice, chat, WhatsApp & Cal.com tools, and falls back to Gemini if offline.",
+                          )}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      <label className="space-y-1">
+                        <span className="text-[11px] text-muted-foreground">
+                          {tx("نص الزر (عربي)", "Button Label (AR)")}
+                        </span>
+                        <input
+                          value={botConfig.labelAr}
+                          onChange={(e) => updateBotConfig({ labelAr: e.target.value })}
+                          className="w-full h-8 rounded-md border border-input bg-background px-2.5 text-xs"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[11px] text-muted-foreground">
+                          {tx("نص الزر (إنجليزي)", "Button Label (EN)")}
+                        </span>
+                        <input
+                          value={botConfig.labelEn}
+                          onChange={(e) => updateBotConfig({ labelEn: e.target.value })}
+                          className="w-full h-8 rounded-md border border-input bg-background px-2.5 text-xs"
+                        />
+                      </label>
+                      <label className="space-y-1">
+                        <span className="text-[11px] text-muted-foreground">
+                          {tx("المساعد الافتراضي", "Default Specialist")}
+                        </span>
+                        <select
+                          value={botConfig.defaultAgentId}
+                          onChange={(e) => updateBotConfig({ defaultAgentId: e.target.value })}
+                          className="w-full h-8 rounded-md border border-input bg-background px-2 text-xs"
+                        >
+                          {agents.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {lang === "ar" ? a.nameAr : a.nameEn}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <label className="space-y-1">
+                          <span className="text-[11px] text-muted-foreground">
+                            {tx("اللون", "Accent")}
+                          </span>
+                          <select
+                            value={botConfig.accent}
+                            onChange={(e) =>
+                              updateBotConfig({ accent: e.target.value as BotButtonAccent })
+                            }
+                            className="w-full h-8 rounded-md border border-input bg-background px-2 text-xs"
+                          >
+                            <option value="navy">{tx("أزرق ALAZAB", "Navy")}</option>
+                            <option value="gold">{tx("ذهبي", "Gold")}</option>
+                            <option value="emerald">{tx("أخضر", "Emerald")}</option>
+                          </select>
+                        </label>
+                        <label className="space-y-1">
+                          <span className="text-[11px] text-muted-foreground">
+                            {tx("الزاوية", "Corner")}
+                          </span>
+                          <select
+                            value={botConfig.position}
+                            onChange={(e) =>
+                              updateBotConfig({ position: e.target.value as "end" | "start" })
+                            }
+                            className="w-full h-8 rounded-md border border-input bg-background px-2 text-xs"
+                          >
+                            <option value="end">{tx("الزاوية السفلية", "Bottom End")}</option>
+                            <option value="start">{tx("الزاوية المقابلة", "Bottom Start")}</option>
+                          </select>
+                        </label>
+                      </div>
+                      <label className="sm:col-span-2 inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer pt-0.5">
+                        <input
+                          type="checkbox"
+                          checked={botConfig.compact}
+                          onChange={(e) => updateBotConfig({ compact: e.target.checked })}
+                          className="size-3.5 accent-primary"
+                        />
+                        {tx("وضع أيقونة دائرية مختصرة بدون نص", "Compact icon-only button")}
+                      </label>
+                    </>
+                  )}
                 </div>
 
-                {/* Live Simple Bot Button Preview + Snippet Copy */}
                 <div className="md:col-span-5 rounded-lg border border-border bg-card p-3 space-y-3">
                   <div className="text-[11px] font-semibold text-muted-foreground">
-                    {tx("معاينة فورية لزر البوت البسيط", "Live Simple Bot Button Preview")}
+                    {tx("معاينة فورية لزر البوت", "Live Bot Button Preview")}
                   </div>
                   <div className="h-20 rounded-md border border-dashed border-border bg-secondary/20 flex items-center justify-center px-3">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        toast.info(
-                          tx(
-                            "الزر العائم يعمل مباشرة في زاوية الشاشة لفتح دردشة وكلاء فوندري!",
-                            "The live floating button is active in the corner of the screen!",
-                          ),
-                        )
-                      }
-                      className={`inline-flex items-center justify-center gap-2 rounded-full shadow-md transition-transform hover:scale-[1.02] ${
-                        botConfig.compact ? "size-12" : "h-11 px-4 text-xs font-semibold"
-                      } ${BOT_ACCENT_CLASSES[botConfig.accent]}`}
-                    >
-                      <Bot className="size-5 shrink-0" />
-                      {!botConfig.compact && (
-                        <span className="whitespace-nowrap">
-                          {lang === "ar" ? botConfig.labelAr : botConfig.labelEn}
+                    {botConfig.widgetProvider === "elevenlabs" ? (
+                      <div className="flex items-center gap-2.5 rounded-full bg-[#030957] text-white px-4 h-11 shadow-md border border-[#FFB900]/40 max-w-full">
+                        <span className="size-6 rounded-full bg-[#FFB900] text-slate-950 grid place-items-center shrink-0">
+                          <Bot className="size-3.5" />
                         </span>
-                      )}
-                    </button>
+                        <div className="min-w-0 text-start">
+                          <div className="text-[11px] font-bold truncate">AzabArt-Bot</div>
+                          <div className="text-[10px] text-white/75 font-mono truncate" dir="ltr">
+                            {isValidElevenLabsAgentId(botConfig.elevenLabsAgentId)
+                              ? botConfig.elevenLabsAgentId.trim()
+                              : ELEVENLABS_AZABART_AGENT_ID}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          toast.info(
+                            tx(
+                              "الزر العائم يعمل مباشرة في زاوية الشاشة لفتح المحادثة!",
+                              "The live floating button is active in the corner of the screen!",
+                            ),
+                          )
+                        }
+                        className={`inline-flex items-center justify-center gap-2 rounded-full shadow-md transition-transform hover:scale-[1.02] ${
+                          botConfig.compact ? "size-12" : "h-11 px-4 text-xs font-semibold"
+                        } ${BOT_ACCENT_CLASSES[botConfig.accent]}`}
+                      >
+                        <Bot className="size-5 shrink-0" />
+                        {!botConfig.compact && (
+                          <span className="whitespace-nowrap">
+                            {lang === "ar" ? botConfig.labelAr : botConfig.labelEn}
+                          </span>
+                        )}
+                      </button>
+                    )}
                   </div>
                   <Button
                     type="button"
@@ -883,12 +958,14 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                     {copiedSnippet ? (
                       <>
                         <Check className="size-3.5 text-[#00A884]" />
-                        {tx("تم نسخ كود زر البوت", "Snippet Copied")}
+                        {tx("تم نسخ كود التضمين", "Snippet Copied")}
                       </>
                     ) : (
                       <>
                         <Code2 className="size-3.5" />
-                        {tx("نسخ كود زر البوت البسيط", "Copy Simple Bot HTML")}
+                        {botConfig.widgetProvider === "elevenlabs"
+                          ? tx("نسخ كود AzabArt-Bot HTML", "Copy AzabArt-Bot Embed")
+                          : tx("نسخ كود زر البوت البسيط", "Copy Simple Bot HTML")}
                       </>
                     )}
                   </Button>
@@ -907,10 +984,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 <div className="space-y-1.5">
                   <h4 className="text-base font-bold text-foreground">
                     {multiAgentMode
-                      ? tx(
-                          "اطرح سؤالك على عدة وكلاء فوندري معًا",
-                          "Ask multiple Foundry agents at once",
-                        )
+                      ? tx("اطرح سؤالك على عدة مساعدين معًا", "Ask multiple AI specialists at once")
                       : tx(
                           `ابدأ المحادثة مع ${activeAgent.nameAr}`,
                           `Start chatting with ${activeAgent.nameEn}`,
@@ -919,8 +993,8 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     {multiAgentMode
                       ? tx(
-                          "سيتم إرسال رسالتك إلى جميع الوكلاء المحددين بالتوازي لعرض آراء وتخصصات متعددة في نفس المحادثة.",
-                          "Your prompt is sent in parallel to every selected Foundry agent so you can compare specialist answers.",
+                          "سيتم إرسال رسالتك إلى جميع المساعدين المحددين بالتوازي لعرض آراء وتخصصات متعددة في نفس المحادثة.",
+                          "Your prompt is sent in parallel to every selected specialist so you can compare answers.",
                         )
                       : lang === "ar"
                         ? activeAgent.descriptionAr
@@ -928,7 +1002,6 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                   </p>
                 </div>
 
-                {/* Starter Prompts */}
                 <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                   {starterPrompts.map((prompt) => (
                     <button
@@ -946,10 +1019,10 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
               activeMessages.map((msg) => {
                 const isUser = msg.role === "user";
                 const providerBadge =
-                  msg.provider === "azure_foundry"
-                    ? "Azure Foundry"
-                    : msg.provider === "gemini"
-                      ? "Gemini"
+                  msg.provider === "gemini"
+                    ? "Gemini"
+                    : msg.provider === "external_api"
+                      ? "External Bot"
                       : null;
 
                 return (
@@ -1021,10 +1094,7 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 <div className="rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground inline-flex items-center gap-2">
                   <Loader2 className="size-3.5 animate-spin text-primary" />
                   {multiAgentMode
-                    ? tx(
-                        "جارٍ استشارة وكلاء فوندري المحددين...",
-                        "Consulting selected Foundry agents...",
-                      )
+                    ? tx("جارٍ استشارة المساعدين المحددين...", "Consulting selected bots...")
                     : tx(
                         `جارٍ تلقي الرد من ${activeAgent.nameAr}...`,
                         `Waiting for ${activeAgent.nameEn}...`,
@@ -1035,7 +1105,6 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Prompt Composer */}
           <footer className="p-3 border-t border-border bg-card">
             <div className="flex items-end gap-2">
               <textarea
@@ -1051,8 +1120,8 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 placeholder={
                   multiAgentMode
                     ? tx(
-                        `اكتب رسالتك لإرسالها إلى ${selectedMultiIds.length} وكلاء فوندري...`,
-                        `Message ${selectedMultiIds.length} Foundry agents at once...`,
+                        `اكتب رسالتك لإرسالها إلى ${selectedMultiIds.length} مساعدين...`,
+                        `Message ${selectedMultiIds.length} specialists at once...`,
                       )
                     : tx(
                         `اكتب رسالتك إلى ${activeAgent.nameAr} (Enter للإرسال)...`,
@@ -1065,13 +1134,9 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
                 type="button"
                 disabled={sending || !promptInput.trim()}
                 onClick={() => void handleSendPrompt()}
-                className="h-10 px-4 whitespace-nowrap shrink-0 bg-[#030957] hover:bg-[#050E7A] text-white"
+                className="h-10 px-4 shrink-0"
               >
-                {sending ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Send className="size-4" />
-                )}
+                <Send className="size-4" />
                 <span>{tx("إرسال", "Send")}</span>
               </Button>
             </div>
@@ -1082,4 +1147,4 @@ export function FoundryChatStudio({ initialAgentId }: FoundryChatStudioProps) {
   );
 }
 
-export default FoundryChatStudio;
+export default BotChatStudio;

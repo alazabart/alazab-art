@@ -55,6 +55,7 @@ describe("File gallery, Documents Module & WhatsApp routes", () => {
     ["/files/approvals", "/_authenticated/files/approvals"],
     ["/files/shares", "/_authenticated/files/shares"],
     ["/files/archive", "/_authenticated/files/archive"],
+    ["/files/admin", "/_authenticated/files/admin"],
     ["/files/users", "/_authenticated/files/users"],
     ["/files/sign", "/_authenticated/files/sign/"],
     ["/files/sign/new", "/_authenticated/files/sign/new"],

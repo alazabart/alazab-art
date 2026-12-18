@@ -16,7 +16,7 @@ import { ThemeProvider } from "../lib/theme";
 import { Toaster } from "../components/ui/sonner";
 import { supabase } from "../integrations/supabase/client";
 import NotFound from "../components/pages/NotFound";
-import { FoundryBotButton } from "../components/foundry/FoundryBotButton";
+import { BotButton } from "../components/bot/BotButton";
 import { OfflineIndicator } from "../components/pwa/OfflineIndicator";
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -153,7 +153,7 @@ function RootComponent() {
         <LanguageProvider>
           <Outlet />
           <OfflineIndicator />
-          <FoundryBotButton />
+          <BotButton />
           <Toaster position="top-center" richColors />
         </LanguageProvider>
       </ThemeProvider>

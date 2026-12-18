@@ -381,11 +381,11 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         titleAr: "الذكاء الاصطناعي والتكاملات الخارجية",
         titleEn: "AI Assistants & External Integrations",
         paragraphsAr: [
-          "المساعدات الذكية المتاحة في المنصة (وكلاء فوندري وتصنيف المستندات) مصممة لدعم الكوادر الهندسية والعملاء في صياغة الاستفسارات وتنظيم الملفات، ولا تغني مخرجاتها عن المراجعة الهندسية والقانونية المعتمدة قبل التنفيذ الميداني أو التعاقد.",
+          "المساعدات الذكية المتاحة في المنصة (البوت الذكي وأداة تصنيف المستندات) مصممة لدعم الكوادر الهندسية والعملاء في صياغة الاستفسارات وتنظيم الملفات، ولا تغني مخرجاتها عن المراجعة الهندسية والقانونية المعتمدة قبل التنفيذ الميداني أو التعاقد.",
           "ترتبط مساحة العمل بواجهات رسمية معتمدة مثل نظام دفترة للفواتير وواجهة واتساب للأعمال وفق صلاحيات الموظفين المصرّح لهم فقط.",
         ],
         paragraphsEn: [
-          "Built-in AI assistants (Foundry Agents and document classification helpers) support drafting and organization workflows; their outputs do not replace certified engineering, quantity surveying, or legal sign-off.",
+          "Built-in AI assistants (the ALAZAB AI Bot and document classification helpers) support drafting and organization workflows; their outputs do not replace certified engineering, quantity surveying, or legal sign-off.",
           "Workspace integrations with Daftra ERP and Meta WhatsApp Cloud API operate strictly under staff role authorization and server-side security controls.",
         ],
       },

@@ -164,9 +164,20 @@ export default function FilesHome() {
       id: "agents",
       to: "/files/agents",
       icon: Bot,
-      title: tx("وكلاء فوندري للذكاء", "Foundry AI Agents"),
-      desc: tx("مساعدون متخصصون للتحليل والصياغة", "Specialized multi-agent AI workspace"),
+      title: tx("البوت الذكي والمساعدون", "AI Bot Studio"),
+      desc: tx("مساعدون متخصصون عبر Gemini أو مزوّد خارجي", "Multi-provider AI bot workspace"),
       show: true,
+    },
+    {
+      id: "admin",
+      to: "/files/admin",
+      icon: ShieldCheck,
+      title: tx("لوحة الإدارة التنفيذية", "Executive Admin Console"),
+      desc: tx(
+        "الصلاحيات، سجل التدقيق، الحوكمة والمالية",
+        "RBAC, audit logs, share governance & finance",
+      ),
+      show: isStaff,
     },
     {
       id: "verify",

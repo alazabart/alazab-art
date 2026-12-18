@@ -191,8 +191,8 @@ export function WorkspaceCommandDialog({
       },
       {
         id: "agents",
-        label: tx("وكلاء الذكاء الاصطناعي (فوندري)", "Foundry AI Agents"),
-        keywords: "foundry ai agents chat وكلاء الذكاء فوندري دردشة",
+        label: tx("البوت الذكي والمساعدون", "AI Bot & Specialists"),
+        keywords: "bot ai gemini assistant chat بوت ذكاء مساعد دردشة",
         group: "navigation",
         icon: Bot,
         show: true,
@@ -215,6 +215,15 @@ export function WorkspaceCommandDialog({
         icon: Archive,
         show: isStaff,
         run: () => go("/files/archive"),
+      },
+      {
+        id: "admin",
+        label: tx("لوحة الإدارة التنفيذية", "Executive Admin Console"),
+        keywords: "admin console governance audit permissions الادارة التنفيذية لوحة التحكم تدقيق",
+        group: "navigation",
+        icon: ShieldCheck,
+        show: isStaff,
+        run: () => go("/files/admin"),
       },
       {
         id: "users",

@@ -32,7 +32,7 @@
 | `/files/sign` | نظام التوقيع الإلكتروني `AZ-SIGN` مع الأختام الرسمية (`APPROVED` / `REJECTION`) ورمز `QR` |
 | `/files/approvals` | دورة الاعتمادات وسجل التدقيق |
 | `/files/whatsapp` | صندوق محادثات واتساب وإشعارات **WhatsApp Cloud API** التلقائية |
-| `/files/agents` | وكلاء الذكاء الاصطناعي المتخصصون وتصنيف المستندات |
+| `/files/agents` | البوت الذكي والمساعدون (Gemini / مزوّد خارجي) وتصنيف المستندات |
 | `/azdocs` | مزامنة فواتير وعروض أسعار **دفترة (Daftra)** والويب هوك الفوري |
 
 ---
@@ -41,7 +41,7 @@
 
 - **الإطار والواجهة:** React 19 · TypeScript · TanStack Start & Router · TanStack Query · Tailwind CSS v4 · Radix UI
 - **العرض ثلاثي الأبعاد والهندسي:** Three.js (`GLTFLoader`, `OrbitControls`, `RoomEnvironment`) · `pdf-lib` · `pdfjs-dist` · `qrcode`
-- **البيانات والمصادقة والتكاملات:** Supabase (Auth, Postgres, Storage) · WhatsApp Cloud API · Daftra Sync · Gemini / Foundry AI
+- **البيانات والمصادقة والتكاملات:** Supabase (Auth, Postgres, Storage) · WhatsApp Cloud API · Daftra Sync · Google Workspace · Gemini AI
 - **التشغيل والبناء:** Vite 8 · Nitro (`node-server`) · PM2 / systemd · Nginx + Let's Encrypt SSL
 - **الاختبارات وجودة الكود:** Vitest · Testing Library · ESLint · Prettier
 
