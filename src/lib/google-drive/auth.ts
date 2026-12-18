@@ -38,7 +38,19 @@ export const GOOGLE_CONTACTS_SCOPES = [
   "https://www.googleapis.com/auth/user.phonenumbers.read",
 ] as const;
 
-export const GOOGLE_WORKSPACE_SCOPES = [...GOOGLE_DRIVE_SCOPES, ...GOOGLE_CONTACTS_SCOPES] as const;
+export const GOOGLE_DOCS_SCOPES = [
+  "https://www.googleapis.com/auth/documents",
+  "https://www.googleapis.com/auth/documents.readonly",
+] as const;
+
+export const GOOGLE_TASKS_SCOPES = ["https://www.googleapis.com/auth/tasks"] as const;
+
+export const GOOGLE_WORKSPACE_SCOPES = [
+  ...GOOGLE_DRIVE_SCOPES,
+  ...GOOGLE_CONTACTS_SCOPES,
+  ...GOOGLE_DOCS_SCOPES,
+  ...GOOGLE_TASKS_SCOPES,
+] as const;
 
 let cachedApp: FirebaseApp | null = null;
 let cachedAuth: Auth | null = null;

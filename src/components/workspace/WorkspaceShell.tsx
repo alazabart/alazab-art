@@ -4,6 +4,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
   Archive,
   Bot,
+  CheckSquare,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -44,6 +45,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { WorkspaceCommandDialog } from "@/components/workspace/WorkspaceCommandDialog";
 import { AlazabTriangleMark } from "@/components/layout/PublicHeader";
+import { PWAInstallButton } from "@/components/pwa/PWAInstallButton";
 
 interface NavItem {
   to: string;
@@ -163,6 +165,18 @@ export default function WorkspaceShell() {
             show: true,
           },
           {
+            to: "/files/gdocs",
+            label: tx("مستندات Google Docs", "Google Docs"),
+            icon: FileText,
+            show: true,
+          },
+          {
+            to: "/files/tasks",
+            label: tx("مهام Google Tasks", "Google Tasks"),
+            icon: CheckSquare,
+            show: true,
+          },
+          {
             to: "/portfolio",
             label: tx("معرض الأعمال للعملاء", "Client Portfolio 3D"),
             icon: Globe,
@@ -270,6 +284,8 @@ export default function WorkspaceShell() {
     if (p.startsWith("/files/gallery")) return [root, tx("معرض الملفات", "File Gallery")];
     if (p.startsWith("/files/drive")) return [root, "Google Drive"];
     if (p.startsWith("/files/contacts")) return [root, tx("جهات اتصال Google", "Google Contacts")];
+    if (p.startsWith("/files/gdocs")) return [root, "Google Docs"];
+    if (p.startsWith("/files/tasks")) return [root, "Google Tasks"];
     if (p.startsWith("/files/documents")) return [root, tx("تفاصيل المستند", "Document Details")];
     if (p.startsWith("/files/docs/create"))
       return [root, tx("المستندات", "Documents"), tx("إنشاء مستند", "Create")];
@@ -407,8 +423,9 @@ export default function WorkspaceShell() {
         </nav>
       )}
 
-      {/* Sidebar bottom rail: switch to public track + compact account */}
+      {/* Sidebar bottom rail: install PWA + switch to public track + compact account */}
       <div className="mt-auto border-t border-sidebar-border p-3 space-y-2">
+        {!isCompact && <PWAInstallButton variant="sidebar" />}
         <Link
           to="/"
           title={isCompact ? tx("المتصفح العام", "Public Browser") : undefined}
@@ -635,7 +652,7 @@ export default function WorkspaceShell() {
           </div>
         </header>
 
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 print:p-0">
+        <main className="flex-1 min-w-0 p-4 pb-20 sm:p-6 sm:pb-20 lg:p-8 lg:pb-8 print:p-0">
           {me?.hasAccess ? (
             <Outlet />
           ) : (
@@ -663,6 +680,56 @@ export default function WorkspaceShell() {
             </div>
           )}
         </main>
+
+        {/* Mobile field navigation bar (<= 15% sticky height budget) */}
+        {me?.hasAccess && (
+          <nav
+            aria-label={tx("التنقل السريع على الهاتف", "Mobile field navigation")}
+            className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur-md lg:hidden print:hidden pb-[env(safe-area-inset-bottom)]"
+          >
+            <div className="grid h-13 grid-cols-4 items-center px-1">
+              {[
+                {
+                  to: "/files",
+                  label: tx("الرئيسية", "Home"),
+                  icon: LayoutGrid,
+                  exact: true,
+                },
+                {
+                  to: "/files/gallery",
+                  label: tx("المعرض", "Gallery"),
+                  icon: Images,
+                  exact: false,
+                },
+                {
+                  to: "/files/tasks",
+                  label: tx("المهام", "Tasks"),
+                  icon: CheckSquare,
+                  exact: false,
+                },
+                {
+                  to: "/files/gdocs",
+                  label: tx("المستندات", "Docs"),
+                  icon: FileText,
+                  exact: false,
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to as never}
+                    activeOptions={{ exact: item.exact }}
+                    className="flex flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors data-[status=active]:text-primary data-[status=active]:font-semibold"
+                  >
+                    <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        )}
       </div>
 
       <WorkspaceCommandDialog

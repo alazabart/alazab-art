@@ -18,7 +18,9 @@ describe("Google Workspace combined OAuth scopes", () => {
   it("preserves all 13 Drive scopes and includes all 10 Contacts/People scopes", () => {
     expect(GOOGLE_DRIVE_SCOPES).toHaveLength(13);
     expect(GOOGLE_CONTACTS_SCOPES).toHaveLength(10);
-    expect(GOOGLE_WORKSPACE_SCOPES).toHaveLength(23);
+    expect(GOOGLE_WORKSPACE_SCOPES).toEqual(
+      expect.arrayContaining([...GOOGLE_DRIVE_SCOPES, ...GOOGLE_CONTACTS_SCOPES]),
+    );
     expect(GOOGLE_CONTACTS_SCOPES).toContain("https://www.googleapis.com/auth/contacts");
     expect(GOOGLE_CONTACTS_SCOPES).toContain("https://www.googleapis.com/auth/contacts.readonly");
     expect(GOOGLE_CONTACTS_SCOPES).toContain("https://www.googleapis.com/auth/directory.readonly");

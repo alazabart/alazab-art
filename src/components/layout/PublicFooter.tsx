@@ -100,6 +100,22 @@ export function PublicFooter() {
               </li>
               <li>
                 <Link
+                  to="/docs"
+                  className="hover:text-[#F27D16] hover:underline underline-offset-4"
+                >
+                  {isArabic ? "المستندات (Google Docs)" : "Documents (Google Docs)"}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/tasks"
+                  className="hover:text-[#F27D16] hover:underline underline-offset-4"
+                >
+                  {isArabic ? "المهام (Google Tasks)" : "Tasks (Google Tasks)"}
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/settings"
                   className="hover:text-[#F27D16] hover:underline underline-offset-4"
                 >

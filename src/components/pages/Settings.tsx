@@ -15,6 +15,7 @@ import {
   Globe,
   Copy,
   CheckCircle2,
+  Smartphone,
 } from "lucide-react";
 import { loadCatalog, saveService, deleteService } from "@/lib/catalog";
 import { STARTER_CATALOG, type ServiceItem, type ServiceCategory } from "@/data/catalog";
@@ -24,6 +25,8 @@ import { ThemeSegmentedControl, ThemeToggle } from "@/components/ThemeToggle";
 import { AlazabTriangleMark } from "@/components/layout/PublicHeader";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { PWAInstallButton } from "@/components/pwa/PWAInstallButton";
+import { usePWAInstall } from "@/hooks/usePWAInstall";
 
 const EMPTY_FORM: Omit<ServiceItem, "id"> = {
   name: "",
@@ -37,6 +40,7 @@ const EMPTY_FORM: Omit<ServiceItem, "id"> = {
 
 export default function Settings() {
   const { t, lang, setLang, dir } = useLang();
+  const { isInstalled, isInstallable, isIOS } = usePWAInstall();
   // Shared directory from the database; loaded after mount so server and first render match.
   const [items, setItems] = useState<ServiceItem[]>(STARTER_CATALOG);
   useEffect(() => {
@@ -193,6 +197,41 @@ export default function Settings() {
             </p>
           </div>
           <ThemeSegmentedControl />
+        </section>
+
+        {/* Mobile App (PWA) Installation */}
+        <section className="mt-4 rounded-xl border border-border bg-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div className="space-y-1">
+            <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Smartphone className="size-4 text-primary" aria-hidden="true" />
+              <span>
+                {lang === "ar" ? "تثبيت التطبيق على الهاتف (PWA)" : "Mobile App Installation (PWA)"}
+              </span>
+            </h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {isInstalled
+                ? lang === "ar"
+                  ? "أنت تستخدم الآن النسخة المثبّتة من العزب ارت بوضع التطبيق المستقل."
+                  : "You are running the installed standalone ALAZAB ART app."
+                : isInstallable || isIOS
+                  ? lang === "ar"
+                    ? "ثبّت منصة العزب ارت على الشاشة الرئيسية لفتح سريع بدون شريط المتصفح."
+                    : "Install ALAZAB ART on your Home Screen for fast standalone access."
+                  : lang === "ar"
+                    ? "يمكنك تثبيت المنصة مباشرة من قائمة المتصفح (تثبيت التطبيق / Add to Home Screen)."
+                    : "Install directly from your browser menu (Install App / Add to Home Screen)."}
+            </p>
+          </div>
+          <div className="shrink-0">
+            {isInstalled ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="size-4" aria-hidden="true" />
+                {lang === "ar" ? "مثبّت على الجهاز" : "Installed"}
+              </span>
+            ) : (
+              <PWAInstallButton variant="outline" />
+            )}
+          </div>
         </section>
 
         {/* Modal / Form Drawer */}

@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   Archive,
   Bot,
+  CheckSquare,
   FileCheck2,
   FilePlus2,
   FileText,
@@ -115,6 +116,24 @@ export function WorkspaceCommandDialog({
         icon: Users,
         show: true,
         run: () => go("/files/contacts"),
+      },
+      {
+        id: "gdocs",
+        label: tx("مستندات Google Docs", "Google Docs"),
+        keywords: "google docs document editor write مستندات جوجل محرر",
+        group: "navigation",
+        icon: FileText,
+        show: true,
+        run: () => go("/files/gdocs"),
+      },
+      {
+        id: "tasks",
+        label: tx("مهام Google Tasks", "Google Tasks"),
+        keywords: "google tasks todo lists checklist مهام جوجل قائمة أعمال",
+        group: "navigation",
+        icon: CheckSquare,
+        show: true,
+        run: () => go("/files/tasks"),
       },
       {
         id: "docs",

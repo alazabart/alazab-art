@@ -17,6 +17,7 @@ import { Toaster } from "../components/ui/sonner";
 import { supabase } from "../integrations/supabase/client";
 import NotFound from "../components/pages/NotFound";
 import { FoundryBotButton } from "../components/foundry/FoundryBotButton";
+import { OfflineIndicator } from "../components/pwa/OfflineIndicator";
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
@@ -68,9 +69,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // Each content route sets its own title/description. Never add og:image or twitter:image here.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#111318" },
       { name: "color-scheme", content: "light dark" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "العزب ارت" },
       { name: "author", content: "العزب ارت — ALAZAB ART | شركة العزب للمقاولات" },
       { title: "العزب ارت | ALAZAB ART — المنصة الرقمية وخدمات المشروعات" },
       {
@@ -93,9 +98,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/assets/aistudio/a_ed9be78c.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/assets/aistudio/a_6cbaf517.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/assets/aistudio/a_6cbaf517.png" },
+      { rel: "icon", href: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -132,12 +138,21 @@ function RootComponent() {
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
 
+  // Register PWA service worker on mount when supported by the browser.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
+      // ignore service worker registration failures in restricted sandboxes
+    });
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <ThemeProvider>
         <LanguageProvider>
           <Outlet />
+          <OfflineIndicator />
           <FoundryBotButton />
           <Toaster position="top-center" richColors />
         </LanguageProvider>

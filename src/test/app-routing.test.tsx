@@ -17,13 +17,20 @@ describe("App routing", () => {
 });
 
 describe("ALAZAB ART routes", () => {
-  it.each(["/settings", "/storage", "/contacts", "/privacy", "/terms", "/cookies", "/legal"])(
-    "matches a page for %s",
-    (path) => {
-      const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-      expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
-    },
-  );
+  it.each([
+    "/settings",
+    "/storage",
+    "/contacts",
+    "/docs",
+    "/tasks",
+    "/privacy",
+    "/terms",
+    "/cookies",
+    "/legal",
+  ])("matches a page for %s", (path) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+  });
 });
 
 describe("File gallery, Documents Module & WhatsApp routes", () => {
@@ -42,6 +49,8 @@ describe("File gallery, Documents Module & WhatsApp routes", () => {
     ["/files/gallery", "/_authenticated/files/gallery"],
     ["/files/drive", "/_authenticated/files/drive"],
     ["/files/contacts", "/_authenticated/files/contacts"],
+    ["/files/gdocs", "/_authenticated/files/gdocs"],
+    ["/files/tasks", "/_authenticated/files/tasks"],
     ["/files/documents/abc", "/_authenticated/files/documents/$documentId"],
     ["/files/approvals", "/_authenticated/files/approvals"],
     ["/files/shares", "/_authenticated/files/shares"],

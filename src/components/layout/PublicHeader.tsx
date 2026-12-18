@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Menu, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
+import { PWAInstallButton } from "@/components/pwa/PWAInstallButton";
 
 interface PublicHeaderProps {
   onOpenQuote?: () => void;
@@ -129,6 +130,7 @@ export function PublicHeader({ onOpenQuote }: PublicHeaderProps) {
 
         {/* Zone 3: Single primary CTA + mobile drawer button */}
         <div className="flex items-center gap-2 shrink-0">
+          <PWAInstallButton variant="header" className="hidden sm:inline-flex" />
           {signedIn ? (
             <Link
               to="/files"
@@ -222,6 +224,9 @@ export function PublicHeader({ onOpenQuote }: PublicHeaderProps) {
                 {isArabic ? "اطلب عرض سعر الآن" : "Request a Quote"}
               </button>
             )}
+            <div className="pt-2">
+              <PWAInstallButton variant="header" className="w-full justify-center" />
+            </div>
           </div>
         </nav>
       )}
