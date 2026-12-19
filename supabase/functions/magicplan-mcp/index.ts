@@ -8,7 +8,7 @@ import catalog from "./catalog.json" with { type: "json" };
 import type { Dict, Operation, ToolResult } from "./types.ts";
 import { isObject, toolResult } from "./types.ts";
 import { callMagicplan } from "./magicplan-client.ts";
-import { hasMcpRole, resolveMcpActor, type McpActor } from "../_shared/mcp-auth.ts";
+import { hasMcpRole, resolveMcpActor, timingSafeEqual, type McpActor } from "../_shared/mcp-auth.ts";
 
 const VERSION = "1.0.0";
 const OPERATIONS = catalog as Operation[];
@@ -212,10 +212,13 @@ Deno.serve(async (request: Request): Promise<Response> => {
   const expected = Deno.env.get("MCP_ACCESS_KEY");
   const headerKey = request.headers.get("x-mcp-key");
   const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!expected || (headerKey !== expected && bearer !== expected))
+  const validKey =
+    Boolean(expected) &&
+    ((await timingSafeEqual(headerKey, expected!)) || (await timingSafeEqual(bearer, expected!)));
+  if (!validKey)
     return response({ error: "Unauthorized" }, 401);
 
-  const actor = await resolveMcpActor(request, expected);
+  const actor = await resolveMcpActor(request, expected!);
 
     if (request.method === "GET") {
     return response({

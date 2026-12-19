@@ -8,12 +8,13 @@ export const Route = createFileRoute("/portfolio")({
       {
         name: "description",
         content:
-          "استعرض أكثر من 2,600 صورة لمشاريع العزب ارت المنفذة و156 مجسمًا ثلاثي الأبعاد تفاعليًا بزاوية 360° مباشرة من متصفحك.",
+          "استعرض 4,962 صورة و308 مجسمات ثلاثية الأبعاد تفاعلية بزاوية 360° مصنفة حسب مجلدات Cloudinary الكاملة لمشاريع العزب ارت.",
       },
       { property: "og:title", content: "معرض الأعمال والنماذج 3D | العزب ارت — ALAZAB ART" },
       {
         property: "og:description",
-        content: "معرض تفاعلي لصور المشاريع المنفذة ومجسمات التصميم ثلاثية الأبعاد.",
+        content:
+          "معرض تفاعلي لصور المشاريع المنفذة ومجسمات التصميم ثلاثية الأبعاد مع قوائم اختيارات قابلة للمشاركة.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

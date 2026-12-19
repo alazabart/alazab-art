@@ -93,7 +93,7 @@ cd /var/www/core && ./deploy/deploy.sh --rollback
 
 1. `curl https://alazab.art/api/health` ← يجب أن يرجع `status: "ok"` و `version: "1.0.0"`.
 2. `https://www.alazab.art` ← يتحول تلقائيًا `301` إلى `https://alazab.art`.
-3. `https://alazab.art/portfolio` ← معرض الأعمال (2,609 صورة) واستوديو 3D يعملان فورًا بدون تسجيل دخول.
+3. `https://alazab.art/portfolio` ← معرض الأعمال (4,962 صورة و308 مجسمات 3D) واستوديو 3D يعملان فورًا بدون تسجيل دخول.
 4. `https://alazab.art/auth` ← تسجيل الدخول يفتح مساحة العمل الإنتاجية `/files`.
 5. تأكد من تطابق `DAFTRA_WEBHOOK_SECRET` بين `/etc/az-webhook/.env` (`https://hooks.alazab.com/webhooks/daftra`) و `/var/www/core/.env` (`https://alazab.art/api/public/daftra-webhook`).
 6. إضافة `https://alazab.art/**` و `https://www.alazab.art/**` في إعدادات **Redirect URLs** داخل لوحة Supabase Auth.

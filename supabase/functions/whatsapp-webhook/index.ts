@@ -1,6 +1,7 @@
 // WhatsApp Cloud API webhook: GET verification challenge + POST event processing.
 // Inbound messages create contacts/conversations/messages; media is archived to MinIO.
 import { adminClient, archiveMedia } from "../_shared/wa.ts";
+import { timingSafeEqual } from "../_shared/mcp-auth.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -214,7 +215,8 @@ Deno.serve(async (req) => {
     const token = url.searchParams.get("hub.verify_token");
     const challenge = url.searchParams.get("hub.challenge");
     const expected = Deno.env.get("WHATSAPP_WEBHOOK_VERIFY_TOKEN");
-    if (mode === "subscribe" && token && expected && token === expected && challenge) {
+    const tokenOk = expected ? await timingSafeEqual(token, expected) : false;
+    if (mode === "subscribe" && tokenOk && challenge) {
       return new Response(challenge, { status: 200, headers: { "Content-Type": "text/plain" } });
     }
     return new Response("Forbidden", { status: 403 });

@@ -4,7 +4,7 @@
  * Auth: MCP_ACCESS_KEY via x-mcp-key / Bearer / ?key=
  * Upstream auth: UBERFIX_API_KEY sent as x-api-key to the maintenance gateway.
  */
-import { hasMcpRole, resolveMcpActor, type McpActor } from "../_shared/mcp-auth.ts";
+import { hasMcpRole, resolveMcpActor, timingSafeEqual, type McpActor } from "../_shared/mcp-auth.ts";
 
 const VERSION = "1.0.0";
 const GATEWAY_URL = Deno.env.get("UBERFIX_GATEWAY_URL") || "https://zrrffsjbfkphridqyais.supabase.co/functions/v1/maintenance-gateway";
@@ -175,6 +175,12 @@ async function invokeTool(name: string, args: Record<string, unknown>, actor: Mc
     return { content: [{ type: "text", text: JSON.stringify({ status: res.status, data: res.data }) }], isError: res.status >= 400 };
   }
   if (name === "uberfix_transition_stage") {
+    if (!hasMcpRole(actor, ["admin", "staff"])) {
+      return {
+        content: [{ type: "text", text: "Forbidden: transitioning maintenance requests requires a verified staff or admin user token" }],
+        isError: true,
+      };
+    }
     const toStage = needString(args, "to_stage");
     const reason = needString(args, "reason");
     if (!toStage || !(STAGES as readonly string[]).includes(toStage))
@@ -186,6 +192,12 @@ async function invokeTool(name: string, args: Record<string, unknown>, actor: Mc
     return { content: [{ type: "text", text: str({ status: res.status, data: res.data }) }], isError: res.status >= 400 };
   }
   if (name === "uberfix_add_note") {
+    if (!hasMcpRole(actor, ["admin", "staff"])) {
+      return {
+        content: [{ type: "text", text: "Forbidden: adding notes requires a verified staff or admin user token" }],
+        isError: true,
+      };
+    }
     const note = needString(args, "note");
     if (!note) return { content: [{ type: "text", text: "note مطلوب" }], isError: true };
     if (!requestId && !requestNumber)
@@ -194,6 +206,12 @@ async function invokeTool(name: string, args: Record<string, unknown>, actor: Mc
     return { content: [{ type: "text", text: str({ status: res.status, data: res.data }) }], isError: res.status >= 400 };
   }
   if (name === "uberfix_cancel") {
+    if (!hasMcpRole(actor, ["admin", "staff"])) {
+      return {
+        content: [{ type: "text", text: "Forbidden: cancelling maintenance requests requires a verified staff or admin user token" }],
+        isError: true,
+      };
+    }
     const reason = needString(args, "reason");
     if (!reason) return { content: [{ type: "text", text: "reason مطلوب" }], isError: true };
     if (!requestId && !requestNumber)
@@ -250,10 +268,13 @@ Deno.serve(async (request: Request): Promise<Response> => {
   const expected = Deno.env.get("MCP_ACCESS_KEY");
   const headerKey = request.headers.get("x-mcp-key");
   const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!expected || (headerKey !== expected && bearer !== expected))
+  const validKey =
+    Boolean(expected) &&
+    ((await timingSafeEqual(headerKey, expected!)) || (await timingSafeEqual(bearer, expected!)));
+  if (!validKey)
     return response({ error: "Unauthorized" }, 401);
 
-  const actor = await resolveMcpActor(request, expected);
+  const actor = await resolveMcpActor(request, expected!);
 
   if (request.method === "GET") {
     return response({

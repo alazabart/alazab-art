@@ -7,6 +7,23 @@ export interface McpActor {
   roles: McpActorRole[];
 }
 
+/** Constant-time string comparison via SHA-256 digests to avoid timing leaks on secrets. */
+export async function timingSafeEqual(supplied: string | null | undefined, expected: string): Promise<boolean> {
+  if (!supplied || !expected) return false;
+  const encoder = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(supplied)),
+    crypto.subtle.digest("SHA-256", encoder.encode(expected)),
+  ]);
+  const av = new Uint8Array(a);
+  const bv = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < bv.length; i++) {
+    diff |= (av[i] ?? 0) ^ (bv[i] ?? 0);
+  }
+  return diff === 0;
+}
+
 /**
  * Extracts a Supabase user JWT from `x-user-jwt` or `Authorization: Bearer <jwt>`
  * (ignoring the shared MCP_ACCESS_KEY if sent in Authorization) and verifies both
@@ -15,7 +32,8 @@ export interface McpActor {
 export async function resolveMcpActor(request: Request, mcpKey: string): Promise<McpActor | null> {
   const explicitJwt = request.headers.get("x-user-jwt")?.trim();
   const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
-  const token = explicitJwt || (bearer && bearer !== mcpKey ? bearer : null);
+  const bearerMatchesKey = bearer ? await timingSafeEqual(bearer, mcpKey) : false;
+  const token = explicitJwt || (bearer && !bearerMatchesKey ? bearer : null);
   if (!token) return null;
 
   const url = Deno.env.get("SUPABASE_URL");

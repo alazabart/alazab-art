@@ -300,10 +300,29 @@ async function validSecret(
   let difference = 0;
 
   for (let i = 0; i < expectedHash.length; i++) {
-    difference |= actualHash[i] ^ expectedHash[i];
+    difference |= (actualHash[i] ?? 0) ^ (expectedHash[i] ?? 0);
   }
 
   return difference === 0;
+}
+
+async function logSyncRun(
+  supabase: ReturnType<typeof createClient>,
+  entry: { source: string; processed: number; failed: number; error?: string | null },
+): Promise<void> {
+  try {
+    await supabase.from("daftra_sync_logs").insert({
+      source: entry.source,
+      processed: entry.processed,
+      failed: entry.failed,
+      error: entry.error ?? null,
+    });
+  } catch (logErr) {
+    console.warn(
+      "Failed to record daftra_sync_logs entry",
+      logErr instanceof Error ? logErr.message : String(logErr),
+    );
+  }
 }
 
 export async function handleDaftraSync(
@@ -324,7 +343,13 @@ export async function handleDaftraSync(
   }
 
   try {
-    const syncSecret = requiredEnv("DAFTRA_SYNC_SECRET");
+    const syncSecret =
+      Deno.env.get("DAFTRA_SYNC_SECRET")?.trim() ||
+      Deno.env.get("DAFTRA_WEBHOOK_SECRET")?.trim();
+
+    if (!syncSecret) {
+      throw new Error("Missing environment variable: DAFTRA_SYNC_SECRET or DAFTRA_WEBHOOK_SECRET");
+    }
 
     const customHeader = req.headers.get("x-daftra-secret");
     const authorization = req.headers.get("authorization");
@@ -406,6 +431,13 @@ export async function handleDaftraSync(
         message: error.message,
       });
 
+      await logSyncRun(supabase, {
+        source: "daftra-sync",
+        processed: 0,
+        failed: 1,
+        error: error.message,
+      });
+
       return respond(
         {
           success: false,
@@ -414,6 +446,12 @@ export async function handleDaftraSync(
         500,
       );
     }
+
+    await logSyncRun(supabase, {
+      source: "daftra-sync",
+      processed: 1,
+      failed: 0,
+    });
 
     console.info("Daftra invoice synchronized", {
       invoiceId: row.id,

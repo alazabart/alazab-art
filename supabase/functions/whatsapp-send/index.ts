@@ -39,26 +39,35 @@ Deno.serve(async (req) => {
     return json({ error: "conversation_id ونص الرسالة مطلوبان" }, 400);
   }
 
-  // Conversation must belong to the caller.
+  // Verify staff/admin role in user_roles so access matches the inbox RLS policies.
+  const { data: roleRows } = await admin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId);
+  const isStaff = (roleRows ?? []).some((r: { role: string }) => r.role === "admin" || r.role === "staff");
+
+  // Conversation must belong to the caller or be accessible to staff.
   const { data: conv } = await admin
     .from("conversations")
     .select("id, user_id, contact_id, account_id")
     .eq("id", body.conversation_id)
     .maybeSingle();
-  if (!conv || conv.user_id !== userId) return json({ error: "المحادثة غير موجودة" }, 404);
+  if (!conv) return json({ error: "المحادثة غير موجودة" }, 404);
+  if (conv.user_id !== userId && !isStaff) return json({ error: "غير مصرح بالوصول إلى المحادثة" }, 403);
 
   const accountId = body.account_id ?? conv.account_id;
 
-  // Resolve the sending number and token.
+  // Resolve the sending number and token (secrets remain strictly server-side).
   let phoneNumberId: string | null = null;
   let token: string | null = null;
   if (accountId) {
-    const { data: account } = await admin
+    const accountQuery = admin
       .from("whatsapp_accounts")
-      .select("phone_number_id")
-      .eq("id", accountId)
-      .eq("user_id", userId)
-      .maybeSingle();
+      .select("phone_number_id, user_id")
+      .eq("id", accountId);
+    const { data: account } = await (isStaff
+      ? accountQuery.maybeSingle()
+      : accountQuery.eq("user_id", userId).maybeSingle());
     phoneNumberId = account?.phone_number_id ?? null;
     if (phoneNumberId) {
       const { data: secret } = await admin
@@ -101,7 +110,8 @@ Deno.serve(async (req) => {
   const { data: inserted, error: insertError } = await admin
     .from("messages")
     .insert({
-      user_id: userId,
+      user_id: conv.user_id,
+      sent_by: userId,
       conversation_id: conv.id,
       account_id: accountId,
       direction: "outbound",

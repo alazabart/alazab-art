@@ -11,7 +11,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { buildWhatsAppUrl, type PortfolioItem } from "@/lib/portfolio/catalog";
+import { buildWhatsAppUrl, formatBytes, type PortfolioItem } from "@/lib/portfolio/catalog";
 import { useLang } from "@/lib/i18n";
 
 interface PortfolioLightboxProps {
@@ -97,11 +97,31 @@ export function PortfolioLightbox({
               {String(currentIndex + 1).padStart(2, "0")} / {items.length}
             </span>
             <span aria-hidden="true">·</span>
-            <span className="truncate">
-              {isArabic ? item.collectionLabelAr : item.collectionLabelEn}
+            <span className="truncate font-mono" dir="ltr">
+              {item.folder}
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono uppercase">{item.ext}</span>
+            {item.width && item.height && (
+              <>
+                <span className="hidden sm:inline" aria-hidden="true">
+                  ·
+                </span>
+                <span className="hidden sm:inline font-mono tabular-nums" dir="ltr">
+                  {item.width}×{item.height}
+                </span>
+              </>
+            )}
+            {item.bytes > 0 && (
+              <>
+                <span className="hidden sm:inline" aria-hidden="true">
+                  ·
+                </span>
+                <span className="hidden sm:inline font-mono tabular-nums" dir="ltr">
+                  {formatBytes(item.bytes)}
+                </span>
+              </>
+            )}
           </div>
           <h2
             className="mt-0.5 truncate font-mono text-sm font-bold text-white sm:text-base"

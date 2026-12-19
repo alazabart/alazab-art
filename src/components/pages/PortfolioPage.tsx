@@ -1,40 +1,48 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Box,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Folder,
   Grid2X2,
   Grid3X3,
   Heart,
   Image as ImageIcon,
-  Layers,
+  Link2,
   MessageCircle,
+  RefreshCw,
   Search,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from "lucide-react";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { FolderTreeNav } from "@/components/portfolio/FolderTreeNav";
+import { Model3DCard } from "@/components/portfolio/Model3DCard";
 import { Model3DViewer } from "@/components/portfolio/Model3DViewer";
 import { PortfolioLightbox } from "@/components/portfolio/PortfolioLightbox";
 import { ShortlistDrawer } from "@/components/portfolio/ShortlistDrawer";
 import {
+  buildShortlistShareUrl,
   buildWhatsAppInquiryText,
-  buildWhatsAppUrl,
   filterPortfolioItems,
-  getFeaturedHeroItems,
-  getModelSeriesSummary,
-  getPortfolioCollections,
-  getPortfolioItems,
-  getPortfolioStats,
+  FOLDER_HINTS,
+  formatBytes,
+  getPortfolioBootstrap,
+  loadPortfolioCatalog,
   loadShortlistIds,
+  parseShortlistParam,
+  resolveShortlistTokens,
   saveShortlistIds,
-  type PortfolioCollectionId,
+  type CloudinaryAccountKey,
+  type PortfolioCatalogData,
   type PortfolioItem,
   type PortfolioMediaKind,
 } from "@/lib/portfolio/catalog";
@@ -97,9 +105,10 @@ function PortfolioImageCard({
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-[#151820] p-4 text-center text-white/70">
+          <div className="flex h-full w-full flex-col items-center justify-center bg-[#151820] p-4 text-center text-white/75">
             <ImageIcon className="size-7 text-[#F27D16]/75" />
             <span className="mt-2 font-mono text-xs font-semibold">{item.code}</span>
+            <span className="mt-0.5 font-mono text-[10px] text-white/50">{item.folder}</span>
           </div>
         )}
 
@@ -109,8 +118,8 @@ function PortfolioImageCard({
             <p className="truncate font-mono text-xs font-bold tracking-tight" dir="ltr">
               {item.code}
             </p>
-            <p className="truncate text-[11px] text-white/75">
-              {isArabic ? item.collectionLabelAr : item.collectionLabelEn}
+            <p className="truncate text-[11px] text-white/75" dir="ltr">
+              {item.folder} · {item.ext.toUpperCase()}
             </p>
           </div>
         </div>
@@ -145,106 +154,23 @@ function PortfolioImageCard({
   );
 }
 
-function PortfolioModel3DCard({
-  item,
-  saved,
-  isArabic,
-  onOpen,
-  onToggleSave,
-}: {
-  item: PortfolioItem;
-  saved: boolean;
-  isArabic: boolean;
-  onOpen: () => void;
-  onToggleSave: () => void;
-}) {
+function GallerySkeletonGrid({ density }: { density: "editorial" | "compact" }) {
   return (
-    <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-[#111318] text-white transition-all hover:-translate-y-0.5 hover:border-[#F27D16]/70">
-      <button
-        type="button"
-        onClick={onOpen}
-        className="relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden bg-[#141720] p-5 text-center"
-      >
-        {/* Architectural CAD Wireframe Grid Backdrop */}
-        <svg
-          viewBox="0 0 240 180"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-25 transition-opacity group-hover:opacity-40"
-          aria-hidden="true"
-        >
-          <defs>
-            <pattern id={`grid-${item.index}`} width="24" height="24" patternUnits="userSpaceOnUse">
-              <path
-                d="M 24 0 L 0 0 0 24"
-                fill="none"
-                stroke="#ffffff"
-                strokeOpacity="0.22"
-                strokeWidth="0.6"
-              />
-            </pattern>
-          </defs>
-          <rect width="240" height="180" fill={`url(#grid-${item.index})`} />
-        </svg>
-
-        {/* Isometric 3D Wireframe Cube Emblem */}
-        <div className="relative z-10 grid size-16 place-items-center rounded-2xl border border-[#F27D16]/40 bg-[#1B1F2A] text-[#F27D16] transition-transform duration-300 group-hover:scale-105">
-          <Box className="size-8 stroke-[1.6]" />
-        </div>
-
-        <span className="relative z-10 mt-3 font-mono text-[11px] uppercase tracking-widest text-[#F27D16]">
-          {item.isGlb ? (isArabic ? "عرض 360° تفاعلي" : "Interactive 360°") : "CAD · 3DS"}
-        </span>
-      </button>
-
-      <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#0D0F14] px-4 py-3">
-        <button type="button" onClick={onOpen} className="min-w-0 text-start">
-          <p
-            className="truncate font-mono text-sm font-bold text-white group-hover:text-[#F27D16]"
-            dir="ltr"
-          >
-            {item.code}
-          </p>
-          <p className="mt-0.5 truncate text-[11px] text-white/60">
-            {item.modelSeries ? `${isArabic ? "سلسلة" : "Series"} ${item.modelSeries}` : "3D"}
-            {" · "}
-            <span className="font-mono uppercase">{item.ext}</span>
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpen}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 text-xs font-semibold text-white transition-colors group-hover:border-[#F27D16] group-hover:bg-[#F27D16] group-hover:text-[#111318] whitespace-nowrap shrink-0"
-        >
-          <span>{isArabic ? "فحص 3D" : "Inspect"}</span>
-        </button>
-      </div>
-
-      {/* Quick Save Heart */}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleSave();
-        }}
-        aria-label={
-          saved
-            ? isArabic
-              ? "إزالة من اختياراتي"
-              : "Remove from shortlist"
-            : isArabic
-              ? "إضافة إلى اختياراتي"
-              : "Add to shortlist"
-        }
-        aria-pressed={saved}
-        className={`absolute end-2.5 top-2.5 z-10 grid size-9 place-items-center rounded-full border transition-colors ${
-          saved
-            ? "border-[#F27D16] bg-[#F27D16] text-[#111318]"
-            : "border-white/15 bg-[#111318]/80 text-white/85 hover:border-[#F27D16] hover:text-white"
-        }`}
-      >
-        <Heart className={`size-4 ${saved ? "fill-current" : ""}`} />
-      </button>
-    </article>
+    <div
+      aria-busy="true"
+      className={`mt-6 grid gap-4 ${
+        density === "editorial"
+          ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+          : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+      }`}
+    >
+      {Array.from({ length: 12 }).map((_, i) => (
+        <div
+          key={i}
+          className="aspect-[4/3] animate-pulse rounded-2xl border border-border bg-secondary/70"
+        />
+      ))}
+    </div>
   );
 }
 
@@ -253,11 +179,66 @@ export default function PortfolioPage() {
   const isArabic = lang === "ar";
   const DirArrow = dir === "rtl" ? ArrowLeft : ArrowRight;
 
-  const allItems = useMemo(() => getPortfolioItems(), []);
-  const collections = useMemo(() => getPortfolioCollections(), []);
-  const stats = useMemo(() => getPortfolioStats(), []);
-  const modelSeries = useMemo(() => getModelSeriesSummary(), []);
-  const heroFeatured = useMemo(() => getFeaturedHeroItems(), []);
+  // Instant SSR-safe bootstrap (<15 KB) with exact counts, hero images, and folder trees
+  const bootstrap = useMemo(() => getPortfolioBootstrap(), []);
+
+  // Lazy-loaded full 5,270-asset catalog
+  const [catalog, setCatalog] = useState<PortfolioCatalogData | null>(null);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+
+  const fetchCatalog = () => {
+    setCatalogLoading(true);
+    setCatalogError(null);
+    loadPortfolioCatalog()
+      .then((data) => {
+        setCatalog(data);
+        setCatalogLoading(false);
+      })
+      .catch(() => {
+        setCatalogError(
+          isArabic
+            ? "تعذر تحميل فهرس الأعمال الكامل حاليًا. يرجى إعادة المحاولة."
+            : "Could not load the full portfolio catalog right now. Please retry.",
+        );
+        setCatalogLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    let active = true;
+    loadPortfolioCatalog()
+      .then((data) => {
+        if (!active) return;
+        setCatalog(data);
+        setCatalogLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setCatalogError("Could not load the full portfolio catalog right now. Please retry.");
+        setCatalogLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const allItems = catalog?.items ?? [];
+  const stats = catalog?.stats ?? bootstrap.stats;
+  const accountTrees = catalog?.accountTrees ?? bootstrap.accountTrees;
+  const modelSeries = catalog?.modelSeries ?? [];
+  const heroFeatured = catalog?.hero ?? bootstrap.hero;
+
+  // Top-level exact Cloudinary folder showcase cards (across both accounts)
+  const featuredFolders = useMemo(
+    () =>
+      accountTrees
+        .flatMap((acc) => acc.folders)
+        .filter((node) => node.path !== "(root)" && node.totalCount > 0)
+        .sort((a, b) => b.totalCount - a.totalCount)
+        .slice(0, 10),
+    [accountTrees],
+  );
 
   const itemsById = useMemo(() => {
     const map = new Map<string, PortfolioItem>();
@@ -267,23 +248,43 @@ export default function PortfolioPage() {
 
   // Filtering & Display State
   const [mediaMode, setMediaMode] = useState<"all" | PortfolioMediaKind>("all");
-  const [activeCollection, setActiveCollection] = useState<"all" | PortfolioCollectionId>("all");
+  const [selectedCloud, setSelectedCloud] = useState<CloudinaryAccountKey>("all");
+  const [selectedFolder, setSelectedFolder] = useState<string>("all");
+  const [selectedFormat, setSelectedFormat] = useState<string>("ALL");
   const [activeSeries, setActiveSeries] = useState<string>("ALL");
   const [query, setQuery] = useState("");
   const [density, setDensity] = useState<"editorial" | "compact">("editorial");
   const [page, setPage] = useState(1);
+
+  // Mobile Filter Drawer & Desktop Sidebar Collapse
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  // Single-active inline 3D WebGL preview on card grid
+  const [activePreviewId, setActivePreviewId] = useState<string | null>(null);
 
   // Interactive Viewers & Drawers
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeModel3D, setActiveModel3D] = useState<PortfolioItem | null>(null);
   const [embedded3DActive, setEmbedded3DActive] = useState(false);
   const [shortlistOpen, setShortlistOpen] = useState(false);
+  const [copiedBannerLink, setCopiedBannerLink] = useState(false);
 
   // Client Shortlist (hydrated after mount inside useEffect per SSR rule)
   const [shortlistIds, setShortlistIds] = useState<string[]>([]);
+  const [sharedTokens, setSharedTokens] = useState<string[]>([]);
+  const [sharedBannerDismissed, setSharedBannerDismissed] = useState(false);
+
   useEffect(() => {
     setShortlistIds(loadShortlistIds());
+    setSharedTokens(parseShortlistParam(window.location.search));
   }, []);
+
+  // Resolve shared shortlist link items once the full catalog finishes loading
+  const sharedItems = useMemo(
+    () =>
+      catalog && sharedTokens.length > 0 ? resolveShortlistTokens(sharedTokens, catalog.items) : [],
+    [catalog, sharedTokens],
+  );
 
   const shortlistSet = useMemo(() => new Set(shortlistIds), [shortlistIds]);
   const shortlistItems = useMemo(
@@ -300,6 +301,17 @@ export default function PortfolioPage() {
       saveShortlistIds(next);
       return next;
     });
+  };
+
+  const applySharedToShortlist = () => {
+    if (sharedItems.length === 0) return;
+    setShortlistIds((prev) => {
+      const merged = Array.from(new Set([...sharedItems.map((i) => i.id), ...prev]));
+      saveShortlistIds(merged);
+      return merged;
+    });
+    setSharedBannerDismissed(true);
+    setShortlistOpen(true);
   };
 
   const clearShortlist = () => {
@@ -322,7 +334,8 @@ export default function PortfolioPage() {
     setQuoteRef(null);
     setQuoteWaUrl(null);
     if (selected.length > 0) {
-      setQuoteNotes(buildWhatsAppInquiryText(selected, isArabic));
+      const shareUrl = buildShortlistShareUrl(selected);
+      setQuoteNotes(buildWhatsAppInquiryText(selected, isArabic, shareUrl));
     } else {
       setQuoteNotes("");
     }
@@ -384,37 +397,57 @@ export default function PortfolioPage() {
     gallerySectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const selectCollection = (colId: "all" | PortfolioCollectionId) => {
-    setActiveCollection(colId);
+  const selectFolder = (cloud: CloudinaryAccountKey, folder: string) => {
+    setSelectedCloud(cloud);
+    setSelectedFolder(folder);
+    setActivePreviewId(null);
     setPage(1);
-    if (colId === "models3d") {
+    if (folder === "3d" || folder.endsWith("/3d") || folder.startsWith("3d/")) {
       setMediaMode("model3d");
-    } else if (colId !== "all" && mediaMode === "model3d") {
-      setMediaMode("image");
+    } else if (folder !== "all" && mediaMode === "model3d") {
+      setMediaMode("all");
     }
   };
 
   const selectMediaMode = (mode: "all" | PortfolioMediaKind) => {
     setMediaMode(mode);
+    setActivePreviewId(null);
     setPage(1);
-    if (mode === "model3d") {
-      setActiveCollection("models3d");
-    } else if (mode === "image" && activeCollection === "models3d") {
-      setActiveCollection("all");
-    } else if (mode === "all") {
-      setActiveCollection("all");
+    if (mode !== "model3d") {
+      setActiveSeries("ALL");
     }
   };
+
+  const resetFilters = () => {
+    setQuery("");
+    setMediaMode("all");
+    setSelectedCloud("all");
+    setSelectedFolder("all");
+    setSelectedFormat("ALL");
+    setActiveSeries("ALL");
+    setActivePreviewId(null);
+    setPage(1);
+  };
+
+  const activeFilterCount =
+    (selectedCloud !== "all" ? 1 : 0) +
+    (selectedFolder !== "all" ? 1 : 0) +
+    (mediaMode !== "all" ? 1 : 0) +
+    (selectedFormat !== "ALL" ? 1 : 0) +
+    (activeSeries !== "ALL" ? 1 : 0) +
+    (query.trim() ? 1 : 0);
 
   const filteredItems = useMemo(
     () =>
       filterPortfolioItems(allItems, {
         mediaMode,
-        collection: activeCollection,
+        cloudName: selectedCloud,
+        folder: selectedFolder,
+        format: selectedFormat,
         modelSeries: activeSeries,
         query,
       }),
-    [allItems, mediaMode, activeCollection, activeSeries, query],
+    [allItems, mediaMode, selectedCloud, selectedFolder, selectedFormat, activeSeries, query],
   );
 
   // Image-only subset of current filter for seamless Lightbox prev/next navigation
@@ -432,18 +465,20 @@ export default function PortfolioPage() {
   }, [filteredItems, safePage]);
 
   const openItemPreview = (item: PortfolioItem) => {
+    setActivePreviewId(null);
     if (item.kind === "model3d") {
       setActiveModel3D(item);
+      return;
+    }
+    if (!catalog) {
+      setLightboxIndex(null);
       return;
     }
     const idx = filteredImages.findIndex((img) => img.id === item.id);
     if (idx >= 0) {
       setLightboxIndex(idx);
     } else {
-      // Item opened from Hero or Shortlist outside current filter: reset filter cleanly to show it
-      setMediaMode("all");
-      setActiveCollection("all");
-      setQuery("");
+      resetFilters();
       const allImgIdx = allItems
         .filter((i) => i.kind === "image")
         .findIndex((i) => i.id === item.id);
@@ -454,6 +489,7 @@ export default function PortfolioPage() {
   };
 
   const jumpPage = (nextPage: number) => {
+    setActivePreviewId(null);
     setPage(nextPage);
     scrollToGallery();
   };
@@ -470,6 +506,16 @@ export default function PortfolioPage() {
     return arr;
   }, [safePage, totalPages]);
 
+  const handleCopyCurrentShortlist = async () => {
+    try {
+      await navigator.clipboard.writeText(buildShortlistShareUrl(shortlistItems));
+      setCopiedBannerLink(true);
+      window.setTimeout(() => setCopiedBannerLink(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-[#F27D16]/25">
       <PublicHeader onOpenQuote={() => openQuoteWithItems(shortlistItems)} />
@@ -477,13 +523,13 @@ export default function PortfolioPage() {
       {/* Section 1: Asymmetric Editorial Split Hero */}
       <section className="border-b border-border bg-[#0E1015] text-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="grid items-stretch gap-10 lg:grid-cols-12">
             {/* Start Column: Typographic Hierarchy */}
-            <div className="space-y-6 lg:col-span-6">
-              <p className="font-mono text-xs font-semibold tracking-wider text-[#F27D16]">
+            <div className="flex flex-col justify-center space-y-6 lg:col-span-6">
+              <p className="font-mono text-xs font-medium text-[#F27D16]">
                 {isArabic
-                  ? "العزب ارت · معرض الأعمال والكتالوج التفاعلي"
-                  : "ALAZAB ART · CLIENT SHOWCASE & 3D ARCHIVE"}
+                  ? "العزب ارت · معرض الأعمال الكامل واستوديو 3D"
+                  : "Alazab Art · Full Portfolio & 3D Studio"}
               </p>
 
               <h1
@@ -497,8 +543,8 @@ export default function PortfolioPage() {
 
               <p className="max-w-xl text-sm leading-8 text-white/78 sm:text-base">
                 {isArabic
-                  ? "استعرض مشاريعنا المنفذة، تجهيزات الفروع التجارية ومراكز السبا، الخامات والإضاءة، وافحص أكثر من 156 مجسمًا ثلاثي الأبعاد بزاوية 360° مباشرة من متصفحك واجمع اختياراتك لطلب عرض سعر فوري."
-                  : "Explore completed architectural fit-outs, commercial retail branches, luxury spa interiors, materials, and inspect 156 interactive 360° 3D models directly in your browser—then shortlist your favorites for a tailored quote."}
+                  ? `استعرض ${stats.total.toLocaleString()} عنصرًا مصنفًا حسب هيكل مجلدات Cloudinary الكامل عبر حسابي الشركة: التشطيبات الفاخرة، الخامات، الإضاءة، و${stats.glbCount} مجسمًا ثلاثي الأبعاد جاهزًا للمعاينة الحية بزاوية 360° ومشاركة قائمة اختياراتك.`
+                  : `Browse all ${stats.total.toLocaleString()} assets organized by our exact Cloudinary folder structure across luxury finishing, architectural materials, lighting, and ${stats.glbCount} interactive 360° GLB 3D models—with shareable shortlists.`}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -508,7 +554,7 @@ export default function PortfolioPage() {
                     selectMediaMode("all");
                     scrollToGallery();
                   }}
-                  className="inline-flex h-12 items-center gap-2 rounded-lg bg-[#F27D16] px-6 text-sm font-bold text-[#111318] transition-all hover:bg-[#ff8e2b] active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex h-12 items-center gap-2 rounded-lg bg-[#F27D16] px-6 text-sm font-bold text-[#111318] transition-colors hover:bg-[#ff8e2b] whitespace-nowrap"
                 >
                   <span>{isArabic ? "تصفح المعرض الكامل" : "Browse Full Gallery"}</span>
                   <DirArrow className="size-4" aria-hidden="true" />
@@ -548,10 +594,8 @@ export default function PortfolioPage() {
                   />
                   <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/85 via-black/35 to-transparent p-4">
                     <div>
-                      <p className="text-[11px] font-medium text-[#F27D16]">
-                        {isArabic
-                          ? heroFeatured.primary.collectionLabelAr
-                          : heroFeatured.primary.collectionLabelEn}
+                      <p className="font-mono text-[11px] font-medium text-[#F27D16]" dir="ltr">
+                        {heroFeatured.primary.folder}
                       </p>
                       <p className="font-mono text-sm font-bold text-white" dir="ltr">
                         {heroFeatured.primary.code}
@@ -581,8 +625,8 @@ export default function PortfolioPage() {
                     <p className="truncate font-mono text-xs font-bold text-white" dir="ltr">
                       {tile.code}
                     </p>
-                    <p className="truncate text-[11px] text-white/70">
-                      {isArabic ? tile.collectionLabelAr : tile.collectionLabelEn}
+                    <p className="truncate font-mono text-[11px] text-white/75" dir="ltr">
+                      {tile.folder}
                     </p>
                   </div>
                 </button>
@@ -610,36 +654,38 @@ export default function PortfolioPage() {
             </div>
             <div>
               <div className="font-mono text-2xl font-bold tabular-nums text-white sm:text-3xl">
-                {stats.collections}
+                {stats.folders}
               </div>
               <div className="mt-1 text-xs text-white/65">
-                {isArabic ? "مجموعات وتخصصات تنفيذية" : "Specialized Collections"}
+                {isArabic
+                  ? `مجلدًا في ${stats.accounts} حسابات`
+                  : `Folders across ${stats.accounts} Accounts`}
               </div>
             </div>
             <div>
               <div className="font-mono text-2xl font-bold tabular-nums text-white sm:text-3xl">
-                {shortlistItems.length}
+                {formatBytes(stats.totalBytes)}
               </div>
               <div className="mt-1 text-xs text-white/65">
-                {isArabic ? "في قائمة اختياراتك الحالية" : "Saved in Your Shortlist"}
+                {isArabic ? "إجمالي أرشيف الوسائط" : "Total Media Archive"}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 2: Curated Collections Visual Strip */}
+      {/* Section 2: Top Cloudinary Folders Visual Strip */}
       <section className="border-b border-border bg-card/60 py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                {isArabic ? "تصفح حسب المجموعة والتخصص" : "Browse by Curated Collection"}
+                {isArabic ? "المجلدات الرئيسية في Cloudinary" : "Explore Cloudinary Folders"}
               </h2>
               <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                 {isArabic
-                  ? "اختر أي مجموعة للانتقال مباشرة إلى صورها ونماذجها المصنّفة بعناية."
-                  : "Select any collection to jump directly into its curated photographs or 3D models."}
+                  ? "هيكل مطابق تمامًا للمجلدات الفعلية عبر حسابي dn4ne1ep1 و dxtrf2azn."
+                  : "Exact mirror of live folder hierarchies across dn4ne1ep1 and dxtrf2azn."}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -655,45 +701,59 @@ export default function PortfolioPage() {
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {collections.map((col) => {
-              const active = activeCollection === col.id;
+            {featuredFolders.map((folder) => {
+              const active = selectedCloud === folder.cloudName && selectedFolder === folder.path;
+              const isModelOnly = folder.model3dCount > 0 && folder.imageCount === 0;
+              const hint = FOLDER_HINTS[folder.path];
+
               return (
                 <button
-                  key={col.id}
+                  key={folder.key}
                   type="button"
                   onClick={() => {
-                    selectCollection(col.id);
+                    selectFolder(folder.cloudName as CloudinaryAccountKey, folder.path);
                     scrollToGallery();
                   }}
-                  className={`group relative flex flex-col overflow-hidden rounded-xl border text-start transition-all ${
+                  className={`group relative flex flex-col overflow-hidden rounded-xl border text-start transition-colors ${
                     active
                       ? "border-[#F27D16] ring-2 ring-[#F27D16]/25"
                       : "border-border bg-card hover:border-[#F27D16]/55"
                   }`}
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#151820]">
-                    {col.kind === "model3d" ? (
+                    {isModelOnly || !folder.coverUrl ? (
                       <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#151820] via-[#1c2130] to-[#0f1117]">
                         <Box className="size-9 text-[#F27D16] transition-transform duration-300 group-hover:scale-110" />
                       </div>
                     ) : (
                       <img
-                        src={col.coverUrl}
-                        alt={isArabic ? col.labelAr : col.labelEn}
+                        src={folder.coverUrl}
+                        alt={folder.path}
                         loading="lazy"
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                     <span className="absolute bottom-2 end-2.5 font-mono text-xs font-bold tabular-nums text-white">
-                      {col.count.toLocaleString()}
+                      {folder.totalCount.toLocaleString()}
+                    </span>
+                    <span
+                      className="absolute bottom-2 start-2.5 font-mono text-[10px] text-white/75"
+                      dir="ltr"
+                    >
+                      {folder.cloudName}
                     </span>
                   </div>
                   <div className="px-3 py-2.5">
-                    <p className="truncate font-display text-xs font-bold text-foreground sm:text-sm">
-                      {isArabic ? col.labelAr : col.labelEn}
+                    <p className="truncate font-mono text-xs font-bold text-foreground" dir="ltr">
+                      {folder.path}
                     </p>
+                    {hint && (
+                      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                        {isArabic ? hint.ar : hint.en}
+                      </p>
+                    )}
                   </div>
                 </button>
               );
@@ -710,23 +770,23 @@ export default function PortfolioPage() {
               {!embedded3DActive ? (
                 <div className="flex flex-col items-start justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-center">
                   <div className="max-w-2xl space-y-2.5">
-                    <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#F27D16]">
+                    <p className="inline-flex items-center gap-2 font-mono text-xs font-medium text-[#F27D16]">
                       <Sparkles className="size-3.5" aria-hidden="true" />
                       <span>
                         {isArabic
                           ? "استوديو المعاينة ثلاثية الأبعاد المباشر · WebGL"
-                          : "LIVE INTERACTIVE 3D STUDIO · WEBGL"}
+                          : "Live Interactive 3D Studio · WebGL"}
                       </span>
                     </p>
                     <h2 className="font-display text-xl font-bold text-white sm:text-2xl">
                       {isArabic
-                        ? "جرّب فحص المجسمات ثلاثية الأبعاد بزاوية 360° وتغيير الإضاءة والزوايا"
-                        : "Inspect 3D Furniture & Architectural Models in Real-Time 360°"}
+                        ? `افحص ${stats.glbCount} مجسمًا ثلاثي الأبعاد مباشرة من البطاقة أو بملء الشاشة`
+                        : `Inspect ${stats.glbCount} Interactive 3D Models Inline or in Full Studio`}
                     </h2>
                     <p className="text-sm leading-7 text-white/75">
                       {isArabic
-                        ? `يضم المعرض ${stats.glbCount} نموذجًا هندسيًا بصيغة GLB جاهزًا للمعاينة الحية مع تبديل إضاءة الاستوديو وعرض الشبكة الهندسية.`
-                        : `Explore ${stats.glbCount} interactive GLB models with studio lighting presets, orthographic angles, and wireframe geometry inspection.`}
+                        ? "كل بطاقة مجسم تدعم المعاينة الحية التفاعلية أو فتح الاستوديو الكامل مع إضاءة نهارية ودافئة وداكنة وعرض الشبكة الهندسية."
+                        : "Toggle live 360° preview right inside any GLB card, or open the full studio with daylight, warm, and dark presets plus wireframe inspection."}
                     </p>
                   </div>
 
@@ -739,8 +799,8 @@ export default function PortfolioPage() {
                       <Box className="size-4" />
                       <span>
                         {isArabic
-                          ? `تشغيل معاينة ${heroFeatured.spotlight3d.code}`
-                          : `Launch Live ${heroFeatured.spotlight3d.code}`}
+                          ? `معاينة ${heroFeatured.spotlight3d.code}`
+                          : `Launch ${heroFeatured.spotlight3d.code}`}
                       </span>
                     </button>
                     <button
@@ -772,83 +832,59 @@ export default function PortfolioPage() {
         </section>
       )}
 
-      {/* Section 4: Main Filterable Gallery Explorer */}
-      <section ref={gallerySectionRef} className="flex-1 py-10">
-        {/* Compact Sticky Filter Bar (respecting < 15% mobile height) */}
+      {/* Section 4: Main Explorer (Exact Folder Tree Sidebar + Clean Mobile Filter Drawer) */}
+      <section ref={gallerySectionRef} className="flex-1 py-8">
+        {/* Ultra-compact Single-Row Sticky Toolbar (respects 15% mobile sticky cap) */}
         <div className="sticky top-16 z-30 border-y border-border bg-background/95 backdrop-blur-md">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-            {/* Media Mode Segmented Control */}
-            <div
-              role="tablist"
-              aria-label={isArabic ? "نوع المعروضات" : "Media type"}
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-secondary/60 p-1"
-            >
-              {(
-                [
-                  { id: "all", ar: "الكل", en: "All", count: stats.total },
-                  { id: "image", ar: "الصور", en: "Photos", count: stats.images },
-                  { id: "model3d", ar: "مجسمات 3D", en: "3D Models", count: stats.models3d },
-                ] as const
-              ).map((tab) => {
-                const active = mediaMode === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => selectMediaMode(tab.id)}
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap ${
-                      active
-                        ? "bg-card font-bold text-foreground shadow-xs"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <span>{isArabic ? tab.ar : tab.en}</span>
-                    <span className="font-mono text-[11px] tabular-nums opacity-70">
-                      {tab.count.toLocaleString()}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Search Input + Density + Shortlist Trigger */}
-            <div className="flex flex-1 items-center justify-end gap-2 sm:flex-initial">
-              <div className="relative flex-1 sm:w-64">
-                <Search
-                  className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
+            {/* Search Input */}
+            <div className="relative min-w-0 flex-1 sm:max-w-sm">
+              <Search
+                className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={isArabic ? "ابحث بالكود أو اسم المجلد..." : "Search code or folder..."}
+                className="h-10 w-full rounded-lg border border-border bg-card ps-9 pe-8 text-xs outline-none transition-colors focus:border-[#F27D16] focus:ring-2 focus:ring-[#F27D16]/20"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
                     setPage(1);
                   }}
-                  placeholder={
-                    isArabic
-                      ? "ابحث بالكود أو المجموعة (مثال: PRJ, AM01)..."
-                      : "Search code or collection (PRJ, AM01)..."
-                  }
-                  className="h-9 w-full rounded-lg border border-border bg-card ps-9 pe-8 text-xs outline-none transition-colors focus:border-[#F27D16] focus:ring-2 focus:ring-[#F27D16]/20"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                      setPage(1);
-                    }}
-                    aria-label={isArabic ? "مسح البحث" : "Clear"}
-                    className="absolute end-1.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                )}
-              </div>
+                  aria-label={isArabic ? "مسح البحث" : "Clear search"}
+                  className="absolute end-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
 
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Mobile Filter Sheet Trigger */}
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(true)}
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-[#F27D16] lg:hidden whitespace-nowrap"
+              >
+                <SlidersHorizontal className="size-4 text-[#F27D16]" />
+                <span>{isArabic ? "الفلاتر" : "Filters"}</span>
+                {activeFilterCount > 0 && (
+                  <span className="font-mono text-[11px] font-bold text-[#F27D16] tabular-nums">
+                    ({activeFilterCount})
+                  </span>
+                )}
+              </button>
+
+              {/* Desktop Density Switch */}
               <div className="hidden sm:inline-flex items-center rounded-lg border border-border bg-card p-0.5">
                 <button
                   type="button"
@@ -878,17 +914,42 @@ export default function PortfolioPage() {
                 </button>
               </div>
 
+              {/* Shortlist Share Quick Action (desktop when items exist) */}
+              {shortlistItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => void handleCopyCurrentShortlist()}
+                  className="hidden md:inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-[#F27D16] whitespace-nowrap"
+                >
+                  {copiedBannerLink ? (
+                    <Check className="size-3.5 text-emerald-500" />
+                  ) : (
+                    <Link2 className="size-3.5 text-[#F27D16]" />
+                  )}
+                  <span>
+                    {copiedBannerLink
+                      ? isArabic
+                        ? "تم نسخ الرابط"
+                        : "Link Copied"
+                      : isArabic
+                        ? "مشاركة الرابط"
+                        : "Share Link"}
+                  </span>
+                </button>
+              )}
+
+              {/* Shortlist Drawer Trigger */}
               <button
                 type="button"
                 onClick={() => setShortlistOpen(true)}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   shortlistItems.length > 0
                     ? "border-[#F27D16] bg-[#F27D16] text-[#111318] hover:bg-[#ff8e2b]"
                     : "border-border bg-card text-foreground hover:border-[#F27D16]"
                 }`}
               >
-                <Heart className={`size-3.5 ${shortlistItems.length > 0 ? "fill-current" : ""}`} />
-                <span className="hidden md:inline">{isArabic ? "اختياراتي" : "Shortlist"}</span>
+                <Heart className={`size-4 ${shortlistItems.length > 0 ? "fill-current" : ""}`} />
+                <span className="hidden sm:inline">{isArabic ? "اختياراتي" : "Shortlist"}</span>
                 <span className="font-mono tabular-nums">{shortlistItems.length}</span>
               </button>
             </div>
@@ -896,299 +957,329 @@ export default function PortfolioPage() {
         </div>
 
         <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-          {/* Active Collection Horizontal Navigation Tabs */}
-          <div className="flex items-center gap-5 overflow-x-auto border-b border-border pb-3 text-xs">
-            <button
-              type="button"
-              onClick={() => selectCollection("all")}
-              className={`shrink-0 pb-1 font-medium transition-colors whitespace-nowrap ${
-                activeCollection === "all"
-                  ? "border-b-2 border-[#F27D16] font-bold text-[#F27D16]"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {isArabic ? "جميع المجموعات" : "All Collections"}
-            </button>
-            {collections.map((col) => {
-              const active = activeCollection === col.id;
-              return (
+          {/* Shared Shortlist Link Banner (only appears when URL contains ?shortlist=...) */}
+          {sharedItems.length > 0 && !sharedBannerDismissed && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F27D16]/40 bg-[#F27D16]/10 px-4 py-3.5">
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+                <Link2 className="size-4 shrink-0 text-[#F27D16]" />
+                <span className="font-medium text-foreground">
+                  {isArabic
+                    ? `تم فتح قائمة مشاركة تضم ${sharedItems.length} عناصر مختارة من المعرض.`
+                    : `Shared shortlist loaded with ${sharedItems.length} selected items.`}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
                 <button
-                  key={col.id}
                   type="button"
-                  onClick={() => selectCollection(col.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 pb-1 font-medium transition-colors whitespace-nowrap ${
-                    active
-                      ? "border-b-2 border-[#F27D16] font-bold text-[#F27D16]"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  onClick={applySharedToShortlist}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#F27D16] px-3.5 text-xs font-bold text-[#111318] hover:bg-[#ff8e2b] whitespace-nowrap"
                 >
-                  <span>{isArabic ? col.labelAr : col.labelEn}</span>
-                  <span className="font-mono text-[11px] tabular-nums opacity-65">{col.count}</span>
+                  <Heart className="size-3.5" />
+                  <span>{isArabic ? "حفظ في اختياراتي" : "Save to My Shortlist"}</span>
                 </button>
-              );
-            })}
-          </div>
-
-          {/* 3D Series Sub-Filter (shown when browsing 3D models) */}
-          {mediaMode === "model3d" && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-b border-border/70 pb-4 text-xs">
-              <span className="flex items-center gap-1.5 text-muted-foreground me-1">
-                <Layers className="size-3.5 text-[#F27D16]" />
-                <span>{isArabic ? "السلسلة الهندسية:" : "3D Series:"}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveSeries("ALL");
-                  setPage(1);
-                }}
-                className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors ${
-                  activeSeries === "ALL"
-                    ? "border-[#F27D16] bg-[#F27D16] font-bold text-[#111318]"
-                    : "border-border bg-card text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {isArabic ? "الكل" : "ALL"} ({stats.models3d})
-              </button>
-              {modelSeries.map((s) => (
                 <button
-                  key={s.series}
                   type="button"
-                  onClick={() => {
-                    setActiveSeries(s.series);
+                  onClick={() => openQuoteWithItems(sharedItems)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-[#F27D16] whitespace-nowrap"
+                >
+                  <span>{isArabic ? "طلب عرض سعر لها" : "Request Quote"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSharedBannerDismissed(true)}
+                  aria-label={isArabic ? "إغلاق" : "Dismiss"}
+                  className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:text-foreground"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Main 2-Column Layout: Desktop Folder Tree + Content Grid */}
+          <div className="grid gap-8 lg:grid-cols-[270px_minmax(0,1fr)]">
+            {/* Desktop Exact Cloudinary Folder Sidebar */}
+            <aside className="hidden lg:block">
+              <div className="sticky top-[132px] max-h-[calc(100vh-156px)] overflow-y-auto rounded-2xl border border-border bg-card/70 p-4">
+                <FolderTreeNav
+                  accountTrees={accountTrees}
+                  selectedCloud={selectedCloud}
+                  selectedFolder={selectedFolder}
+                  mediaMode={mediaMode}
+                  selectedFormat={selectedFormat}
+                  formatCounts={stats.formatCounts}
+                  totalCount={stats.total}
+                  imageCount={stats.images}
+                  model3dCount={stats.models3d}
+                  modelSeries={modelSeries}
+                  activeSeries={activeSeries}
+                  onSelectFolder={selectFolder}
+                  onSelectMediaMode={selectMediaMode}
+                  onSelectFormat={(fmt) => {
+                    setSelectedFormat(fmt);
                     setPage(1);
                   }}
-                  className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors ${
-                    activeSeries === s.series
-                      ? "border-[#F27D16] bg-[#F27D16] font-bold text-[#111318]"
-                      : "border-border bg-card text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {s.series} · {s.count}
-                </button>
-              ))}
-            </div>
-          )}
+                  onSelectSeries={(s) => {
+                    setActiveSeries(s);
+                    setPage(1);
+                  }}
+                  onReset={resetFilters}
+                />
+              </div>
+            </aside>
 
-          {/* Results Status Summary */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <span className="font-mono font-semibold tabular-nums text-foreground">
-                {filteredItems.length.toLocaleString()}
-              </span>
-              <span>{isArabic ? "عنصر مطابق" : "matching items"}</span>
-              {totalPages > 1 && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">
-                    {isArabic
-                      ? `صفحة ${safePage} من ${totalPages}`
-                      : `Page ${safePage} of ${totalPages}`}
+            {/* Right Results Column */}
+            <div className="min-w-0">
+              {/* Clean Active Path Breadcrumb + Count Summary */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span
+                    className="inline-flex items-center gap-1.5 font-mono font-semibold text-foreground"
+                    dir="ltr"
+                  >
+                    <Folder className="size-3.5 text-[#F27D16]" />
+                    <span>
+                      {selectedCloud === "all" ? "all-accounts" : selectedCloud}
+                      {selectedFolder !== "all" ? ` / ${selectedFolder}` : ""}
+                    </span>
                   </span>
-                </>
-              )}
-            </div>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono font-semibold tabular-nums text-foreground">
+                    {catalogLoading
+                      ? stats.total.toLocaleString()
+                      : filteredItems.length.toLocaleString()}
+                  </span>
+                  <span>{isArabic ? "عنصر" : "items"}</span>
+                  {selectedFormat !== "ALL" && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono uppercase">{selectedFormat}</span>
+                    </>
+                  )}
+                  {!catalogLoading && totalPages > 1 && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">
+                        {isArabic
+                          ? `صفحة ${safePage} من ${totalPages}`
+                          : `Page ${safePage} of ${totalPages}`}
+                      </span>
+                    </>
+                  )}
+                </div>
 
-            {(query ||
-              activeCollection !== "all" ||
-              mediaMode !== "all" ||
-              activeSeries !== "ALL") && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery("");
-                  setMediaMode("all");
-                  setActiveCollection("all");
-                  setActiveSeries("ALL");
-                  setPage(1);
-                }}
-                className="font-semibold text-[#F27D16] hover:underline"
-              >
-                {isArabic ? "إعادة ضبط الفلاتر" : "Reset Filters"}
-              </button>
-            )}
-          </div>
-
-          {/* Gallery Grid */}
-          {paginatedItems.length > 0 ? (
-            <div
-              className={`mt-6 grid gap-4 ${
-                density === "editorial"
-                  ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-                  : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
-              }`}
-            >
-              {paginatedItems.map((item, idx) => {
-                const isFeaturedBento =
-                  density === "editorial" &&
-                  item.kind === "image" &&
-                  idx === 0 &&
-                  safePage === 1 &&
-                  !query;
-
-                if (item.kind === "model3d") {
-                  return (
-                    <PortfolioModel3DCard
-                      key={item.id}
-                      item={item}
-                      saved={shortlistSet.has(item.id)}
-                      isArabic={isArabic}
-                      onOpen={() => openItemPreview(item)}
-                      onToggleSave={() => toggleShortlist(item.id)}
-                    />
-                  );
-                }
-
-                return (
-                  <PortfolioImageCard
-                    key={item.id}
-                    item={item}
-                    saved={shortlistSet.has(item.id)}
-                    isArabic={isArabic}
-                    featured={isFeaturedBento}
-                    onOpen={() => openItemPreview(item)}
-                    onToggleSave={() => toggleShortlist(item.id)}
-                  />
-                );
-              })}
-            </div>
-          ) : (
-            <div className="mt-8 rounded-2xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
-              <Search className="mx-auto size-10 text-muted-foreground/50" />
-              <p className="mt-4 font-display text-base font-bold text-foreground">
-                {isArabic ? "لا توجد عناصر مطابقة للبحث" : "No matching assets found"}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-                {isArabic
-                  ? "جرّب البحث بكود آخر أو تصفح إحدى المجموعات الجاهزة."
-                  : "Try another code or browse one of our curated collections."}
-              </p>
-            </div>
-          )}
-
-          {/* Clean Numbered Pagination */}
-          {totalPages > 1 && (
-            <nav
-              aria-label={isArabic ? "ترقيم صفحات المعرض" : "Gallery pagination"}
-              className="mt-10 flex flex-wrap items-center justify-center gap-2"
-            >
-              <button
-                type="button"
-                disabled={safePage <= 1}
-                onClick={() => jumpPage(safePage - 1)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-[#F27D16] disabled:pointer-events-none disabled:opacity-40"
-              >
-                {dir === "rtl" ? (
-                  <ChevronRight className="size-4" />
-                ) : (
-                  <ChevronLeft className="size-4" />
-                )}
-                <span>{isArabic ? "السابق" : "Previous"}</span>
-              </button>
-
-              {pageNumbers[0] && pageNumbers[0] > 1 && (
-                <>
+                {activeFilterCount > 0 && (
                   <button
                     type="button"
-                    onClick={() => jumpPage(1)}
-                    className="grid size-10 place-items-center rounded-lg border border-border bg-card font-mono text-xs font-semibold hover:border-[#F27D16]"
+                    onClick={resetFilters}
+                    className="font-semibold text-[#F27D16] hover:underline whitespace-nowrap"
                   >
-                    1
+                    {isArabic ? "إعادة ضبط الفلاتر" : "Reset Filters"}
                   </button>
-                  {pageNumbers[0] > 2 && <span className="px-1 text-muted-foreground">…</span>}
-                </>
+                )}
+              </div>
+
+              {/* Error State */}
+              {catalogError && !catalogLoading && (
+                <div className="mt-6 rounded-2xl border border-destructive/30 bg-card p-8 text-center">
+                  <AlertCircle className="mx-auto size-9 text-destructive" />
+                  <p className="mt-3 font-display text-sm font-bold text-foreground">
+                    {catalogError}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={fetchCatalog}
+                    className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-[#F27D16] px-4 text-xs font-bold text-[#111318]"
+                  >
+                    <RefreshCw className="size-4" />
+                    <span>{isArabic ? "إعادة المحاولة" : "Retry"}</span>
+                  </button>
+                </div>
               )}
 
-              {pageNumbers.map((num) => (
-                <button
-                  key={num}
-                  type="button"
-                  onClick={() => jumpPage(num)}
-                  aria-current={num === safePage ? "page" : undefined}
-                  className={`grid size-10 place-items-center rounded-lg border font-mono text-xs font-bold tabular-nums transition-colors ${
-                    num === safePage
-                      ? "border-[#F27D16] bg-[#F27D16] text-[#111318]"
-                      : "border-border bg-card text-foreground hover:border-[#F27D16]"
+              {/* Loading Skeleton State */}
+              {catalogLoading && <GallerySkeletonGrid density={density} />}
+
+              {/* Live Filtered Asset Grid */}
+              {!catalogLoading && !catalogError && paginatedItems.length > 0 && (
+                <div
+                  className={`mt-6 grid gap-4 ${
+                    density === "editorial"
+                      ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
+                      : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"
                   }`}
                 >
-                  {num}
-                </button>
-              ))}
+                  {paginatedItems.map((item, idx) => {
+                    const isFeaturedBento =
+                      density === "editorial" &&
+                      item.kind === "image" &&
+                      idx === 0 &&
+                      safePage === 1 &&
+                      !query;
 
-              {pageNumbers[pageNumbers.length - 1] &&
-                pageNumbers[pageNumbers.length - 1]! < totalPages && (
-                  <>
-                    {pageNumbers[pageNumbers.length - 1]! < totalPages - 1 && (
-                      <span className="px-1 text-muted-foreground">…</span>
+                    if (item.kind === "model3d") {
+                      return (
+                        <Model3DCard
+                          key={item.id}
+                          item={item}
+                          saved={shortlistSet.has(item.id)}
+                          isArabic={isArabic}
+                          previewActive={activePreviewId === item.id}
+                          onTogglePreview={(id) =>
+                            setActivePreviewId((prev) => (prev === id ? null : id))
+                          }
+                          onOpen={() => openItemPreview(item)}
+                          onToggleSave={() => toggleShortlist(item.id)}
+                        />
+                      );
+                    }
+
+                    return (
+                      <PortfolioImageCard
+                        key={item.id}
+                        item={item}
+                        saved={shortlistSet.has(item.id)}
+                        isArabic={isArabic}
+                        featured={isFeaturedBento}
+                        onOpen={() => openItemPreview(item)}
+                        onToggleSave={() => toggleShortlist(item.id)}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Empty Search State */}
+              {!catalogLoading && !catalogError && paginatedItems.length === 0 && (
+                <div className="mt-8 rounded-2xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
+                  <Search className="mx-auto size-10 text-muted-foreground/50" />
+                  <p className="mt-4 font-display text-base font-bold text-foreground">
+                    {isArabic ? "لا توجد عناصر مطابقة للبحث" : "No matching assets found"}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+                    {isArabic
+                      ? "جرّب البحث بكود آخر أو اختيار مجلد مختلف من القائمة."
+                      : "Try another code or pick a different folder from the tree."}
+                  </p>
+                </div>
+              )}
+
+              {/* Clean Numbered Pagination */}
+              {!catalogLoading && !catalogError && totalPages > 1 && (
+                <nav
+                  aria-label={isArabic ? "ترقيم صفحات المعرض" : "Gallery pagination"}
+                  className="mt-10 flex flex-wrap items-center justify-center gap-2"
+                >
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => jumpPage(safePage - 1)}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-[#F27D16] disabled:opacity-40"
+                  >
+                    {dir === "rtl" ? (
+                      <ChevronRight className="size-4" />
+                    ) : (
+                      <ChevronLeft className="size-4" />
                     )}
+                    <span>{isArabic ? "السابق" : "Prev"}</span>
+                  </button>
+
+                  {pageNumbers.map((p) => (
                     <button
+                      key={p}
                       type="button"
-                      onClick={() => jumpPage(totalPages)}
-                      className="grid size-10 place-items-center rounded-lg border border-border bg-card font-mono text-xs font-semibold hover:border-[#F27D16]"
+                      onClick={() => jumpPage(p)}
+                      aria-current={p === safePage ? "page" : undefined}
+                      className={`grid size-10 place-items-center rounded-lg border font-mono text-xs tabular-nums transition-colors ${
+                        p === safePage
+                          ? "border-[#F27D16] bg-[#F27D16] font-bold text-[#111318]"
+                          : "border-border bg-card text-foreground hover:border-[#F27D16]"
+                      }`}
                     >
-                      {totalPages}
+                      {p}
                     </button>
-                  </>
-                )}
+                  ))}
 
-              <button
-                type="button"
-                disabled={safePage >= totalPages}
-                onClick={() => jumpPage(safePage + 1)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-[#F27D16] disabled:pointer-events-none disabled:opacity-40"
-              >
-                <span>{isArabic ? "التالي" : "Next"}</span>
-                {dir === "rtl" ? (
-                  <ChevronLeft className="size-4" />
-                ) : (
-                  <ChevronRight className="size-4" />
-                )}
-              </button>
-            </nav>
-          )}
-        </div>
-      </section>
-
-      {/* Bottom Client Consultation CTA */}
-      <section className="border-t border-border bg-card py-12">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
-          <div className="max-w-2xl">
-            <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">
-              {isArabic
-                ? "هل أعجبك تصميم أو نموذج معين لمشروعك القادم؟"
-                : "Found a reference or 3D model for your upcoming project?"}
-            </h2>
-            <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
-              {isArabic
-                ? "شارك قائمة اختياراتك مباشرة مع الفريق الهندسي لمنصة العزب ارت للحصول على دراسة فنية وعرض سعر مخصص."
-                : "Share your shortlist directly with ALAZAB ART's engineering team for a tailored technical proposal and quote."}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <a
-              href={buildWhatsAppUrl(shortlistItems, isArabic)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#F27D16] px-5 text-sm font-bold text-[#111318] transition-colors hover:bg-[#ff8e2b] whitespace-nowrap"
-            >
-              <MessageCircle className="size-4" />
-              <span>{isArabic ? "تواصل عبر واتساب الآن" : "Chat on WhatsApp"}</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => openQuoteWithItems(shortlistItems)}
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:border-[#F27D16] hover:text-[#F27D16] whitespace-nowrap"
-            >
-              <span>{isArabic ? "اطلب عرض سعر رسمي" : "Request Official Quote"}</span>
-            </button>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => jumpPage(safePage + 1)}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-[#F27D16] disabled:opacity-40"
+                  >
+                    <span>{isArabic ? "التالي" : "Next"}</span>
+                    {dir === "rtl" ? (
+                      <ChevronLeft className="size-4" />
+                    ) : (
+                      <ChevronRight className="size-4" />
+                    )}
+                  </button>
+                </nav>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Corporate Footer with Legal Suite */}
       <PublicFooter />
 
-      {/* Full-Screen Editorial Image Lightbox */}
+      {/* Mobile Slide-Over Folder & Filter Sheet */}
+      {mobileFiltersOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isArabic ? "فلاتر المجلدات والوسائط" : "Folder & Media Filters"}
+          className="fixed inset-0 z-50 flex justify-end bg-black/60 lg:hidden"
+          onClick={() => setMobileFiltersOpen(false)}
+        >
+          <div
+            className="flex h-full w-full max-w-xs flex-col border-s border-border bg-card text-foreground shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
+              <h2 className="font-display text-sm font-bold">
+                {isArabic ? "المجلدات والفلاتر" : "Folders & Filters"}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                aria-label={isArabic ? "إغلاق" : "Close"}
+                className="grid size-10 place-items-center rounded-lg border border-border text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              <FolderTreeNav
+                accountTrees={accountTrees}
+                selectedCloud={selectedCloud}
+                selectedFolder={selectedFolder}
+                mediaMode={mediaMode}
+                selectedFormat={selectedFormat}
+                formatCounts={stats.formatCounts}
+                totalCount={stats.total}
+                imageCount={stats.images}
+                model3dCount={stats.models3d}
+                modelSeries={modelSeries}
+                activeSeries={activeSeries}
+                onSelectFolder={selectFolder}
+                onSelectMediaMode={selectMediaMode}
+                onSelectFormat={(fmt) => {
+                  setSelectedFormat(fmt);
+                  setPage(1);
+                }}
+                onSelectSeries={(s) => {
+                  setActiveSeries(s);
+                  setPage(1);
+                }}
+                onReset={resetFilters}
+                onAfterSelect={() => setMobileFiltersOpen(false)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Image Lightbox */}
       {lightboxIndex !== null && filteredImages[lightboxIndex] && (
         <PortfolioLightbox
           items={filteredImages}
@@ -1204,13 +1295,13 @@ export default function PortfolioPage() {
         />
       )}
 
-      {/* Full-Screen Interactive 3D Studio Modal */}
+      {/* Fullscreen 3D Model Studio Modal */}
       {activeModel3D && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={isArabic ? activeModel3D.titleAr : activeModel3D.titleEn}
-          className="fixed inset-0 z-50 flex flex-col bg-[#0B0C10]"
+          className="fixed inset-0 z-50 bg-[#0B0D12]"
         >
           <Model3DViewer
             item={activeModel3D}
@@ -1221,7 +1312,7 @@ export default function PortfolioPage() {
         </div>
       )}
 
-      {/* Client Shortlist / Moodboard Drawer */}
+      {/* Shortlist Drawer */}
       <ShortlistDrawer
         open={shortlistOpen}
         items={shortlistItems}
@@ -1236,13 +1327,13 @@ export default function PortfolioPage() {
       <Dialog open={quoteOpen} onOpenChange={setQuoteOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="font-display text-lg">
+            <DialogTitle className="font-display">
               {isArabic ? "طلب عرض سعر من معرض الأعمال" : "Portfolio Quote Request"}
             </DialogTitle>
             <DialogDescription>
               {isArabic
-                ? "أدخل بيانات التواصل وسيتواصل معك فريق المبيعات والهندسة بتفاصيل التنفيذ والتسعير."
-                : "Share your contact info and our engineering team will send a tailored estimate."}
+                ? "أرسل تفاصيلك وسيتواصل معك فريق المبيعات الهندسية بعرض سعر مفصل ورابط اختياراتك."
+                : "Share your contact details and our engineering team will follow up with a tailored quote and your shortlist."}
             </DialogDescription>
           </DialogHeader>
 
@@ -1250,72 +1341,79 @@ export default function PortfolioPage() {
             <div className="space-y-4 py-4 text-center">
               <CheckCircle2 className="mx-auto size-12 text-emerald-500" />
               <div>
-                <p className="font-display text-base font-bold">
-                  {isArabic ? "تم استلام طلبك بنجاح" : "Quote Request Received"}
+                <p className="font-display text-base font-bold text-foreground">
+                  {isArabic ? "تم استلام طلبك بنجاح" : "Request received"}
                 </p>
                 <p className="mt-1 font-mono text-xs text-muted-foreground" dir="ltr">
-                  REF: {quoteRef}
+                  {quoteRef}
                 </p>
               </div>
-              <div className="flex flex-col gap-2">
-                {quoteWaUrl && (
-                  <a
-                    href={quoteWaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-10 w-full items-center justify-center rounded-md bg-[#25D366] px-4 text-sm font-semibold text-[#0B1F13] transition-colors hover:bg-[#22c55e]"
-                  >
-                    {isArabic ? "متابعة فورية عبر واتساب" : "Follow up on WhatsApp"}
-                  </a>
-                )}
-                <Button variant="outline" onClick={() => setQuoteOpen(false)} className="w-full">
-                  {isArabic ? "العودة للمعرض" : "Back to Portfolio"}
-                </Button>
-              </div>
+              {quoteWaUrl && (
+                <a
+                  href={quoteWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#F27D16] px-4 text-sm font-bold text-[#111318] hover:bg-[#ff8e2b]"
+                >
+                  <MessageCircle className="size-4" />
+                  <span>{isArabic ? "متابعة سريعة عبر واتساب" : "Follow up on WhatsApp"}</span>
+                </a>
+              )}
+              <Button variant="outline" className="w-full" onClick={() => setQuoteOpen(false)}>
+                {isArabic ? "العودة للمعرض" : "Back to Portfolio"}
+              </Button>
             </div>
           ) : (
-            <form onSubmit={submitQuote} className="space-y-4">
+            <form onSubmit={(e) => void submitQuote(e)} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="p-quote-name">{isArabic ? "الاسم الكامل" : "Full Name"}</Label>
+                <Label htmlFor="quote-name">{isArabic ? "الاسم الكامل" : "Full Name"}</Label>
                 <Input
-                  id="p-quote-name"
+                  id="quote-name"
                   value={quoteName}
                   onChange={(e) => setQuoteName(e.target.value)}
-                  placeholder={isArabic ? "م. أحمد العزب" : "Eng. Ahmed Alazab"}
+                  placeholder={isArabic ? "مثال: أحمد محمد" : "e.g. Ahmed Mohamed"}
+                  required
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="p-quote-contact">
+                <Label htmlFor="quote-contact">
                   {isArabic ? "رقم الهاتف أو البريد الإلكتروني" : "Phone or Email"}
                 </Label>
                 <Input
-                  id="p-quote-contact"
+                  id="quote-contact"
                   value={quoteContact}
                   onChange={(e) => setQuoteContact(e.target.value)}
-                  placeholder="+20 100 400 6620"
+                  placeholder={isArabic ? "0100XXXXXXX أو name@example.com" : "+20 100... or email"}
                   dir="ltr"
+                  required
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="p-quote-notes">
-                  {isArabic ? "الأكواد المختارة وتفاصيل المشروع" : "Selected Codes & Project Notes"}
+                <Label htmlFor="quote-notes">
+                  {isArabic
+                    ? "تفاصيل الطلب والأكواد المختارة"
+                    : "Inquiry Notes & Shortlisted Items"}
                 </Label>
                 <Textarea
-                  id="p-quote-notes"
+                  id="quote-notes"
                   rows={5}
                   value={quoteNotes}
                   onChange={(e) => setQuoteNotes(e.target.value)}
                   placeholder={
                     isArabic
-                      ? "اذكر المساحة التقريبية والموقع والأكواد المطلوبة..."
-                      : "Share approximate area, location, and preferred design codes..."
+                      ? "اكتب ملاحظاتك حول المشروع أو المساحة المطلوبة..."
+                      : "Describe your project scope or shortlisted items..."
                   }
                 />
               </div>
 
-              {quoteError && <p className="text-xs font-medium text-destructive">{quoteError}</p>}
+              {quoteError && (
+                <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                  {quoteError}
+                </p>
+              )}
 
               <DialogFooter className="gap-2">
                 <Button type="button" variant="outline" onClick={() => setQuoteOpen(false)}>

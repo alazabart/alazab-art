@@ -1,0 +1,489 @@
+{
+  "schemaVersion": "2.0.0",
+  "snapshotDate": "2026-12-18",
+  "total": 5270,
+  "images": 4962,
+  "models3d": 308,
+  "glbCount": 307,
+  "formatCounts": {
+    "jpg": 4504,
+    "webp": 229,
+    "png": 219,
+    "glb": 307,
+    "avif": 10,
+    "3ds": 1
+  },
+  "totalBytes": 799362836,
+  "accounts": [
+    {
+      "name": "Cloudinary",
+      "cloudName": "dn4ne1ep1",
+      "assetCount": 1899,
+      "bytes": 365785896,
+      "declaredFolders": [
+        {
+          "name": "3d",
+          "path": "laban-alasfour/3d"
+        },
+        {
+          "name": "luxury-finishing",
+          "path": "luxury-finishing"
+        },
+        {
+          "name": "brand-identity",
+          "path": "brand-identity"
+        },
+        {
+          "name": "collwood-azws",
+          "path": "collwood-azws"
+        },
+        {
+          "name": "collwood-azw",
+          "path": "collwood-azw"
+        },
+        {
+          "name": "fireplace",
+          "path": "laban-alasfour/fireplace"
+        },
+        {
+          "name": "logo",
+          "path": "logo"
+        },
+        {
+          "name": "laban-alasfour",
+          "path": "laban-alasfour"
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "cloudName": "dxtrf2azn",
+      "assetCount": 3371,
+      "bytes": 433576940,
+      "declaredFolders": [
+        {
+          "name": "marble",
+          "path": "materials/marble"
+        },
+        {
+          "name": "marble-a",
+          "path": "materials/marble-a"
+        },
+        {
+          "name": "modern",
+          "path": "modern"
+        },
+        {
+          "name": "wood",
+          "path": "products/wood"
+        },
+        {
+          "name": "products",
+          "path": "products"
+        },
+        {
+          "name": "az",
+          "path": "az"
+        },
+        {
+          "name": "abuauf",
+          "path": "uberfix/abuauf"
+        },
+        {
+          "name": "uberfix",
+          "path": "uberfix"
+        },
+        {
+          "name": "philips",
+          "path": "philips"
+        },
+        {
+          "name": "video",
+          "path": "video"
+        },
+        {
+          "name": "smart-lights",
+          "path": "smart-lights"
+        },
+        {
+          "name": "wood-d",
+          "path": "materials/wood-d"
+        },
+        {
+          "name": "img",
+          "path": "img"
+        },
+        {
+          "name": "wood-s",
+          "path": "materials/wood-s"
+        },
+        {
+          "name": "materials",
+          "path": "materials"
+        },
+        {
+          "name": "wood-a",
+          "path": "materials/wood-a"
+        },
+        {
+          "name": "meta",
+          "path": "meta"
+        },
+        {
+          "name": "optimizations",
+          "path": "3d/optimizations"
+        },
+        {
+          "name": "3d",
+          "path": "3d"
+        }
+      ]
+    }
+  ],
+  "folders": [
+    {
+      "key": "dn4ne1ep1::brand-identity",
+      "cloudName": "dn4ne1ep1",
+      "accountName": "Cloudinary",
+      "path": "brand-identity",
+      "count": 248,
+      "imageCount": 248,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 134953550,
+      "coverUrl": "https://res.cloudinary.com/dn4ne1ep1/image/upload/f_auto,q_auto,w_640,c_limit/v1786159617/qu3gw0yobylpcc0rzo7p.jpg"
+    },
+    {
+      "key": "dn4ne1ep1::luxury-finishing",
+      "cloudName": "dn4ne1ep1",
+      "accountName": "Cloudinary",
+      "path": "luxury-finishing",
+      "count": 856,
+      "imageCount": 856,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 153758680,
+      "coverUrl": "https://res.cloudinary.com/dn4ne1ep1/image/upload/f_auto,q_auto,w_640,c_limit/v1784174288/a3w6ugonjhwv7seqshba.jpg"
+    },
+    {
+      "key": "dn4ne1ep1::laban-alasfour/3d",
+      "cloudName": "dn4ne1ep1",
+      "accountName": "Cloudinary",
+      "path": "laban-alasfour/3d",
+      "count": 146,
+      "imageCount": 0,
+      "model3dCount": 146,
+      "glbCount": 146,
+      "bytes": 13124148,
+      "coverUrl": ""
+    },
+    {
+      "key": "dn4ne1ep1::(root)",
+      "cloudName": "dn4ne1ep1",
+      "accountName": "Cloudinary",
+      "path": "(root)",
+      "count": 121,
+      "imageCount": 121,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 6832883,
+      "coverUrl": "https://res.cloudinary.com/dn4ne1ep1/image/upload/f_auto,q_auto,w_640,c_limit/v1775213088/oa7ssyabhvfbpw4vb6qq.jpg"
+    },
+    {
+      "key": "dn4ne1ep1::collwood-azws",
+      "cloudName": "dn4ne1ep1",
+      "accountName": "Cloudinary",
+      "path": "collwood-azws",
+      "count": 173,
+      "imageCount": 173,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 48162824,
+      "coverUrl": "https://res.cloudinary.com/dn4ne1ep1/image/upload/f_auto,q_auto,w_640,c_limit/v1770894579/azws-248_kihdtm.jpg"
+    },
+    {
+      "key": "dn4ne1ep1::collwood-azw",
+      "cloudName": "dn4ne1ep1",
+      "accountName": "Cloudinary",
+      "path": "collwood-azw",
+      "count": 99,
+      "imageCount": 99,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 4967223,
+      "coverUrl": "https://res.cloudinary.com/dn4ne1ep1/image/upload/f_auto,q_auto,w_640,c_limit/v1770824431/azw-317_o1wxyg.jpg"
+    },
+    {
+      "key": "dn4ne1ep1::logo",
+      "cloudName": "dn4ne1ep1",
+      "accountName": "Cloudinary",
+      "path": "logo",
+      "count": 7,
+      "imageCount": 7,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 735524,
+      "coverUrl": "https://res.cloudinary.com/dn4ne1ep1/image/upload/f_auto,q_auto,w_640,c_limit/v1769427059/favicon001_n80vgi.png"
+    },
+    {
+      "key": "dn4ne1ep1::laban-alasfour",
+      "cloudName": "dn4ne1ep1",
+      "accountName": "Cloudinary",
+      "path": "laban-alasfour",
+      "count": 75,
+      "imageCount": 75,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 1820712,
+      "coverUrl": "https://res.cloudinary.com/dn4ne1ep1/image/upload/f_auto,q_auto,w_640,c_limit/v1769296905/30W_Black_ampptd.jpg"
+    },
+    {
+      "key": "dn4ne1ep1::laban-alasfour/fireplace",
+      "cloudName": "dn4ne1ep1",
+      "accountName": "Cloudinary",
+      "path": "laban-alasfour/fireplace",
+      "count": 174,
+      "imageCount": 174,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 1430352,
+      "coverUrl": "https://res.cloudinary.com/dn4ne1ep1/image/upload/f_auto,q_auto,w_640,c_limit/v1769270916/architects_marketing_photos_gas_outdoor_galaxy_galaxy_1150_burner_miniatura-160x0-c-default_abq7r0.webp"
+    },
+    {
+      "key": "dxtrf2azn::(root)",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "(root)",
+      "count": 1401,
+      "imageCount": 1401,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 199597890,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1797582459/logo-1024w_sgpl3e.png"
+    },
+    {
+      "key": "dxtrf2azn::materials/marble",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "materials/marble",
+      "count": 76,
+      "imageCount": 76,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 6520064,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1797581918/travertino-silver_q9xw6m.jpg"
+    },
+    {
+      "key": "dxtrf2azn::modern",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "modern",
+      "count": 500,
+      "imageCount": 500,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 7175721,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1797580672/designs_497_eyfksk.jpg"
+    },
+    {
+      "key": "dxtrf2azn::az",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "az",
+      "count": 383,
+      "imageCount": 383,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 28267524,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1796061616/projects-0138_xpftmb.jpg"
+    },
+    {
+      "key": "dxtrf2azn::uberfix",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "uberfix",
+      "count": 44,
+      "imageCount": 44,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 64824960,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1789649832/auf-044_iabevl.jpg"
+    },
+    {
+      "key": "dxtrf2azn::philips",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "philips",
+      "count": 74,
+      "imageCount": 74,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 11572145,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1784759526/LED_BulbsBulb_G95_230V_5W-25W_250lm_2000K_E27_D-SPP_1_lhwc06.png"
+    },
+    {
+      "key": "dxtrf2azn::smart-lights",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "smart-lights",
+      "count": 115,
+      "imageCount": 115,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 5920378,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1784729812/SAFA-324_1_cwysa7.png"
+    },
+    {
+      "key": "dxtrf2azn::3d",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "3d",
+      "count": 161,
+      "imageCount": 0,
+      "model3dCount": 161,
+      "glbCount": 160,
+      "bytes": 21903795,
+      "coverUrl": ""
+    },
+    {
+      "key": "dxtrf2azn::materials/marble-a",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "materials/marble-a",
+      "count": 66,
+      "imageCount": 66,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 19603818,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1780898572/Trilium_fkbiy1.png"
+    },
+    {
+      "key": "dxtrf2azn::img",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "img",
+      "count": 159,
+      "imageCount": 159,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 45661856,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1780888523/shelves-010_mtjyri.jpg"
+    },
+    {
+      "key": "dxtrf2azn::materials/wood-s",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "materials/wood-s",
+      "count": 28,
+      "imageCount": 28,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 7674378,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1774610956/azws-231_tbseh8.jpg"
+    },
+    {
+      "key": "dxtrf2azn::materials/wood-a",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "materials/wood-a",
+      "count": 217,
+      "imageCount": 217,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 10197966,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1774581537/azw-317_yxucpd.jpg"
+    },
+    {
+      "key": "dxtrf2azn::meta",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "meta",
+      "count": 146,
+      "imageCount": 146,
+      "model3dCount": 0,
+      "glbCount": 0,
+      "bytes": 4295965,
+      "coverUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto,w_640,c_limit/v1770186263/catalog1_catalog1-116_pztpf5.jpg"
+    },
+    {
+      "key": "dxtrf2azn::3d/optimizations",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "path": "3d/optimizations",
+      "count": 1,
+      "imageCount": 0,
+      "model3dCount": 1,
+      "glbCount": 1,
+      "bytes": 360480,
+      "coverUrl": ""
+    }
+  ],
+  "hero": {
+    "primary": {
+      "id": "98966424bfc753a01e97713752570f0b",
+      "shortId": "98966424bf",
+      "cloudName": "dn4ne1ep1",
+      "accountName": "Cloudinary",
+      "folder": "luxury-finishing",
+      "displayName": "a3w6ugonjhwv7seqshba",
+      "publicId": "a3w6ugonjhwv7seqshba",
+      "format": "jpg",
+      "width": 1335,
+      "height": 839,
+      "bytes": 99379,
+      "url": "https://res.cloudinary.com/dn4ne1ep1/image/upload/v1784174288/a3w6ugonjhwv7seqshba.jpg",
+      "thumbUrl": "https://res.cloudinary.com/dn4ne1ep1/image/upload/f_auto,q_auto:good,w_800,c_limit/v1784174288/a3w6ugonjhwv7seqshba.jpg",
+      "fullUrl": "https://res.cloudinary.com/dn4ne1ep1/image/upload/f_auto,q_auto:good,w_1600,c_limit/v1784174288/a3w6ugonjhwv7seqshba.jpg"
+    },
+    "secondary": [
+      {
+        "id": "f19010f5d4adf45e32afe6ba49ecaf52",
+        "shortId": "f19010f5d4",
+        "cloudName": "dxtrf2azn",
+        "accountName": "Admin",
+        "folder": "modern",
+        "displayName": "designs_497_eyfksk",
+        "publicId": "designs_497_eyfksk",
+        "format": "jpg",
+        "width": 1400,
+        "height": 867,
+        "bytes": 540646,
+        "url": "https://res.cloudinary.com/dxtrf2azn/image/upload/v1797580672/designs_497_eyfksk.jpg",
+        "thumbUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto:good,w_800,c_limit/v1797580672/designs_497_eyfksk.jpg",
+        "fullUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto:good,w_1600,c_limit/v1797580672/designs_497_eyfksk.jpg"
+      },
+      {
+        "id": "1ada0a4db25121fc486a61756dfd1c72",
+        "shortId": "1ada0a4db2",
+        "cloudName": "dxtrf2azn",
+        "accountName": "Admin",
+        "folder": "az",
+        "displayName": "projects-0138_xpftmb",
+        "publicId": "projects-0138_xpftmb",
+        "format": "jpg",
+        "width": 2000,
+        "height": 1333,
+        "bytes": 450769,
+        "url": "https://res.cloudinary.com/dxtrf2azn/image/upload/v1796061616/projects-0138_xpftmb.jpg",
+        "thumbUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto:good,w_800,c_limit/v1796061616/projects-0138_xpftmb.jpg",
+        "fullUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/f_auto,q_auto:good,w_1600,c_limit/v1796061616/projects-0138_xpftmb.jpg"
+      }
+    ],
+    "spotlight3d": {
+      "id": "768f9dc1133b7565ccfe4c8c11985e62",
+      "shortId": "768f9dc113",
+      "cloudName": "dxtrf2azn",
+      "accountName": "Admin",
+      "folder": "3d",
+      "displayName": "bookcase-with-drawer_tcwnry",
+      "publicId": "bookcase-with-drawer_tcwnry",
+      "format": "glb",
+      "width": null,
+      "height": null,
+      "bytes": 3119348,
+      "url": "https://res.cloudinary.com/dxtrf2azn/image/upload/v1781776770/bookcase-with-drawer_tcwnry.glb",
+      "thumbUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/v1781776770/bookcase-with-drawer_tcwnry.glb",
+      "fullUrl": "https://res.cloudinary.com/dxtrf2azn/image/upload/v1781776770/bookcase-with-drawer_tcwnry.glb"
+    }
+  }
+}

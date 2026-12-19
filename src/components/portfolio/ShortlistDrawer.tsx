@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Box, Check, Copy, Heart, MessageCircle, Send, Trash2, X } from "lucide-react";
+import { Box, Check, Copy, Heart, Link2, MessageCircle, Send, Trash2, X } from "lucide-react";
 import {
+  buildShortlistShareUrl,
   buildWhatsAppInquiryText,
   buildWhatsAppUrl,
   type PortfolioItem,
@@ -28,17 +29,30 @@ export function ShortlistDrawer({
 }: ShortlistDrawerProps) {
   const { lang } = useLang();
   const isArabic = lang === "ar";
-  const [copied, setCopied] = useState(false);
+  const [copiedCodes, setCopiedCodes] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   if (!open) return null;
 
+  const shareUrl = buildShortlistShareUrl(items);
+
   const handleCopySummary = async () => {
     try {
-      await navigator.clipboard.writeText(buildWhatsAppInquiryText(items, isArabic));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      await navigator.clipboard.writeText(buildWhatsAppInquiryText(items, isArabic, shareUrl));
+      setCopiedCodes(true);
+      window.setTimeout(() => setCopiedCodes(false), 1800);
     } catch {
-      // ignore clipboard errors
+      // ignore clipboard restrictions
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // ignore clipboard restrictions
     }
   };
 
@@ -76,7 +90,7 @@ export function ShortlistDrawer({
             type="button"
             onClick={onClose}
             aria-label={isArabic ? "إغلاق" : "Close"}
-            className="grid size-9 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-[#F27D16] hover:text-foreground"
+            className="grid size-10 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-[#F27D16] hover:text-foreground"
           >
             <X className="size-4" />
           </button>
@@ -92,8 +106,8 @@ export function ShortlistDrawer({
               </p>
               <p className="mt-1.5 max-w-xs text-xs leading-6 text-muted-foreground">
                 {isArabic
-                  ? "اضغط على أيقونة القلب على أي صورة أو مجسم 3D لحفظه هنا ومشاركته مع فريق المبيعات لطلب عرض سعر دقيق."
-                  : "Tap the heart icon on any project photo or 3D model to build your moodboard and request a tailored quote."}
+                  ? "اضغط على أيقونة القلب على أي صورة أو مجسم 3D لحفظه هنا ومشاركة رابط اختياراتك مع فريقنا أو عملائك."
+                  : "Tap the heart icon on any project photo or 3D model to build a shareable shortlist and request a tailored quote."}
               </p>
             </div>
           ) : (
@@ -138,10 +152,8 @@ export function ShortlistDrawer({
                     >
                       {item.code}
                     </button>
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {isArabic ? item.collectionLabelAr : item.collectionLabelEn}
-                      {" · "}
-                      <span className="font-mono uppercase">{item.ext}</span>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground" dir="ltr">
+                      {item.folder} · <span className="font-mono uppercase">{item.ext}</span>
                     </p>
                   </div>
 
@@ -149,7 +161,7 @@ export function ShortlistDrawer({
                     type="button"
                     onClick={() => onRemove(item.id)}
                     aria-label={isArabic ? "إزالة من القائمة" : "Remove item"}
-                    className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                    className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -163,7 +175,7 @@ export function ShortlistDrawer({
         {items.length > 0 && (
           <div className="space-y-2.5 border-t border-border bg-secondary/30 p-5">
             <a
-              href={buildWhatsAppUrl(items, isArabic)}
+              href={buildWhatsAppUrl(items, isArabic, undefined, shareUrl)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#F27D16] px-4 text-sm font-bold text-[#111318] transition-colors hover:bg-[#ff8e2b]"
@@ -188,13 +200,33 @@ export function ShortlistDrawer({
               <span>{isArabic ? "تقديم طلب عرض سعر بالموقع" : "Submit Quote Request Form"}</span>
             </button>
 
-            <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => void handleCopyShareLink()}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-[#F27D16] hover:text-[#F27D16]"
+            >
+              {copiedLink ? (
+                <>
+                  <Check className="size-3.5 text-emerald-500" />
+                  <span>{isArabic ? "تم نسخ رابط القائمة للمشاركة" : "Shareable link copied"}</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="size-3.5" />
+                  <span>
+                    {isArabic ? "نسخ رابط اختياراتي للمشاركة" : "Copy Shareable Shortlist Link"}
+                  </span>
+                </>
+              )}
+            </button>
+
+            <div className="flex items-center gap-2 pt-0.5">
               <button
                 type="button"
                 onClick={() => void handleCopySummary()}
                 className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                {copied ? (
+                {copiedCodes ? (
                   <>
                     <Check className="size-3.5 text-emerald-500" />
                     <span>{isArabic ? "تم النسخ" : "Copied"}</span>
@@ -202,7 +234,7 @@ export function ShortlistDrawer({
                 ) : (
                   <>
                     <Copy className="size-3.5" />
-                    <span>{isArabic ? "نسخ قائمة الأكواد" : "Copy Codes"}</span>
+                    <span>{isArabic ? "نسخ الأكواد والرابط" : "Copy Codes"}</span>
                   </>
                 )}
               </button>

@@ -25,10 +25,10 @@
 - [x] Document numbering: Daftra number as issued (AZ-INV-YYYY-NNNN)
 
 ## Integrate files added from GitHub (Nov 20)
-- [ ] Fix type errors in added backend functions (Daftra assistant legacy tools, UberFix)
-- [ ] Daftra sync function: working webhook + pull, invoices table + sync log, staff-only access
-- [ ] Function settings (no platform JWT check where functions verify callers themselves)
-- [ ] Invoices page route thin (page component under components/pages)
-- [ ] WhatsApp: database tables for accounts, contacts, conversations, messages, templates, media
-- [ ] WhatsApp: staff inbox page in the signed-in area (list conversations, read and send messages)
-- [ ] Deploy functions; list secrets still needed (Daftra key, WhatsApp token, MinIO, MCP key)
+- [x] Fix type errors in added backend functions (Daftra assistant legacy tools, UberFix) and harden role/key checks (`uberfix-mcp`, `daftra-mcp`, `magicplan-mcp`)
+- [x] Daftra sync function: working webhook + pull, `daftra_invoices` table + `daftra_sync_logs` logging, staff-only access
+- [x] Function settings (`verify_jwt = false` in `supabase/config.toml` for the 7 self-authenticating functions)
+- [x] Invoices page route thin (`src/routes/_authenticated/azdocs.tsx` → `src/components/pages/documents/AzDocsPage.tsx`)
+- [x] WhatsApp: database tables for accounts, contacts, conversations, messages, templates, media (with RLS + Realtime)
+- [x] WhatsApp: staff inbox page in the signed-in area (list conversations, read and send messages, template picker)
+- [ ] Deploy the 7 Supabase functions and configure live secrets (`DAFTRA_API_KEY`, `DAFTRA_WEBHOOK_SECRET` / `DAFTRA_SYNC_SECRET`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, MinIO, `MCP_ACCESS_KEY`, `UBERFIX_API_KEY`)

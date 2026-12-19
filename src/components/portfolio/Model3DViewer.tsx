@@ -21,7 +21,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { buildWhatsAppUrl, type PortfolioItem } from "@/lib/portfolio/catalog";
+import { buildWhatsAppUrl, formatBytes, type PortfolioItem } from "@/lib/portfolio/catalog";
 import { useLang } from "@/lib/i18n";
 
 type StudioLighting = "daylight" | "warm" | "dark";
@@ -227,6 +227,25 @@ export function Model3DViewer({
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      if (!disposed) {
+        setLoading(false);
+        setError(
+          isArabic
+            ? "توقف سياق الرسوميات مؤقتًا. أعد فتح النموذج للمتابعة."
+            : "3D graphics context was interrupted. Reopen this model to continue.",
+        );
+      }
+    };
+    const handleContextRestored = () => {
+      if (!disposed) {
+        setError(null);
+        requestRender();
+      }
+    };
+    renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", handleContextRestored);
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -537,6 +556,8 @@ export function Model3DViewer({
         : [floorGrid.material];
       gridMats.forEach((m) => m.dispose());
       envTarget.dispose();
+      renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", handleContextRestored);
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -621,8 +642,8 @@ export function Model3DViewer({
               {item.code}
             </span>
             <span className="text-xs opacity-50">·</span>
-            <span className="text-xs opacity-75">
-              {isArabic ? "مجسم 3D تفاعلي" : "Interactive GLB"}
+            <span className="text-xs opacity-75" dir="ltr">
+              {item.folder} · {formatBytes(item.bytes)}
             </span>
           </div>
           {metrics && (

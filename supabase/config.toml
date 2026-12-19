@@ -412,3 +412,25 @@ enabled = true
 # declarative_schema_path = "./database"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+# Edge Functions that authenticate callers directly (API key, webhook HMAC/secret, or verified Supabase user JWT)
+[functions.daftra-mcp]
+verify_jwt = false
+
+[functions.daftra-sync]
+verify_jwt = false
+
+[functions.magicplan-mcp]
+verify_jwt = false
+
+[functions.uberfix-mcp]
+verify_jwt = false
+
+[functions.whatsapp-webhook]
+verify_jwt = false
+
+[functions.whatsapp-send]
+verify_jwt = false
+
+[functions.whatsapp-templates]
+verify_jwt = false
