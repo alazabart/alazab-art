@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import portalHeroImg from "@/assets/images/alazab_portal_hero_1796055165955.jpg";
 import authAtelierImg from "@/assets/images/alazab_auth_atelier_1796055165243.jpg";
+import { BRAND_ASSETS, DivisionLogo } from "@/components/brand/AlazabBrand";
 import { loadCatalog } from "@/lib/catalog";
 import { STARTER_CATALOG, type ServiceItem } from "@/data/catalog";
 import { useLang } from "@/lib/i18n";
@@ -457,8 +458,8 @@ export default function Index() {
             >
               <span>
                 {isArabic
-                  ? "تصفح المعرض الكامل (2,609 صورة · 156 مجسم 3D)"
-                  : "Browse Full Showcase (2,609 Photos · 156 3D Models)"}
+                  ? "تصفح المعرض الكامل (4,962 صورة · 308 مجسم 3D)"
+                  : "Browse Full Showcase (4,962 Photos · 308 3D Models)"}
               </span>
               <DirArrow className="size-4" aria-hidden="true" />
             </Link>
@@ -884,6 +885,100 @@ export default function Index() {
             <span>{isArabic ? "بوابة التحقق العامة" : "Open Verification"}</span>
             <ArrowUpLeft className="size-4" aria-hidden="true" />
           </Link>
+        </div>
+      </section>
+
+      {/* Section 5: Specialized Divisions & Sub-Brands */}
+      <section
+        id="divisions"
+        aria-labelledby="divisions-heading"
+        className="border-t border-border bg-card/45 py-14"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold text-[#F27D16]">
+                {isArabic ? "منظومة العلامات التخصصية" : "Specialized Divisions"}
+              </p>
+              <h2
+                id="divisions-heading"
+                className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground"
+              >
+                {isArabic ? "قطاعات العزب المتكاملة" : "Integrated Alazab Divisions"}
+              </h2>
+            </div>
+            <Link
+              to="/portfolio"
+              className="text-sm font-semibold text-[#F27D16] hover:underline whitespace-nowrap"
+            >
+              {isArabic ? "استكشف الأعمال والمشروعات" : "Explore Projects & Works"}
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {(
+              [
+                {
+                  key: "luxury",
+                  ...BRAND_ASSETS.divisions.luxuryFinishing,
+                  to: "/portfolio" as const,
+                },
+                {
+                  key: "identity",
+                  ...BRAND_ASSETS.divisions.brandIdentity,
+                  to: "/portfolio" as const,
+                },
+                {
+                  key: "uberfix",
+                  ...BRAND_ASSETS.divisions.uberfix,
+                  href: "#directory",
+                },
+                {
+                  key: "azcctv",
+                  ...BRAND_ASSETS.divisions.azcctv,
+                  href: "#services",
+                },
+              ] as const
+            ).map((div) => {
+              const cardContent = (
+                <>
+                  <div className="flex h-16 items-center justify-center rounded-xl bg-white px-5 py-2.5 border border-black/8 shadow-2xs">
+                    <DivisionLogo
+                      lightSrc={div.light}
+                      alt={isArabic ? div.titleAr : div.titleEn}
+                      className="max-h-10 max-w-[185px] w-auto"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-sm font-bold text-foreground">
+                      {isArabic ? div.titleAr : div.titleEn}
+                    </h3>
+                    <p className="text-xs leading-6 text-muted-foreground">
+                      {isArabic ? div.descAr : div.descEn}
+                    </p>
+                  </div>
+                </>
+              );
+
+              return "to" in div ? (
+                <Link
+                  key={div.key}
+                  to={div.to}
+                  className="group flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-[#F27D16]/65"
+                >
+                  {cardContent}
+                </Link>
+              ) : (
+                <a
+                  key={div.key}
+                  href={div.href}
+                  className="group flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-[#F27D16]/65"
+                >
+                  {cardContent}
+                </a>
+              );
+            })}
+          </div>
         </div>
       </section>
 

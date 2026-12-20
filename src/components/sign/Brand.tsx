@@ -1,21 +1,8 @@
 import { cn } from "@/lib/utils";
+import { AlazabIconMark } from "@/components/brand/AlazabBrand";
 
 export function BrandMark({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-white p-1 shadow-xs ring-1 ring-black/10",
-        className,
-      )}
-    >
-      <img
-        src="/assets/aistudio/a_6cbaf517.png"
-        alt="شعار العزب ارت"
-        referrerPolicy="no-referrer"
-        className="h-full w-full object-contain"
-      />
-    </span>
-  );
+  return <AlazabIconMark className={cn("h-9 w-9 shrink-0", className)} surface="auto" />;
 }
 
 export function Brand({ className }: { className?: string }) {

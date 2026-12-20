@@ -5,23 +5,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { PWAInstallButton } from "@/components/pwa/PWAInstallButton";
 
+import { AlazabIconMark, AlazabWordmark } from "@/components/brand/AlazabBrand";
+
 interface PublicHeaderProps {
   onOpenQuote?: () => void;
 }
 
 export function AlazabTriangleMark({ className = "size-8" }: { className?: string }) {
-  return (
-    <span
-      className={`inline-grid place-items-center overflow-hidden rounded-lg bg-white p-1 shadow-xs ring-1 ring-black/10 ${className}`}
-    >
-      <img
-        src="/assets/aistudio/a_6cbaf517.png"
-        alt="شعار العزب ارت"
-        referrerPolicy="no-referrer"
-        className="h-full w-full object-contain"
-      />
-    </span>
-  );
+  return <AlazabIconMark className={className} surface="auto" />;
 }
 
 export function PublicHeader({ onOpenQuote }: PublicHeaderProps) {
@@ -68,13 +59,13 @@ export function PublicHeader({ onOpenQuote }: PublicHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#111318]/95 text-white backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Single-line brand mark + wordmark */}
+        {/* Zone 1: Clean single-line architectural wordmark */}
         <Link
           to="/"
-          className="flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
+          aria-label={isArabic ? "العزب ارت — الصفحة الرئيسية" : "ALAZAB ART — Home"}
+          className="flex items-center whitespace-nowrap shrink-0 transition-opacity hover:opacity-90"
         >
-          <AlazabTriangleMark className="size-7 shrink-0" />
-          <span>{isArabic ? "العزب ارت" : "ALAZAB ART"}</span>
+          <AlazabWordmark surface="dark" className="h-8 w-auto" />
         </Link>
 
         {/* Zone 2: Clean single-line navigation links */}

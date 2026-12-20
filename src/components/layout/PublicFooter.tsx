@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { AlazabTriangleMark } from "@/components/layout/PublicHeader";
+import { AlazabIconMark, AlazabWordmark } from "@/components/brand/AlazabBrand";
 import { COMPANY } from "@/lib/azdocs/company";
 import { useLang } from "@/lib/i18n";
 
@@ -16,15 +16,12 @@ export function PublicFooter() {
           <div className="space-y-3 md:col-span-5">
             <Link
               to="/"
-              className="inline-flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-white hover:opacity-90"
+              aria-label={isArabic ? "العزب ارت — الصفحة الرئيسية" : "ALAZAB ART — Home"}
+              className="inline-flex items-center gap-3.5 hover:opacity-90 transition-opacity"
             >
-              <AlazabTriangleMark className="size-8 shrink-0" />
-              <span>
-                {isArabic ? "العزب ارت" : "ALAZAB ART"}{" "}
-                <span className="font-normal text-white/55">
-                  · {isArabic ? "ALAZAB ART" : "العزب ارت"}
-                </span>
-              </span>
+              <AlazabWordmark surface="dark" className="h-9 w-auto" />
+              <span className="h-7 w-px bg-white/15" aria-hidden="true" />
+              <AlazabIconMark surface="dark" className="size-8 shrink-0" />
             </Link>
             <p className="max-w-md text-xs leading-6 text-white/65">
               {isArabic

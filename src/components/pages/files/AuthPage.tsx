@@ -8,7 +8,7 @@ import { useLang, useTx } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Field, inputCls } from "@/components/files/ui";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { AlazabTriangleMark } from "@/components/layout/PublicHeader";
+import { AlazabIconMark, AlazabWordmark } from "@/components/brand/AlazabBrand";
 
 const Route = getRouteApi("/auth");
 
@@ -116,10 +116,12 @@ export default function AuthPage() {
         <div className="relative z-10 flex items-center justify-between">
           <Link
             to="/"
-            className="flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-white"
+            aria-label={tx("العزب ارت — الصفحة الرئيسية", "ALAZAB ART — Home")}
+            className="flex items-center gap-3 transition-opacity hover:opacity-90"
           >
-            <AlazabTriangleMark className="size-7 shrink-0" />
-            <span>{tx("العزب ارت · ALAZAB ART", "ALAZAB ART · العزب ارت")}</span>
+            <AlazabWordmark surface="dark" className="h-9 w-auto" />
+            <span className="h-6 w-px bg-white/20" aria-hidden="true" />
+            <AlazabIconMark surface="dark" className="size-7 shrink-0" />
           </Link>
           <Link
             to="/"
@@ -208,6 +210,9 @@ export default function AuthPage() {
         </div>
 
         <div className="mx-auto my-auto w-full max-w-md py-10">
+          <div className="mb-6 flex items-center lg:hidden">
+            <AlazabWordmark surface="auto" className="h-8 w-auto" />
+          </div>
           <div className="mb-7">
             <h1 className="text-2xl font-bold tracking-tight">
               {mode === "signin"

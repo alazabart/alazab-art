@@ -6,8 +6,7 @@ import { getCategoryById } from "@/lib/documents/categories";
 import { computeTableRows, computeTableSummary, formatNumber } from "@/lib/documents/engine";
 import type { DocumentTemplate, StructuredDocumentPayload } from "@/lib/documents/types";
 import { OFFICIAL_STAMPS } from "@/lib/sign/render";
-import logo from "@/assets/alazab-logo.png.asset.json";
-import watermark from "@/assets/az-watermark.png.asset.json";
+import { BRAND_ASSETS } from "@/components/brand/AlazabBrand";
 
 interface Props {
   payload: StructuredDocumentPayload;
@@ -100,17 +99,17 @@ export function AlazabDocRenderer({ payload, template, verifyUrl, compactScale }
         {/* AZ Official Watermark */}
         <img
           className="az-watermark"
-          src={watermark.url}
+          src={BRAND_ASSETS.iconNavyHiRes}
           alt=""
           aria-hidden="true"
-          style={{ opacity: 0.09 }}
+          style={{ opacity: 0.06 }}
         />
 
         <div className="az-eng-inner">
           {/* Header */}
           <header className="az-eng-header">
             <div className="az-eng-brand">
-              <img className="az-eng-logo" src={logo.url} alt="ALAZAB ART" />
+              <img className="az-eng-logo" src={BRAND_ASSETS.wordmarkLightPrint} alt="ALAZAB ART" />
               <div className="az-eng-brand-meta">
                 <strong>ALAZAB ART</strong>
                 <span>{isAr ? "للتصميم المعماري والمقاولات" : "Architecture & Contracting"}</span>

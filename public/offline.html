@@ -28,11 +28,29 @@
         background: #181b22;
         text-align: center;
       }
-      img {
-        width: 56px;
-        height: 56px;
-        border-radius: 12px;
-        margin-bottom: 1rem;
+      .brand-row {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.875rem;
+        margin-bottom: 1.5rem;
+      }
+      .wordmark {
+        height: 36px;
+        width: auto;
+        object-fit: contain;
+        display: block;
+      }
+      .divider {
+        width: 1px;
+        height: 26px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .icon-mark {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+        display: block;
       }
       .kicker {
         font-size: 0.75rem;
@@ -65,7 +83,11 @@
   </head>
   <body>
     <main>
-      <img src="/icon-192.png" alt="العزب ارت" />
+      <div class="brand-row">
+        <img class="wordmark" src="/brand/wordmark-dark.png" alt="al-azab.co" />
+        <span class="divider" aria-hidden="true"></span>
+        <img class="icon-mark" src="/brand/icon-dark.png" alt="العزب ارت" />
+      </div>
       <p class="kicker">العزب ارت · ALAZAB ART</p>
       <h1>لا يوجد اتصال بالإنترنت حاليًا</h1>
       <p>

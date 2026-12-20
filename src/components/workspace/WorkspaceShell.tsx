@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { WorkspaceCommandDialog } from "@/components/workspace/WorkspaceCommandDialog";
 import { AlazabTriangleMark } from "@/components/layout/PublicHeader";
+import { AlazabWordmark } from "@/components/brand/AlazabBrand";
 import { PWAInstallButton } from "@/components/pwa/PWAInstallButton";
 
 interface NavItem {
@@ -341,21 +342,13 @@ export default function WorkspaceShell() {
       <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border px-4">
         <Link
           to="/files"
-          className="flex items-center gap-2.5 min-w-0 font-display font-bold tracking-tight text-sidebar-foreground whitespace-nowrap"
+          aria-label={tx("العزب ارت — مساحة العمل", "ALAZAB ART — Workspace")}
+          className="flex items-center min-w-0 whitespace-nowrap transition-opacity hover:opacity-90"
         >
-          <AlazabTriangleMark className="size-7 shrink-0" />
-          {!isCompact && (
-            <span className="truncate text-base">
-              {lang === "ar" ? (
-                <>
-                  العزب <span className="text-[#F27D16]">ارت</span>
-                </>
-              ) : (
-                <>
-                  ALAZAB <span className="text-[#F27D16]">ART</span>
-                </>
-              )}
-            </span>
+          {isCompact ? (
+            <AlazabTriangleMark className="size-8 shrink-0" />
+          ) : (
+            <AlazabWordmark surface="auto" className="h-7 w-auto" />
           )}
         </Link>
         {!mobileOpen && (

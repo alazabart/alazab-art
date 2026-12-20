@@ -12,8 +12,7 @@ import {
   type PagePlan,
   type SalesDoc,
 } from "@/lib/azdocs/model";
-import logo from "@/assets/alazab-logo.png.asset.json";
-import watermark from "@/assets/az-watermark.png.asset.json";
+import { BRAND_ASSETS } from "@/components/brand/AlazabBrand";
 
 /** Designed table-body height per page type (mm), split evenly between that page's rows. */
 const BODY_MM = { single: 117, first: 195, middle: 252, last: 180 } as const;
@@ -75,13 +74,17 @@ export function SalesDocPrint({ doc, paymentProfile }: Props) {
             <div className="az-ribbon">
               <span>{code}</span>
             </div>
-            <img className="az-watermark" src={watermark.url} alt="" />
+            <img className="az-watermark" src={BRAND_ASSETS.iconNavyHiRes} alt="" />
 
             <div className="az-body">
               {p.header ? (
                 <>
                   <header className="az-head">
-                    <img className="az-logo" src={logo.url} alt="al-azab.co" />
+                    <img
+                      className="az-logo"
+                      src={BRAND_ASSETS.wordmarkLightPrint}
+                      alt="al-azab.co"
+                    />
                     <div className="az-title">
                       <h1>{KIND_TITLE[doc.kind]}</h1>
                       <p>Tax: {COMPANY.taxNumber}</p>
