@@ -7,6 +7,7 @@ import {
   type BotActiveProvider,
   type BotProviderPreference,
 } from "./agents";
+import { ensureRuntimeEnvLoaded, getRuntimeEnvSync } from "@/lib/config/env.server";
 
 export interface BotTurnInput {
   role: "user" | "assistant";
@@ -41,31 +42,31 @@ interface ExternalBotConfig {
 }
 
 function readExternalBotConfig(): ExternalBotConfig | null {
-  const url = process.env["BOT_PROVIDER_URL"]?.trim() ?? "";
+  const url = getRuntimeEnvSync("BOT_PROVIDER_URL") ?? "";
   if (!url) return null;
   if (!isSafeBotEndpoint(url)) {
     console.error("[bot] BOT_PROVIDER_URL failed HTTPS/host validation");
     return null;
   }
 
-  const rawFormat = process.env["BOT_PROVIDER_FORMAT"]?.trim().toLowerCase();
+  const rawFormat = getRuntimeEnvSync("BOT_PROVIDER_FORMAT")?.toLowerCase();
   const format: "openai_compatible" | "webhook" =
     rawFormat === "webhook" ? "webhook" : "openai_compatible";
 
   return {
     url: url.replace(/\/+$/, ""),
-    apiKey: process.env["BOT_PROVIDER_API_KEY"]?.trim() ?? "",
-    model: process.env["BOT_PROVIDER_MODEL"]?.trim() || "gpt-4o-mini",
+    apiKey: getRuntimeEnvSync("BOT_PROVIDER_API_KEY") ?? "",
+    model: getRuntimeEnvSync("BOT_PROVIDER_MODEL") || "gpt-4o-mini",
     format,
   };
 }
 
 export function getBotRuntimeStatusServer(): BotRuntimeStatus {
-  const geminiConfigured = Boolean(process.env["GEMINI_API_KEY"]?.trim());
+  const geminiConfigured = Boolean(getRuntimeEnvSync("GEMINI_API_KEY"));
   const external = readExternalBotConfig();
   const externalProviderConfigured = Boolean(external);
   const preferExternal =
-    process.env["BOT_PRIMARY_PROVIDER"]?.trim().toLowerCase() === "external_api";
+    getRuntimeEnvSync("BOT_PRIMARY_PROVIDER")?.toLowerCase() === "external_api";
 
   let activeProvider: BotActiveProvider = "none";
   if (preferExternal && externalProviderConfigured) {
@@ -278,12 +279,13 @@ export async function runBotTurn(opts: {
     };
   }
 
-  const geminiKey = process.env["GEMINI_API_KEY"]?.trim();
+  await ensureRuntimeEnvLoaded();
+  const geminiKey = getRuntimeEnvSync("GEMINI_API_KEY");
   const external = readExternalBotConfig();
   const preferExternal =
     opts.providerPreference === "external_api" ||
     (opts.providerPreference === "auto" &&
-      process.env["BOT_PRIMARY_PROVIDER"]?.trim().toLowerCase() === "external_api");
+      getRuntimeEnvSync("BOT_PRIMARY_PROVIDER")?.toLowerCase() === "external_api");
 
   const order: Array<"gemini" | "external_api"> = preferExternal
     ? ["external_api", "gemini"]

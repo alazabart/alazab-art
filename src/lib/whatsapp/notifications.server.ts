@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { getRuntimeEnv } from "@/lib/config/env.server";
 import {
   DEFAULT_NOTIFICATION_RULES,
   createDefaultNotificationSettings,
@@ -122,8 +123,8 @@ async function resolveWhatsAppCredentials(
           .eq("account_id", chosen.id)
           .maybeSingle();
 
-        const token =
-          secret?.access_token?.trim() || process.env["WHATSAPP_ACCESS_TOKEN"]?.trim() || null;
+        const fallbackToken = await getRuntimeEnv("WHATSAPP_ACCESS_TOKEN");
+        const token = secret?.access_token?.trim() || fallbackToken || null;
         if (token) {
           return {
             phoneNumberId: chosen.phone_number_id.trim(),
@@ -140,8 +141,10 @@ async function resolveWhatsAppCredentials(
     }
   }
 
-  const envPhoneId = process.env["WHATSAPP_PHONE_NUMBER_ID"]?.trim() || null;
-  const envToken = process.env["WHATSAPP_ACCESS_TOKEN"]?.trim() || null;
+  const [envPhoneId, envToken] = await Promise.all([
+    getRuntimeEnv("WHATSAPP_PHONE_NUMBER_ID"),
+    getRuntimeEnv("WHATSAPP_ACCESS_TOKEN"),
+  ]);
   if (envPhoneId && envToken) {
     return {
       phoneNumberId: envPhoneId,

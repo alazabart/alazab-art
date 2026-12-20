@@ -143,6 +143,8 @@ export const daftraStatus = createServerFn({ method: "POST" })
     if (!(await ensureStaff(context)))
       return { ok: false, code: "forbidden", message: "Staff only." };
     try {
+      const { ensureRuntimeEnvLoaded } = await import("@/lib/config/env.server");
+      await ensureRuntimeEnvLoaded();
       const { daftraGet, daftraConfigured } = await import("./daftra.server");
       if (!daftraConfigured())
         return { ok: false, code: "not_configured", message: "Daftra is not connected yet." };

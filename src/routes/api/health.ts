@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ensureRuntimeEnvLoaded, getRuntimeEnvSync } from "@/lib/config/env.server";
 
 const APP_VERSION = "1.0.0";
 
@@ -43,16 +44,15 @@ export function buildHealthPayload(includeDetailedChecks: boolean) {
         process.env["SUPABASE_URL"]?.trim() && process.env["SUPABASE_SERVICE_ROLE_KEY"]?.trim(),
       ),
       aiEngine: Boolean(
-        process.env["GEMINI_API_KEY"]?.trim() ||
-        (process.env["AZURE_AI_FOUNDRY_ENDPOINT"]?.trim() &&
-          process.env["AZURE_AI_FOUNDRY_API_KEY"]?.trim()),
+        getRuntimeEnvSync("GEMINI_API_KEY") ||
+        (getRuntimeEnvSync("AZURE_AI_FOUNDRY_ENDPOINT") &&
+          getRuntimeEnvSync("AZURE_AI_FOUNDRY_API_KEY")),
       ),
       whatsapp: Boolean(
-        process.env["WHATSAPP_PHONE_NUMBER_ID"]?.trim() &&
-        process.env["WHATSAPP_ACCESS_TOKEN"]?.trim(),
+        getRuntimeEnvSync("WHATSAPP_PHONE_NUMBER_ID") && getRuntimeEnvSync("WHATSAPP_ACCESS_TOKEN"),
       ),
-      daftra: Boolean(process.env["DAFTRA_API_KEY"]?.trim()),
-      daftraWebhook: Boolean(process.env["DAFTRA_WEBHOOK_SECRET"]?.trim()),
+      daftra: Boolean(getRuntimeEnvSync("DAFTRA_API_KEY")),
+      daftraWebhook: Boolean(getRuntimeEnvSync("DAFTRA_WEBHOOK_SECRET")),
     },
   };
 }
@@ -60,13 +60,18 @@ export function buildHealthPayload(includeDetailedChecks: boolean) {
 export const Route = createFileRoute("/api/health")({
   server: {
     handlers: {
-      GET: ({ request }) =>
-        Response.json(buildHealthPayload(isLoopbackDiagnosticRequest(request)), {
+      GET: async ({ request }) => {
+        const detailed = isLoopbackDiagnosticRequest(request);
+        if (detailed) {
+          await ensureRuntimeEnvLoaded();
+        }
+        return Response.json(buildHealthPayload(detailed), {
           status: 200,
           headers: {
             "cache-control": "no-store, max-age=0",
           },
-        }),
+        });
+      },
     },
   },
 });

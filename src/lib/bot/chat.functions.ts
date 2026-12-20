@@ -74,6 +74,8 @@ export const getBotRuntimeStatus = createServerFn({ method: "GET" })
         activeProvider: "none",
       };
     }
+    const { ensureRuntimeEnvLoaded } = await import("@/lib/config/env.server");
+    await ensureRuntimeEnvLoaded();
     return getBotRuntimeStatusServer();
   });
 

@@ -9,6 +9,7 @@ import {
   normalizeSuggestion,
   type ClassifyResult,
 } from "./classify";
+import { getRuntimeEnv } from "@/lib/config/env.server";
 
 const GEMINI_CLASSIFY_MODEL = "gemini-4-hydrogen";
 
@@ -28,7 +29,7 @@ export async function classifyDocument(opts: {
   lang: "ar" | "en";
 }): Promise<ClassifyResult> {
   const ar = opts.lang === "ar";
-  const apiKey = process.env["GEMINI_API_KEY"]?.trim();
+  const apiKey = await getRuntimeEnv("GEMINI_API_KEY");
   if (!apiKey) {
     console.error("[classify] GEMINI_API_KEY is missing");
     return {

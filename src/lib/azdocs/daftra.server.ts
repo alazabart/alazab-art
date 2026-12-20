@@ -1,6 +1,8 @@
 // Direct server-only Daftra API2 client.
 // Connects directly to https://<DAFTRA_SUBDOMAIN>.daftra.com/api2 using DAFTRA_API_KEY.
 
+import { ensureRuntimeEnvLoaded, getRuntimeEnvSync } from "@/lib/config/env.server";
+
 const DEFAULT_DAFTRA_SUBDOMAIN = "alazab-co";
 const SUBDOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 
@@ -14,7 +16,7 @@ export class DaftraError extends Error {
 }
 
 export function resolveDaftraSubdomain(raw?: string): string {
-  const candidate = (raw ?? process.env["DAFTRA_SUBDOMAIN"] ?? DEFAULT_DAFTRA_SUBDOMAIN)
+  const candidate = (raw ?? getRuntimeEnvSync("DAFTRA_SUBDOMAIN") ?? DEFAULT_DAFTRA_SUBDOMAIN)
     .trim()
     .toLowerCase();
   if (!SUBDOMAIN_RE.test(candidate)) {
@@ -41,7 +43,7 @@ export function buildDaftraApiUrl(
 }
 
 export function daftraConfigured(): boolean {
-  const apiKey = process.env["DAFTRA_API_KEY"]?.trim();
+  const apiKey = getRuntimeEnvSync("DAFTRA_API_KEY");
   if (!apiKey) return false;
   try {
     resolveDaftraSubdomain();
@@ -56,7 +58,8 @@ export async function daftraGet(
   path: string,
   query: Record<string, string | number | undefined> = {},
 ): Promise<Record<string, unknown>> {
-  const apiKey = process.env["DAFTRA_API_KEY"]?.trim();
+  await ensureRuntimeEnvLoaded();
+  const apiKey = getRuntimeEnvSync("DAFTRA_API_KEY");
   if (!apiKey) {
     throw new DaftraError(
       "not_configured",

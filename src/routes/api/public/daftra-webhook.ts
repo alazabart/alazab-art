@@ -35,8 +35,9 @@ function tokenOk(given: string | null, expected: string | undefined) {
 async function handle(request: Request) {
   const url = new URL(request.url);
   const given = url.searchParams.get("token") ?? request.headers.get("x-webhook-token");
-  if (!tokenOk(given, process.env["DAFTRA_WEBHOOK_SECRET"]))
-    return new Response("Forbidden", { status: 403 });
+  const { getRuntimeEnv } = await import("@/lib/config/env.server");
+  const expectedSecret = await getRuntimeEnv("DAFTRA_WEBHOOK_SECRET");
+  if (!tokenOk(given, expectedSecret)) return new Response("Forbidden", { status: 403 });
 
   let payload: unknown = null;
   if (request.method === "POST") {

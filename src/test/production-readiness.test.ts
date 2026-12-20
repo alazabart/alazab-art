@@ -7,14 +7,24 @@ import { buildHealthPayload } from "@/routes/api/health";
 const ROOT = process.cwd();
 
 describe("Production Release v1.0.0 Readiness", () => {
-  it("documents all required server and client environment variables in .env.example without secrets or legacy keys", () => {
+  it("keeps local .env.example minimal with only Supabase connection and runtime settings", async () => {
+    const { RUNTIME_ENV_KEYS } = await import("@/lib/config/env-schema");
     const envExample = readFileSync(resolve(ROOT, ".env.example"), "utf-8");
-    const requiredEmptyVars = [
+    const requiredBootstrapVars = [
+      "SUPABASE_PROJECT_ID",
       "SUPABASE_URL",
       "SUPABASE_PUBLISHABLE_KEY",
       "SUPABASE_SERVICE_ROLE_KEY",
+      "VITE_SUPABASE_PROJECT_ID",
       "VITE_SUPABASE_URL",
       "VITE_SUPABASE_PUBLISHABLE_KEY",
+    ];
+
+    for (const key of requiredBootstrapVars) {
+      expect(envExample).toMatch(new RegExp(`^${key}=$`, "m"));
+    }
+
+    for (const managedKey of [
       "GEMINI_API_KEY",
       "AZURE_AI_FOUNDRY_ENDPOINT",
       "AZURE_AI_FOUNDRY_API_KEY",
@@ -23,13 +33,14 @@ describe("Production Release v1.0.0 Readiness", () => {
       "WHATSAPP_SALES_TO",
       "DAFTRA_API_KEY",
       "DAFTRA_WEBHOOK_SECRET",
-    ];
-
-    for (const key of requiredEmptyVars) {
-      expect(envExample).toMatch(new RegExp(`^${key}=$`, "m"));
+      "NEXTCLOUD_PASSWORD",
+    ] as const) {
+      expect(RUNTIME_ENV_KEYS).toContain(managedKey);
+      expect(envExample).not.toMatch(new RegExp(`^${managedKey}=`, "m"));
     }
 
-    expect(envExample).toMatch(/^DAFTRA_SUBDOMAIN=alazab-co$/m);
+    expect(envExample).toMatch(/^HOST=127\.0\.0\.1$/m);
+    expect(envExample).toMatch(/^PORT=4100$/m);
     expect(envExample).not.toContain("LOVABLE_API_KEY");
     expect(envExample).not.toContain("UDC_DAFTRA_API_KEY");
   });

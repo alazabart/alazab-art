@@ -4,6 +4,7 @@ import path from "node:path";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { COMPANY } from "@/lib/azdocs/company";
 import { sendWhatsAppNotificationServer } from "@/lib/whatsapp/notifications.server";
+import { ensureRuntimeEnvLoaded, getRuntimeEnvSync } from "@/lib/config/env.server";
 
 const BUCKET = "project-files";
 const STORAGE_PATH = "_inquiries/quotes.json";
@@ -132,7 +133,7 @@ export function buildSalesWhatsAppFollowUpUrl(opts: {
   notes: string;
   lang: "ar" | "en";
 }): string {
-  const salesDigits = (process.env["WHATSAPP_SALES_TO"]?.trim() || COMPANY.phone).replace(
+  const salesDigits = (getRuntimeEnvSync("WHATSAPP_SALES_TO") || COMPANY.phone).replace(
     /[^\d]/g,
     "",
   );
@@ -180,8 +181,9 @@ export async function createQuoteInquiryServer(opts: {
   const token = randomBytes(3).toString("hex").toUpperCase();
   const ref = `${prefix}-${token}`;
 
+  await ensureRuntimeEnvLoaded();
   let whatsappNotified = false;
-  const salesTarget = process.env["WHATSAPP_SALES_TO"]?.trim() || COMPANY.phone;
+  const salesTarget = getRuntimeEnvSync("WHATSAPP_SALES_TO") || COMPANY.phone;
   const alertBody = [
     `📩 طلب عرض سعر جديد (${ref})`,
     `المصدر: ${opts.source === "portfolio" ? "معرض الأعمال" : "الصفحة الرئيسية"}`,

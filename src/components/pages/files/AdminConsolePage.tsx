@@ -51,10 +51,11 @@ import {
   type AdminUserRow,
 } from "@/lib/files/admin";
 import { EmptyState } from "@/components/files/ui";
+import { RuntimeConfigPanel } from "@/components/files/RuntimeConfigPanel";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
-type AdminTab = "overview" | "users" | "operations" | "governance";
+type AdminTab = "overview" | "users" | "operations" | "governance" | "config";
 type UserRoleFilter = "all" | "pending" | "admin" | "staff" | "client";
 type ProjectStatusFilter = "all" | "active" | "on_hold" | "completed";
 type AccessChoice = AppRole | "none";
@@ -520,6 +521,14 @@ export default function AdminConsolePage() {
             },
             { id: "operations", label: tx("المشروعات والمالية", "Projects & Finance") },
             { id: "governance", label: tx("سجل التدقيق والمشاركات", "Audit & Shares") },
+            ...(isAdmin
+              ? [
+                  {
+                    id: "config" as const,
+                    label: tx("المتغيرات السحابية (Supabase)", "Cloud Env (Supabase)"),
+                  },
+                ]
+              : []),
           ] as const
         ).map((item) => {
           const active = tab === item.id;
@@ -1439,6 +1448,9 @@ export default function AdminConsolePage() {
           </section>
         </div>
       )}
+
+      {/* TAB 5: SUPABASE RUNTIME VARIABLES (ADMIN ONLY) */}
+      {tab === "config" && <RuntimeConfigPanel isAdmin={isAdmin} />}
 
       {/* Confirm sensitive RBAC change involving Administrator role */}
       <ConfirmDialog
