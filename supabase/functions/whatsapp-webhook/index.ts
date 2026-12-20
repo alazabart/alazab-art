@@ -1,5 +1,5 @@
 // WhatsApp Cloud API webhook: GET verification challenge + POST event processing.
-// Inbound messages create contacts/conversations/messages; media is archived to MinIO.
+// Inbound messages create contacts/conversations/messages; media is archived to Nextcloud WebDAV.
 import { adminClient, archiveMedia } from "../_shared/wa.ts";
 import { timingSafeEqual } from "../_shared/mcp-auth.ts";
 
@@ -148,7 +148,7 @@ async function handleInbound(value: ChangeValue) {
       .single();
     if (error || !inserted) continue;
 
-    // Archive media to MinIO when present.
+    // Archive media to Nextcloud WebDAV when present.
     if (mediaPart && msg.type !== "sticker" && MEDIA_ID_RE.test(mediaPart.id)) {
       try {
         const token = await tokenForAccount(admin, account.id);

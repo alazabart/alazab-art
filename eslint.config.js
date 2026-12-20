@@ -14,6 +14,7 @@ export default tseslint.config(
       "deploy/**",
       "supabase/functions/**",
       "src/routeTree.gen.ts",
+      "src/generated/**",
       "src/integrations/supabase/types.ts",
       "src/integrations/supabase/client.ts",
       "src/integrations/supabase/previewAuthStorage.ts",

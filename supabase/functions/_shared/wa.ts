@@ -1,6 +1,6 @@
-// Helpers for the WhatsApp Cloud API + MinIO archiving, shared by functions.
+// Helpers for the WhatsApp Cloud API + Nextcloud WebDAV archiving, shared by functions.
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getMinioConfig, putObject } from "./minio.ts";
+import { getNextcloudConfig, putObject } from "./nextcloud.ts";
 
 export const GRAPH = "https://graph.facebook.com/v21.0";
 
@@ -98,7 +98,7 @@ export function mediaKind(mime: string): string {
   return "document";
 }
 
-/** Download a WhatsApp media item and store it in MinIO; returns the stored file record fields. */
+/** Download a WhatsApp media item and store it in Nextcloud WebDAV; returns the stored file record fields. */
 export async function archiveMedia(opts: {
   token: string;
   mediaId: string;
@@ -138,7 +138,7 @@ export async function archiveMedia(opts: {
   const d = new Date();
   const key = `${opts.userId}/${opts.accountId}/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${opts.mediaId}-${fileName}`;
 
-  const cfg = getMinioConfig();
+  const cfg = getNextcloudConfig();
   const storageUrl = await putObject(cfg, key, bytes, mime);
 
   return {

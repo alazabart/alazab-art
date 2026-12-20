@@ -33,6 +33,7 @@ nano .env
 - `GEMINI_API_KEY` (أو `AZURE_AI_FOUNDRY_ENDPOINT` و `AZURE_AI_FOUNDRY_API_KEY`) للوكلاء الذكيين وتصنيف المستندات
 - `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` (لإشعارات واتساب التلقائية)
 - `DAFTRA_SUBDOMAIN=alazab-co`, `DAFTRA_API_KEY`, `DAFTRA_WEBHOOK_SECRET` (للاتصال المباشر بفواتير دفترة ومطابقة ويب هوك `hooks.alazab.com`)
+- `NEXTCLOUD_URL=https://alazab.cloud`, `NEXTCLOUD_USERNAME=admin`, `NEXTCLOUD_PASSWORD`, `NEXTCLOUD_WEBDAV_URL=https://alazab.cloud/remote.php/dav/files/admin/` (لأرشفة وسائط واتساب بدلاً من MinIO)
 
 ### ج. البناء والتشغيل الأولي عبر PM2
 ```bash

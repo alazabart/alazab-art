@@ -31,4 +31,4 @@
 - [x] Invoices page route thin (`src/routes/_authenticated/azdocs.tsx` → `src/components/pages/documents/AzDocsPage.tsx`)
 - [x] WhatsApp: database tables for accounts, contacts, conversations, messages, templates, media (with RLS + Realtime)
 - [x] WhatsApp: staff inbox page in the signed-in area (list conversations, read and send messages, template picker)
-- [ ] Deploy the 7 Supabase functions and configure live secrets (`DAFTRA_API_KEY`, `DAFTRA_WEBHOOK_SECRET` / `DAFTRA_SYNC_SECRET`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, MinIO, `MCP_ACCESS_KEY`, `UBERFIX_API_KEY`)
+- [ ] Deploy the 7 Supabase functions and configure live secrets (`DAFTRA_API_KEY`, `DAFTRA_WEBHOOK_SECRET` / `DAFTRA_SYNC_SECRET`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `NEXTCLOUD_URL`, `NEXTCLOUD_USERNAME`, `NEXTCLOUD_PASSWORD`, `NEXTCLOUD_WEBDAV_URL`, `MCP_ACCESS_KEY`, `UBERFIX_API_KEY`)
