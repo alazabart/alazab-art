@@ -19,6 +19,7 @@ set -euo pipefail
 APP_DIR="/var/www/core/alazab-art"
 APP_NAME="alazab-core"
 LOG_DIR="/var/log/alazab-core"
+export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=2048}"
 BRANCH="main"
 FIRST_TIME=0
 SKIP_PULL=0
@@ -207,20 +208,16 @@ else
   fi
 fi
 
-# ---- Step 3: Clean stale Worker artifacts & run typecheck ----
-echo "==> [3/6] Cleaning stale build artifacts & running TypeScript check..."
+# ---- Step 3: Clean stale artifacts, backup & build Node production bundle ----
+echo "==> [3/6] Cleaning stale artifacts & compiling Node production bundle..."
 rm -rf "$APP_DIR/.wrangler"
-pnpm run typecheck
-
-# ---- Step 4: Backup & compile Node.js production server bundle ----
-echo "==> [4/6] Backing up previous build & compiling Node production bundle..."
 if [ -d "$APP_DIR/.output" ] && [ -f "$APP_DIR/.output/server/index.mjs" ]; then
   rm -rf "$APP_DIR/.output.prev"
   cp -a "$APP_DIR/.output" "$APP_DIR/.output.prev"
 fi
 rm -rf "$APP_DIR/.output"
 
-# Always build using Node.js server preset (never Cloudflare Worker default)
+# Always build using Node.js server preset (regenerates src/routeTree.gen.ts too)
 pnpm run build:server
 
 if [ ! -f "$APP_DIR/.output/server/index.mjs" ]; then
@@ -234,6 +231,17 @@ fi
 
 if [ ! -f "$APP_DIR/.output/public/brand/wordmark-dark.png" ]; then
   echo "[ERROR] Missing brand asset .output/public/brand/wordmark-dark.png — aborting deploy."
+  if [ -d "$APP_DIR/.output.prev" ]; then
+    rm -rf "$APP_DIR/.output"
+    mv "$APP_DIR/.output.prev" "$APP_DIR/.output"
+  fi
+  exit 1
+fi
+
+# ---- Step 4: TypeScript check (after routeTree.gen.ts is freshly generated) ----
+echo "==> [4/6] Running TypeScript check (NODE_OPTIONS=$NODE_OPTIONS)..."
+if ! pnpm run typecheck; then
+  echo "[ERROR] TypeScript check failed — restoring previous build."
   if [ -d "$APP_DIR/.output.prev" ]; then
     rm -rf "$APP_DIR/.output"
     mv "$APP_DIR/.output.prev" "$APP_DIR/.output"
