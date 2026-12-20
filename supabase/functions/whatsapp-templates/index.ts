@@ -1,13 +1,16 @@
 // Submit WhatsApp message templates to Meta for approval, sync statuses, delete.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { buildCorsHeaders, withCors } from "../_shared/cors.ts";
 
 const GRAPH = "https://graph.facebook.com/v21.0";
+const ALLOW_HEADERS = "authorization, x-client-info, apikey, content-type";
 const json = (b: unknown, status = 200) =>
-  new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(b), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+async function serve(req: Request): Promise<Response> {
   try {
     const auth = req.headers.get("Authorization");
     if (!auth?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
@@ -103,4 +106,11 @@ Deno.serve(async (req) => {
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "خطأ غير متوقع" }, 500);
   }
+}
+
+Deno.serve(async (req: Request): Promise<Response> => {
+  const reqCors = buildCorsHeaders(req, ALLOW_HEADERS, "POST, OPTIONS");
+  if (req.method === "OPTIONS") return new Response("ok", { headers: reqCors });
+  const res = await serve(req);
+  return withCors(req, res, ALLOW_HEADERS, "POST, OPTIONS");
 });

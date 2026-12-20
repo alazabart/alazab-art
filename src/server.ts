@@ -61,6 +61,12 @@ function withSecurityHeaders(response: Response): Response {
   if (!headers.has("permissions-policy")) {
     headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
   }
+  if (!headers.has("x-permitted-cross-domain-policies")) {
+    headers.set("x-permitted-cross-domain-policies", "none");
+  }
+  if (!headers.has("cross-origin-opener-policy")) {
+    headers.set("cross-origin-opener-policy", "same-origin-allow-popups");
+  }
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

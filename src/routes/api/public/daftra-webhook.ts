@@ -21,9 +21,14 @@ function findId(v: unknown, depth = 0): string | null {
 }
 
 function tokenOk(given: string | null, expected: string | undefined) {
-  if (!expected || !given || given.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
+  if (!expected || !given) return false;
+  const maxLen = Math.max(given.length, expected.length);
+  let diff = given.length ^ expected.length;
+  for (let i = 0; i < maxLen; i++) {
+    const a = i < given.length ? given.charCodeAt(i) : 0;
+    const b = i < expected.length ? expected.charCodeAt(i) : 0;
+    diff |= a ^ b;
+  }
   return diff === 0;
 }
 

@@ -1,10 +1,13 @@
 // WhatsApp Cloud API sender: authenticates the signed-in user, sends via Graph API
 // and records the outbound message. Token comes from whatsapp_account_secrets or env.
 import { adminClient, GRAPH } from "../_shared/wa.ts";
+import { buildCorsHeaders, withCors } from "../_shared/cors.ts";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+const ALLOW_HEADERS = "authorization, x-client-info, apikey, content-type";
+const cors: Record<string, string> = {
+  "Access-Control-Allow-Headers": ALLOW_HEADERS,
+  "Cache-Control": "no-store",
+  Vary: "Origin",
 };
 
 function json(body: unknown, status = 200) {
@@ -17,9 +20,7 @@ interface SendBody {
   account_id?: string;
 }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-
+async function serve(req: Request): Promise<Response> {
   const authHeader = req.headers.get("Authorization") ?? "";
   const userToken = authHeader.replace(/^Bearer\s+/i, "");
   if (!userToken) return json({ error: "غير مصرح" }, 401);
@@ -126,4 +127,11 @@ Deno.serve(async (req) => {
   await admin.from("conversations").update({ last_message_at: new Date().toISOString() }).eq("id", conv.id);
 
   return json({ sent: true, wa_message_id: waMessageId, message: inserted });
+}
+
+Deno.serve(async (req: Request): Promise<Response> => {
+  const reqCors = buildCorsHeaders(req, ALLOW_HEADERS, "POST, OPTIONS");
+  if (req.method === "OPTIONS") return new Response("ok", { headers: reqCors });
+  const res = await serve(req);
+  return withCors(req, res, ALLOW_HEADERS, "POST, OPTIONS");
 });

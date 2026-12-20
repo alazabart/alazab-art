@@ -80,7 +80,8 @@ describe("Production Release v1.0.0 Readiness", () => {
     };
     expect(pkg.version).toBe("1.0.0");
     expect(pkg.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+/);
-    expect(pkg.pnpm?.overrides?.["rolldown"]).toBe("1.2.1");
+    expect(pkg.pnpm?.overrides?.["rolldown"]).toBeUndefined();
+    expect(pkg.pnpm?.overrides?.["fast-xml-parser"]).toBe("5.12.1");
     expect(existsSync(resolve(ROOT, ".npmrc"))).toBe(true);
     expect(existsSync(resolve(ROOT, "pnpm-lock.yaml"))).toBe(true);
     expect(pkg.scripts?.["release:check"]).toBeTruthy();

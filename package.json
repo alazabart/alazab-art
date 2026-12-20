@@ -24,11 +24,11 @@
     "release:check": "tsc --noEmit && eslint . --quiet && vitest run && vite build"
   },
   "overrides": {
-    "rolldown": "1.2.1"
+    "fast-xml-parser": "5.12.1"
   },
   "pnpm": {
     "overrides": {
-      "rolldown": "1.2.1"
+      "fast-xml-parser": "5.12.1"
     }
   },
   "dependencies": {
@@ -97,7 +97,7 @@
     "vaul": "^1.1.2",
     "vite-tsconfig-paths": "^6.0.2",
     "web-ifc": "^0.0.79",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
@@ -121,7 +121,7 @@
     "prettier": "^3.7.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "8.1.5",
+    "vite": "8.4.4",
     "vitest": "^4.1.10"
   }
 }

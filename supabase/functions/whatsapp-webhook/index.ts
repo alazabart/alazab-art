@@ -3,9 +3,10 @@
 import { adminClient, archiveMedia } from "../_shared/wa.ts";
 import { timingSafeEqual } from "../_shared/mcp-auth.ts";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
+const cors: Record<string, string> = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-hub-signature-256",
+  "Cache-Control": "no-store",
+  Vary: "Origin",
 };
 
 const ALLOWED_STATUSES = new Set(["sent", "delivered", "read", "failed"]);

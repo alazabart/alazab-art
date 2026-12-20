@@ -9,6 +9,7 @@ import { executeRegistered, validateRegistry } from "./modules/registry.ts";
 import { expandSearchTerms, normalizeArabic } from "./arabic-aliases.ts";
 import { LEGACY_TOOLS } from "./modules/legacy-tools.ts";
 import { resolveMcpActor, timingSafeEqual, type McpActor } from "../_shared/mcp-auth.ts";
+import { buildCorsHeaders, withCors } from "../_shared/cors.ts";
 
 const OPERATIONS = catalog as Operation[];
 const COVERAGE = validateRegistry(OPERATIONS);
@@ -25,13 +26,16 @@ for (const op of OPERATIONS) {
   }
 }
 
+const ALLOW_HEADERS =
+  "authorization, apikey, content-type, x-client-info, x-mcp-key, x-user-jwt, mcp-session-id, mcp-protocol-version";
+const EXPOSE_HEADERS = "mcp-session-id, mcp-protocol-version";
+
 const HEADERS: Record<string, string> = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-  "Access-Control-Allow-Headers":
-    "authorization, apikey, content-type, x-client-info, x-mcp-key, x-user-jwt, mcp-session-id, mcp-protocol-version",
-  "Access-Control-Expose-Headers": "mcp-session-id, mcp-protocol-version",
+  "Access-Control-Allow-Headers": ALLOW_HEADERS,
+  "Access-Control-Expose-Headers": EXPOSE_HEADERS,
   "Cache-Control": "no-store",
+  Vary: "Origin",
 };
 const JSON_HEADERS = { ...HEADERS, "Content-Type": "application/json; charset=utf-8" };
 const response = (value: unknown, status = 200) =>
@@ -214,8 +218,7 @@ async function handle(message: unknown, actor: McpActor | null): Promise<unknown
   }
 }
 
-Deno.serve(async (request: Request): Promise<Response> => {
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: HEADERS });
+async function serve(request: Request): Promise<Response> {
   const expected = Deno.env.get("MCP_ACCESS_KEY");
   const headerKey = request.headers.get("x-mcp-key");
   const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
@@ -259,4 +262,11 @@ Deno.serve(async (request: Request): Promise<Response> => {
     console.error("MCP handler failure:", error instanceof Error ? error.message : String(error));
     return response(rpcError(null, -32603, "Internal error"), 500);
   }
+}
+
+Deno.serve(async (request: Request): Promise<Response> => {
+  const corsHeaders = buildCorsHeaders(request, ALLOW_HEADERS, "POST, GET, OPTIONS", EXPOSE_HEADERS);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
+  const res = await serve(request);
+  return withCors(request, res, ALLOW_HEADERS, "POST, GET, OPTIONS", EXPOSE_HEADERS);
 });
