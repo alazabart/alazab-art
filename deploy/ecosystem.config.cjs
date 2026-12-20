@@ -1,10 +1,10 @@
 /**
  * PM2 Production Process Config — ALAZAB ART (v1.0.0)
- * Server path: /var/www/core
+ * Server path: /var/www/core/alazab-art
  * Domains:     https://alazab.art & https://www.alazab.art
  *
  * Usage:
- *   pm2 start /var/www/core/deploy/ecosystem.config.cjs --env production
+ *   pm2 start /var/www/core/alazab-art/deploy/ecosystem.config.cjs --env production
  *   pm2 reload alazab-core --update-env
  *   pm2 save
  */
@@ -33,7 +33,7 @@ function loadDotEnv(filePath) {
   return vars;
 }
 
-const APP_DIR = "/var/www/core";
+const APP_DIR = "/var/www/core/alazab-art";
 const envFromFile = loadDotEnv(path.join(APP_DIR, ".env"));
 const configuredInstances = Math.max(1, Number.parseInt(envFromFile.PM2_INSTANCES || "1", 10) || 1);
 
@@ -58,8 +58,8 @@ module.exports = {
       env_production: {
         ...envFromFile,
         NODE_ENV: "production",
-        HOST: "127.0.0.1",
-        PORT: "3000",
+        HOST: envFromFile.HOST || "127.0.0.1",
+        PORT: envFromFile.PORT || "4100",
       },
     },
   ],

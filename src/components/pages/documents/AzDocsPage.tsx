@@ -306,7 +306,7 @@ function WebhookHelper() {
             <code className="font-mono text-foreground" dir="ltr">
               DAFTRA_WEBHOOK_SECRET
             </code>{" "}
-            المضبوطة في <code className="font-mono">/var/www/core/.env</code>:
+            المضبوطة في <code className="font-mono">/var/www/core/alazab-art/.env</code>:
           </p>
           <div className="flex items-center gap-2">
             <code

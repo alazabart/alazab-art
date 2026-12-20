@@ -106,24 +106,29 @@ describe("Production Release v1.0.0 Readiness", () => {
     }
   });
 
-  it("includes company server deployment kit targeting /var/www/core, logrotate, and alazab.art domains", () => {
+  it("includes company server deployment kit targeting /var/www/core/alazab-art, logrotate, and alazab.art domains", () => {
     const pm2Config = readFileSync(resolve(ROOT, "deploy/ecosystem.config.cjs"), "utf-8");
     const nginxConfig = readFileSync(resolve(ROOT, "deploy/nginx/alazab.art.conf"), "utf-8");
     const systemdUnit = readFileSync(resolve(ROOT, "deploy/alazab-core.service"), "utf-8");
     const deployScript = readFileSync(resolve(ROOT, "deploy/deploy.sh"), "utf-8");
     const logrotateConfig = readFileSync(resolve(ROOT, "deploy/logrotate-alazab-core"), "utf-8");
 
-    expect(pm2Config).toContain("/var/www/core");
+    expect(pm2Config).toContain("/var/www/core/alazab-art");
+    expect(pm2Config).toContain('envFromFile.PORT || "4100"');
     expect(pm2Config).toContain(".output/server/index.mjs");
 
     expect(nginxConfig).toContain("alazab.art");
     expect(nginxConfig).toContain("www.alazab.art");
-    expect(nginxConfig).toContain("/var/www/core/.output/public");
+    expect(nginxConfig).toContain("127.0.0.1:4100");
+    expect(nginxConfig).toContain("/var/www/core/alazab-art/.output/public");
+    expect(nginxConfig).toContain("/var/www/core/alazab-art/.output/public/brand/");
 
-    expect(systemdUnit).toContain("WorkingDirectory=/var/www/core");
-    expect(systemdUnit).toContain("EnvironmentFile=/var/www/core/.env");
+    expect(systemdUnit).toContain("WorkingDirectory=/var/www/core/alazab-art");
+    expect(systemdUnit).toContain("EnvironmentFile=/var/www/core/alazab-art/.env");
+    expect(systemdUnit).toContain("Environment=PORT=4100");
 
-    expect(deployScript).toContain('APP_DIR="/var/www/core"');
+    expect(deployScript).toContain('APP_DIR="/var/www/core/alazab-art"');
+    expect(deployScript).toContain('APP_PORT="${PORT:-4100}"');
     expect(deployScript).toContain("pnpm install --frozen-lockfile");
     expect(deployScript).toContain("pnpm run build:server");
     expect(deployScript).toContain("--rollback");

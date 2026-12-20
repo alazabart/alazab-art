@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # ALAZAB ART — Continuous Zero-Downtime Deployment & Rollback Script
-# Target Server Path: /var/www/core
+# Target Server Path: /var/www/core/alazab-art
 # Target Domains:     https://alazab.art & https://www.alazab.art
 #
 # Usage:
@@ -11,11 +11,12 @@
 # ==============================================================================
 set -euo pipefail
 
-APP_DIR="/var/www/core"
+APP_DIR="/var/www/core/alazab-art"
 APP_NAME="alazab-core"
-HEALTH_URL="http://127.0.0.1:3000/api/health"
-HOME_URL="http://127.0.0.1:3000/"
-PORTFOLIO_URL="http://127.0.0.1:3000/portfolio"
+APP_PORT="${PORT:-4100}"
+HEALTH_URL="http://127.0.0.1:${APP_PORT}/api/health"
+HOME_URL="http://127.0.0.1:${APP_PORT}/"
+PORTFOLIO_URL="http://127.0.0.1:${APP_PORT}/portfolio"
 
 cd "$APP_DIR"
 
@@ -58,6 +59,16 @@ if [ "${1:-}" = "--rollback" ]; then
     echo "[ERROR] No previous build backup (.output.prev) found to roll back."
     exit 1
   fi
+  if [ -f "$APP_DIR/.env" ]; then
+    set -a
+    # shellcheck disable=SC1091
+    source "$APP_DIR/.env"
+    set +a
+  fi
+  APP_PORT="${PORT:-4100}"
+  HEALTH_URL="http://127.0.0.1:${APP_PORT}/api/health"
+  HOME_URL="http://127.0.0.1:${APP_PORT}/"
+  PORTFOLIO_URL="http://127.0.0.1:${APP_PORT}/portfolio"
   echo "[ROLLBACK] Restoring previous build..."
   rm -rf "$APP_DIR/.output.failed"
   [ -d "$APP_DIR/.output" ] && mv "$APP_DIR/.output" "$APP_DIR/.output.failed"
@@ -97,11 +108,16 @@ if [ -d "$APP_DIR/.output" ]; then
   cp -a "$APP_DIR/.output" "$APP_DIR/.output.prev"
 fi
 
-# Export build-time VITE_* variables from .env safely for Vite bundle
+# Export build-time VITE_* and runtime PORT variables from .env safely
 set -a
 # shellcheck disable=SC1091
 source "$APP_DIR/.env"
 set +a
+
+APP_PORT="${PORT:-4100}"
+HEALTH_URL="http://127.0.0.1:${APP_PORT}/api/health"
+HOME_URL="http://127.0.0.1:${APP_PORT}/"
+PORTFOLIO_URL="http://127.0.0.1:${APP_PORT}/portfolio"
 
 pnpm run build:server
 

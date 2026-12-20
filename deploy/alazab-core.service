@@ -7,12 +7,12 @@ Wants=network-online.target
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/var/www/core
-EnvironmentFile=/var/www/core/.env
+WorkingDirectory=/var/www/core/alazab-art
+EnvironmentFile=/var/www/core/alazab-art/.env
 Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
-Environment=PORT=3000
-ExecStart=/usr/bin/node /var/www/core/.output/server/index.mjs
+Environment=PORT=4100
+ExecStart=/usr/bin/node /var/www/core/alazab-art/.output/server/index.mjs
 Restart=always
 RestartSec=3
 StandardOutput=journal
@@ -23,7 +23,7 @@ SyslogIdentifier=alazab-core
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
-ReadWritePaths=/var/www/core
+ReadWritePaths=/var/www/core/alazab-art
 
 [Install]
 WantedBy=multi-user.target

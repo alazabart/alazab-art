@@ -1,13 +1,13 @@
 # ALAZAB ART — دليل النشر الرسمي الأولي (v1.0.0) والتطوير المستمر
 
 - **الإصدار الأولي (Initial Production Release):** `v1.0.0`
-- **مسار المشروع على خادم الشركة:** `/var/www/core/`
+- **مسار المشروع على خادم الشركة:** `/var/www/core/alazab-art/`
 - **النطاقات الرسمية:** `https://alazab.art` و `https://www.alazab.art` (مع تحويل تلقائي من `www` إلى النطاق الأساسي `alazab.art`)
-- **منفذ التشغيل الداخلي:** `127.0.0.1:3000` (خلف Nginx بـ SSL)
+- **منفذ التشغيل الداخلي:** `127.0.0.1:4100` (خلف Nginx بـ SSL)
 
 ---
 
-## 1. الإعداد لأول مرة على خادم الشركة (`/var/www/core/`)
+## 1. الإعداد لأول مرة على خادم الشركة (`/var/www/core/alazab-art/`)
 
 ### أ. متطلبات الخادم
 - **Node.js 20 LTS أو 22 LTS** (موصى به Node 22)
@@ -18,17 +18,17 @@
 
 ### ب. استنساخ المشروع وتجهيز ملف البيئة (`.env`)
 ```bash
-sudo mkdir -p /var/www/core /var/log/alazab-core
-sudo chown -R $USER:$USER /var/www/core /var/log/alazab-core
+sudo mkdir -p /var/www/core/alazab-art /var/log/alazab-core
+sudo chown -R $USER:$USER /var/www/core/alazab-art /var/log/alazab-core
 
-cd /var/www/core
+cd /var/www/core/alazab-art
 git clone <YOUR_GIT_REPO_URL> .
 cp .env.example .env
 chmod 600 .env
 nano .env
 ```
 
-املأ القيم الحقيقية في `/var/www/core/.env` (ولا ترفع `.env` أبدًا إلى Git):
+املأ القيم الحقيقية في `/var/www/core/alazab-art/.env` (ولا ترفع `.env` أبدًا إلى Git):
 - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`
 - `GEMINI_API_KEY` (أو `AZURE_AI_FOUNDRY_ENDPOINT` و `AZURE_AI_FOUNDRY_API_KEY`) للوكلاء الذكيين وتصنيف المستندات
 - `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` (لإشعارات واتساب التلقائية)
@@ -37,16 +37,16 @@ nano .env
 
 ### ج. البناء والتشغيل الأولي عبر PM2
 ```bash
-cd /var/www/core
+cd /var/www/core/alazab-art
 corepack enable pnpm
 pnpm install --frozen-lockfile
 set -a && source .env && set +a
 pnpm run build:server
 
-pm2 start /var/www/core/deploy/ecosystem.config.cjs --env production
+pm2 start /var/www/core/alazab-art/deploy/ecosystem.config.cjs --env production
 pm2 save
 pm2 startup
-sudo cp /var/www/core/deploy/logrotate-alazab-core /etc/logrotate.d/alazab-core
+sudo cp /var/www/core/alazab-art/deploy/logrotate-alazab-core /etc/logrotate.d/alazab-core
 ```
 
 *(بديل systemd متوفر في `deploy/alazab-core.service` لمن يفضل إدارة الخدمة عبر `systemctl`)*
@@ -55,7 +55,7 @@ sudo cp /var/www/core/deploy/logrotate-alazab-core /etc/logrotate.d/alazab-core
 تأكد أولاً من توجيه سجلات DNS (`A` record لـ `@` و `www` إلى IP خادم الشركة)، ثم نفّذ:
 ```bash
 sudo mkdir -p /var/www/certbot
-sudo cp /var/www/core/deploy/nginx/alazab.art.conf /etc/nginx/sites-available/alazab.art
+sudo cp /var/www/core/alazab-art/deploy/nginx/alazab.art.conf /etc/nginx/sites-available/alazab.art
 sudo ln -sf /etc/nginx/sites-available/alazab.art /etc/nginx/sites-enabled/alazab.art
 
 # إصدار شهادة SSL للنطاقين معًا
@@ -72,7 +72,7 @@ sudo systemctl reload nginx
 لأن التطوير مستمر بشكل دائم على المشروع، يكفي تشغيل أمر واحد على الخادم لنشر أي تحديث جديد بأمان:
 
 ```bash
-cd /var/www/core
+cd /var/www/core/alazab-art
 ./deploy/deploy.sh main
 ```
 
@@ -85,7 +85,7 @@ cd /var/www/core
 
 وللتراجع اليدوي السريع في أي وقت:
 ```bash
-cd /var/www/core && ./deploy/deploy.sh --rollback
+cd /var/www/core/alazab-art && ./deploy/deploy.sh --rollback
 ```
 
 ---
@@ -96,5 +96,5 @@ cd /var/www/core && ./deploy/deploy.sh --rollback
 2. `https://www.alazab.art` ← يتحول تلقائيًا `301` إلى `https://alazab.art`.
 3. `https://alazab.art/portfolio` ← معرض الأعمال (4,962 صورة و308 مجسمات 3D) واستوديو 3D يعملان فورًا بدون تسجيل دخول.
 4. `https://alazab.art/auth` ← تسجيل الدخول يفتح مساحة العمل الإنتاجية `/files`.
-5. تأكد من تطابق `DAFTRA_WEBHOOK_SECRET` بين `/etc/az-webhook/.env` (`https://hooks.alazab.com/webhooks/daftra`) و `/var/www/core/.env` (`https://alazab.art/api/public/daftra-webhook`).
+5. تأكد من تطابق `DAFTRA_WEBHOOK_SECRET` بين `/etc/az-webhook/.env` (`https://hooks.alazab.com/webhooks/daftra`) و `/var/www/core/alazab-art/.env` (`https://alazab.art/api/public/daftra-webhook`).
 6. إضافة `https://alazab.art/**` و `https://www.alazab.art/**` في إعدادات **Redirect URLs** داخل لوحة Supabase Auth.

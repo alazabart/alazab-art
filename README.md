@@ -4,7 +4,7 @@
 
 > **النطاق الرسمي:** [https://alazab.art](https://alazab.art) · [https://www.alazab.art](https://www.alazab.art)  
 > **الإصدار الحالي:** `v1.0.0` (إصدار الإنتاج الأولي — تطوير مستمر)  
-> **مسار النشر على خادم الشركة:** `/var/www/core/`
+> **مسار النشر على خادم الشركة:** `/var/www/core/alazab-art/`
 
 منصة رقمية متكاملة تجمع بين **واجهة عامة احترافية للعملاء** (معرض الأعمال والنماذج ثلاثية الأبعاد، دليل المنصات، وبوابة التحقق من المستندات) و**مساحة عمل إنتاجية محمية** لفريق شركة العزب والعملاء لإدارة المشروعات، المستندات الهندسية والمالية، التوقيع الإلكتروني `AZ-SIGN`، إشعارات واتساب، فواتير دفترة، ووكلاء الذكاء الاصطناعي.
 
@@ -75,7 +75,7 @@ pnpm build:server   # بناء نسخة خادم Node.js للإنتاج (.output
 
 ## متغيرات البيئة (`.env`)
 
-تُضبط المتغيرات على الخادم داخل `/var/www/core/.env` استنادًا إلى `.env.example` (ولا تُرفع القيم الحقيقية أبدًا إلى Git):
+تُضبط المتغيرات على الخادم داخل `/var/www/core/alazab-art/.env` استنادًا إلى `.env.example` (ولا تُرفع القيم الحقيقية أبدًا إلى Git):
 
 | المجموعة | المتغيرات |
 |---|---|
@@ -86,24 +86,24 @@ pnpm build:server   # بناء نسخة خادم Node.js للإنتاج (.output
 
 ---
 
-## النشر والتطوير المستمر على خادم الشركة (`/var/www/core/`)
+## النشر والتطوير المستمر على خادم الشركة (`/var/www/core/alazab-art/`)
 
 يحتوي مجلد `deploy/` على كافة ملفات التشغيل والإنتاج الجاهزة للنطاقين `alazab.art` و `www.alazab.art`:
 
-- `deploy/ecosystem.config.cjs` — إعداد تشغيل **PM2 Cluster** من `/var/www/core/`
+- `deploy/ecosystem.config.cjs` — إعداد تشغيل **PM2 Cluster** من `/var/www/core/alazab-art/`
 - `deploy/alazab-core.service` — ملف خدمة **systemd** كبديل لـ PM2
 - `deploy/nginx/alazab.art.conf` — إعداد **Nginx** مع SSL وتحويل `www` إلى `https://alazab.art`
 - `deploy/deploy.sh` — سكربت النشر المستمر بدون توقف مع فحص `/api/health` والتراجع التلقائي
 
 ### تحديث الإنتاج بأمر واحد
 ```bash
-cd /var/www/core
+cd /var/www/core/alazab-art
 ./deploy/deploy.sh main
 ```
 
 ### التراجع الفوري للنسخة السابقة
 ```bash
-cd /var/www/core
+cd /var/www/core/alazab-art
 ./deploy/deploy.sh --rollback
 ```
 
