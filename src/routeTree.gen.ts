@@ -12,10 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContactsRouteImport } from './routes/contacts'
+import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as DocsRouteImport } from './routes/docs'
+import { Route as LegalRouteImport } from './routes/legal'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StorageRouteImport } from './routes/storage'
+import { Route as TasksRouteImport } from './routes/tasks'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAzdocsRouteImport } from './routes/_authenticated/azdocs'
 import { Route as AuthenticatedFilesRouteImport } from './routes/_authenticated/files'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -24,11 +31,16 @@ import { Route as SignTokenRouteImport } from './routes/sign.$token'
 import { Route as VerifyIndexRouteImport } from './routes/verify.index'
 import { Route as VerifyCodeRouteImport } from './routes/verify.$code'
 import { Route as AuthenticatedFilesIndexRouteImport } from './routes/_authenticated/files.index'
+import { Route as AuthenticatedFilesAdminRouteImport } from './routes/_authenticated/files.admin'
 import { Route as AuthenticatedFilesAgentsRouteImport } from './routes/_authenticated/files.agents'
 import { Route as AuthenticatedFilesApprovalsRouteImport } from './routes/_authenticated/files.approvals'
 import { Route as AuthenticatedFilesArchiveRouteImport } from './routes/_authenticated/files.archive'
+import { Route as AuthenticatedFilesContactsRouteImport } from './routes/_authenticated/files.contacts'
+import { Route as AuthenticatedFilesDriveRouteImport } from './routes/_authenticated/files.drive'
 import { Route as AuthenticatedFilesGalleryRouteImport } from './routes/_authenticated/files.gallery'
+import { Route as AuthenticatedFilesGdocsRouteImport } from './routes/_authenticated/files.gdocs'
 import { Route as AuthenticatedFilesSharesRouteImport } from './routes/_authenticated/files.shares'
+import { Route as AuthenticatedFilesTasksRouteImport } from './routes/_authenticated/files.tasks'
 import { Route as AuthenticatedFilesUsersRouteImport } from './routes/_authenticated/files.users'
 import { Route as AuthenticatedFilesWhatsappRouteImport } from './routes/_authenticated/files.whatsapp'
 import { Route as ApiPublicDaftraWebhookRouteImport } from './routes/api/public/daftra-webhook'
@@ -58,9 +70,34 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactsRoute = ContactsRouteImport.update({
+  id: '/contacts',
+  path: '/contacts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsRoute = DocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalRoute = LegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
   path: '/portfolio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -76,6 +113,16 @@ const SettingsRoute = SettingsRouteImport.update({
 const StorageRoute = StorageRouteImport.update({
   id: '/storage',
   path: '/storage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TasksRoute = TasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAzdocsRoute = AuthenticatedAzdocsRouteImport.update({
@@ -118,6 +165,11 @@ const AuthenticatedFilesIndexRoute = AuthenticatedFilesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedFilesRoute,
 } as any)
+const AuthenticatedFilesAdminRoute = AuthenticatedFilesAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedFilesRoute,
+} as any)
 const AuthenticatedFilesAgentsRoute =
   AuthenticatedFilesAgentsRouteImport.update({
     id: '/agents',
@@ -136,18 +188,39 @@ const AuthenticatedFilesArchiveRoute =
     path: '/archive',
     getParentRoute: () => AuthenticatedFilesRoute,
   } as any)
+const AuthenticatedFilesContactsRoute =
+  AuthenticatedFilesContactsRouteImport.update({
+    id: '/contacts',
+    path: '/contacts',
+    getParentRoute: () => AuthenticatedFilesRoute,
+  } as any)
+const AuthenticatedFilesDriveRoute = AuthenticatedFilesDriveRouteImport.update({
+  id: '/drive',
+  path: '/drive',
+  getParentRoute: () => AuthenticatedFilesRoute,
+} as any)
 const AuthenticatedFilesGalleryRoute =
   AuthenticatedFilesGalleryRouteImport.update({
     id: '/gallery',
     path: '/gallery',
     getParentRoute: () => AuthenticatedFilesRoute,
   } as any)
+const AuthenticatedFilesGdocsRoute = AuthenticatedFilesGdocsRouteImport.update({
+  id: '/gdocs',
+  path: '/gdocs',
+  getParentRoute: () => AuthenticatedFilesRoute,
+} as any)
 const AuthenticatedFilesSharesRoute =
   AuthenticatedFilesSharesRouteImport.update({
     id: '/shares',
     path: '/shares',
     getParentRoute: () => AuthenticatedFilesRoute,
   } as any)
+const AuthenticatedFilesTasksRoute = AuthenticatedFilesTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => AuthenticatedFilesRoute,
+} as any)
 const AuthenticatedFilesUsersRoute = AuthenticatedFilesUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -234,10 +307,17 @@ const AuthenticatedFilesSignDocIdEditRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/contacts': typeof ContactsRoute
+  '/cookies': typeof CookiesRoute
+  '/docs': typeof DocsRoute
+  '/legal': typeof LegalRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
+  '/tasks': typeof TasksRoute
+  '/terms': typeof TermsRoute
   '/azdocs': typeof AuthenticatedAzdocsRoute
   '/files': typeof AuthenticatedFilesRouteWithChildren
   '/api/health': typeof ApiHealthRoute
@@ -245,11 +325,16 @@ export interface FileRoutesByFullPath {
   '/sign/$token': typeof SignTokenRoute
   '/verify/$code': typeof VerifyCodeRoute
   '/verify/': typeof VerifyIndexRoute
+  '/files/admin': typeof AuthenticatedFilesAdminRoute
   '/files/agents': typeof AuthenticatedFilesAgentsRoute
   '/files/approvals': typeof AuthenticatedFilesApprovalsRoute
   '/files/archive': typeof AuthenticatedFilesArchiveRoute
+  '/files/contacts': typeof AuthenticatedFilesContactsRoute
+  '/files/drive': typeof AuthenticatedFilesDriveRoute
   '/files/gallery': typeof AuthenticatedFilesGalleryRoute
+  '/files/gdocs': typeof AuthenticatedFilesGdocsRoute
   '/files/shares': typeof AuthenticatedFilesSharesRoute
+  '/files/tasks': typeof AuthenticatedFilesTasksRoute
   '/files/users': typeof AuthenticatedFilesUsersRoute
   '/files/whatsapp': typeof AuthenticatedFilesWhatsappRoute
   '/api/public/daftra-webhook': typeof ApiPublicDaftraWebhookRoute
@@ -269,21 +354,33 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/contacts': typeof ContactsRoute
+  '/cookies': typeof CookiesRoute
+  '/docs': typeof DocsRoute
+  '/legal': typeof LegalRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
+  '/tasks': typeof TasksRoute
+  '/terms': typeof TermsRoute
   '/azdocs': typeof AuthenticatedAzdocsRoute
   '/api/health': typeof ApiHealthRoute
   '/share/$token': typeof ShareTokenRoute
   '/sign/$token': typeof SignTokenRoute
   '/verify/$code': typeof VerifyCodeRoute
   '/verify': typeof VerifyIndexRoute
+  '/files/admin': typeof AuthenticatedFilesAdminRoute
   '/files/agents': typeof AuthenticatedFilesAgentsRoute
   '/files/approvals': typeof AuthenticatedFilesApprovalsRoute
   '/files/archive': typeof AuthenticatedFilesArchiveRoute
+  '/files/contacts': typeof AuthenticatedFilesContactsRoute
+  '/files/drive': typeof AuthenticatedFilesDriveRoute
   '/files/gallery': typeof AuthenticatedFilesGalleryRoute
+  '/files/gdocs': typeof AuthenticatedFilesGdocsRoute
   '/files/shares': typeof AuthenticatedFilesSharesRoute
+  '/files/tasks': typeof AuthenticatedFilesTasksRoute
   '/files/users': typeof AuthenticatedFilesUsersRoute
   '/files/whatsapp': typeof AuthenticatedFilesWhatsappRoute
   '/api/public/daftra-webhook': typeof ApiPublicDaftraWebhookRoute
@@ -305,10 +402,17 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contacts': typeof ContactsRoute
+  '/cookies': typeof CookiesRoute
+  '/docs': typeof DocsRoute
+  '/legal': typeof LegalRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/storage': typeof StorageRoute
+  '/tasks': typeof TasksRoute
+  '/terms': typeof TermsRoute
   '/_authenticated/azdocs': typeof AuthenticatedAzdocsRoute
   '/_authenticated/files': typeof AuthenticatedFilesRouteWithChildren
   '/api/health': typeof ApiHealthRoute
@@ -316,11 +420,16 @@ export interface FileRoutesById {
   '/sign/$token': typeof SignTokenRoute
   '/verify/$code': typeof VerifyCodeRoute
   '/verify/': typeof VerifyIndexRoute
+  '/_authenticated/files/admin': typeof AuthenticatedFilesAdminRoute
   '/_authenticated/files/agents': typeof AuthenticatedFilesAgentsRoute
   '/_authenticated/files/approvals': typeof AuthenticatedFilesApprovalsRoute
   '/_authenticated/files/archive': typeof AuthenticatedFilesArchiveRoute
+  '/_authenticated/files/contacts': typeof AuthenticatedFilesContactsRoute
+  '/_authenticated/files/drive': typeof AuthenticatedFilesDriveRoute
   '/_authenticated/files/gallery': typeof AuthenticatedFilesGalleryRoute
+  '/_authenticated/files/gdocs': typeof AuthenticatedFilesGdocsRoute
   '/_authenticated/files/shares': typeof AuthenticatedFilesSharesRoute
+  '/_authenticated/files/tasks': typeof AuthenticatedFilesTasksRoute
   '/_authenticated/files/users': typeof AuthenticatedFilesUsersRoute
   '/_authenticated/files/whatsapp': typeof AuthenticatedFilesWhatsappRoute
   '/api/public/daftra-webhook': typeof ApiPublicDaftraWebhookRoute
@@ -342,10 +451,17 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/contacts'
+    | '/cookies'
+    | '/docs'
+    | '/legal'
     | '/portfolio'
+    | '/privacy'
     | '/reset-password'
     | '/settings'
     | '/storage'
+    | '/tasks'
+    | '/terms'
     | '/azdocs'
     | '/files'
     | '/api/health'
@@ -353,11 +469,16 @@ export interface FileRouteTypes {
     | '/sign/$token'
     | '/verify/$code'
     | '/verify/'
+    | '/files/admin'
     | '/files/agents'
     | '/files/approvals'
     | '/files/archive'
+    | '/files/contacts'
+    | '/files/drive'
     | '/files/gallery'
+    | '/files/gdocs'
     | '/files/shares'
+    | '/files/tasks'
     | '/files/users'
     | '/files/whatsapp'
     | '/api/public/daftra-webhook'
@@ -377,21 +498,33 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/contacts'
+    | '/cookies'
+    | '/docs'
+    | '/legal'
     | '/portfolio'
+    | '/privacy'
     | '/reset-password'
     | '/settings'
     | '/storage'
+    | '/tasks'
+    | '/terms'
     | '/azdocs'
     | '/api/health'
     | '/share/$token'
     | '/sign/$token'
     | '/verify/$code'
     | '/verify'
+    | '/files/admin'
     | '/files/agents'
     | '/files/approvals'
     | '/files/archive'
+    | '/files/contacts'
+    | '/files/drive'
     | '/files/gallery'
+    | '/files/gdocs'
     | '/files/shares'
+    | '/files/tasks'
     | '/files/users'
     | '/files/whatsapp'
     | '/api/public/daftra-webhook'
@@ -412,10 +545,17 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/contacts'
+    | '/cookies'
+    | '/docs'
+    | '/legal'
     | '/portfolio'
+    | '/privacy'
     | '/reset-password'
     | '/settings'
     | '/storage'
+    | '/tasks'
+    | '/terms'
     | '/_authenticated/azdocs'
     | '/_authenticated/files'
     | '/api/health'
@@ -423,11 +563,16 @@ export interface FileRouteTypes {
     | '/sign/$token'
     | '/verify/$code'
     | '/verify/'
+    | '/_authenticated/files/admin'
     | '/_authenticated/files/agents'
     | '/_authenticated/files/approvals'
     | '/_authenticated/files/archive'
+    | '/_authenticated/files/contacts'
+    | '/_authenticated/files/drive'
     | '/_authenticated/files/gallery'
+    | '/_authenticated/files/gdocs'
     | '/_authenticated/files/shares'
+    | '/_authenticated/files/tasks'
     | '/_authenticated/files/users'
     | '/_authenticated/files/whatsapp'
     | '/api/public/daftra-webhook'
@@ -449,10 +594,17 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ContactsRoute: typeof ContactsRoute
+  CookiesRoute: typeof CookiesRoute
+  DocsRoute: typeof DocsRoute
+  LegalRoute: typeof LegalRoute
   PortfolioRoute: typeof PortfolioRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   StorageRoute: typeof StorageRoute
+  TasksRoute: typeof TasksRoute
+  TermsRoute: typeof TermsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ShareTokenRoute: typeof ShareTokenRoute
   SignTokenRoute: typeof SignTokenRoute
@@ -484,11 +636,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contacts': {
+      id: '/contacts'
+      path: '/contacts'
+      fullPath: '/contacts'
+      preLoaderRoute: typeof ContactsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portfolio': {
       id: '/portfolio'
       path: '/portfolio'
       fullPath: '/portfolio'
       preLoaderRoute: typeof PortfolioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -510,6 +697,20 @@ declare module '@tanstack/react-router' {
       path: '/storage'
       fullPath: '/storage'
       preLoaderRoute: typeof StorageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tasks': {
+      id: '/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof TasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/azdocs': {
@@ -568,6 +769,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFilesIndexRouteImport
       parentRoute: typeof AuthenticatedFilesRoute
     }
+    '/_authenticated/files/admin': {
+      id: '/_authenticated/files/admin'
+      path: '/admin'
+      fullPath: '/files/admin'
+      preLoaderRoute: typeof AuthenticatedFilesAdminRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
     '/_authenticated/files/agents': {
       id: '/_authenticated/files/agents'
       path: '/agents'
@@ -589,6 +797,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFilesArchiveRouteImport
       parentRoute: typeof AuthenticatedFilesRoute
     }
+    '/_authenticated/files/contacts': {
+      id: '/_authenticated/files/contacts'
+      path: '/contacts'
+      fullPath: '/files/contacts'
+      preLoaderRoute: typeof AuthenticatedFilesContactsRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
+    '/_authenticated/files/drive': {
+      id: '/_authenticated/files/drive'
+      path: '/drive'
+      fullPath: '/files/drive'
+      preLoaderRoute: typeof AuthenticatedFilesDriveRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
     '/_authenticated/files/gallery': {
       id: '/_authenticated/files/gallery'
       path: '/gallery'
@@ -596,11 +818,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFilesGalleryRouteImport
       parentRoute: typeof AuthenticatedFilesRoute
     }
+    '/_authenticated/files/gdocs': {
+      id: '/_authenticated/files/gdocs'
+      path: '/gdocs'
+      fullPath: '/files/gdocs'
+      preLoaderRoute: typeof AuthenticatedFilesGdocsRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
     '/_authenticated/files/shares': {
       id: '/_authenticated/files/shares'
       path: '/shares'
       fullPath: '/files/shares'
       preLoaderRoute: typeof AuthenticatedFilesSharesRouteImport
+      parentRoute: typeof AuthenticatedFilesRoute
+    }
+    '/_authenticated/files/tasks': {
+      id: '/_authenticated/files/tasks'
+      path: '/tasks'
+      fullPath: '/files/tasks'
+      preLoaderRoute: typeof AuthenticatedFilesTasksRouteImport
       parentRoute: typeof AuthenticatedFilesRoute
     }
     '/_authenticated/files/users': {
@@ -705,11 +941,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedFilesRouteChildren {
+  AuthenticatedFilesAdminRoute: typeof AuthenticatedFilesAdminRoute
   AuthenticatedFilesAgentsRoute: typeof AuthenticatedFilesAgentsRoute
   AuthenticatedFilesApprovalsRoute: typeof AuthenticatedFilesApprovalsRoute
   AuthenticatedFilesArchiveRoute: typeof AuthenticatedFilesArchiveRoute
+  AuthenticatedFilesContactsRoute: typeof AuthenticatedFilesContactsRoute
+  AuthenticatedFilesDriveRoute: typeof AuthenticatedFilesDriveRoute
   AuthenticatedFilesGalleryRoute: typeof AuthenticatedFilesGalleryRoute
+  AuthenticatedFilesGdocsRoute: typeof AuthenticatedFilesGdocsRoute
   AuthenticatedFilesSharesRoute: typeof AuthenticatedFilesSharesRoute
+  AuthenticatedFilesTasksRoute: typeof AuthenticatedFilesTasksRoute
   AuthenticatedFilesUsersRoute: typeof AuthenticatedFilesUsersRoute
   AuthenticatedFilesWhatsappRoute: typeof AuthenticatedFilesWhatsappRoute
   AuthenticatedFilesIndexRoute: typeof AuthenticatedFilesIndexRoute
@@ -727,11 +968,16 @@ interface AuthenticatedFilesRouteChildren {
 }
 
 const AuthenticatedFilesRouteChildren: AuthenticatedFilesRouteChildren = {
+  AuthenticatedFilesAdminRoute: AuthenticatedFilesAdminRoute,
   AuthenticatedFilesAgentsRoute: AuthenticatedFilesAgentsRoute,
   AuthenticatedFilesApprovalsRoute: AuthenticatedFilesApprovalsRoute,
   AuthenticatedFilesArchiveRoute: AuthenticatedFilesArchiveRoute,
+  AuthenticatedFilesContactsRoute: AuthenticatedFilesContactsRoute,
+  AuthenticatedFilesDriveRoute: AuthenticatedFilesDriveRoute,
   AuthenticatedFilesGalleryRoute: AuthenticatedFilesGalleryRoute,
+  AuthenticatedFilesGdocsRoute: AuthenticatedFilesGdocsRoute,
   AuthenticatedFilesSharesRoute: AuthenticatedFilesSharesRoute,
+  AuthenticatedFilesTasksRoute: AuthenticatedFilesTasksRoute,
   AuthenticatedFilesUsersRoute: AuthenticatedFilesUsersRoute,
   AuthenticatedFilesWhatsappRoute: AuthenticatedFilesWhatsappRoute,
   AuthenticatedFilesIndexRoute: AuthenticatedFilesIndexRoute,
@@ -770,10 +1016,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ContactsRoute: ContactsRoute,
+  CookiesRoute: CookiesRoute,
+  DocsRoute: DocsRoute,
+  LegalRoute: LegalRoute,
   PortfolioRoute: PortfolioRoute,
+  PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
   StorageRoute: StorageRoute,
+  TasksRoute: TasksRoute,
+  TermsRoute: TermsRoute,
   ApiHealthRoute: ApiHealthRoute,
   ShareTokenRoute: ShareTokenRoute,
   SignTokenRoute: SignTokenRoute,
