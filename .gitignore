@@ -19,6 +19,8 @@ dist-ssr
 .nitro
 *.local
 .azsign-data/
+supabase/.temp/
+supabase/.branches/
 
 # Wrangler / Cloudflare
 .wrangler/
