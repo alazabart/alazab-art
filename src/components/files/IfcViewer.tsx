@@ -60,6 +60,7 @@ export default function IfcViewer({
 
     async function initialize() {
       try {
+        if (import.meta.env.SSR) return;
         setStatus("loading");
         setErrorMessage("");
         const OBC = await import("@thatopen/components");

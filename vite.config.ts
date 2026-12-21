@@ -14,6 +14,17 @@ export default defineConfig({
     server: {
       allowedHosts: true,
     },
+    build: {
+      rolldownOptions: {
+        onwarn(warning, defaultHandler) {
+          const isThatOpenWebGpuProbe =
+            warning.code === "IMPORT_IS_UNDEFINED" &&
+            /@thatopen[\\/](components|fragments)/.test(warning.id ?? warning.message ?? "");
+          if (isThatOpenWebGpuProbe) return;
+          defaultHandler(warning);
+        },
+      },
+    },
   },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
