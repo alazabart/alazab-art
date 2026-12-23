@@ -1041,41 +1041,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_edit_document: {
-        Args: { _document_id: string; _user_id: string }
-        Returns: boolean
-      }
-      can_edit_project: {
-        Args: { _project_id: string; _user_id: string }
-        Returns: boolean
-      }
-      can_manage_project: {
-        Args: { _project_id: string; _user_id: string }
-        Returns: boolean
-      }
-      can_view_document: {
-        Args: { _document_id: string; _user_id: string }
-        Returns: boolean
-      }
-      can_view_project: {
-        Args: { _project_id: string; _user_id: string }
-        Returns: boolean
-      }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
       increment_unread: {
         Args: { p_conversation_id: string }
         Returns: undefined
-      }
-      is_staff: { Args: { _user_id: string }; Returns: boolean }
-      project_role: {
-        Args: { _project_id: string; _user_id: string }
-        Returns: Database["public"]["Enums"]["project_member_role"]
       }
       try_uuid: { Args: { _value: string }; Returns: string }
     }
