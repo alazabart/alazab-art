@@ -73,12 +73,18 @@ describe("Production Release v1.0.0 Readiness", () => {
 
     const robots = readFileSync(resolve(ROOT, "public/robots.txt"), "utf-8");
     expect(robots).toContain("Allow: /portfolio");
+    expect(robots).toContain("Allow: /estimate");
     expect(robots).toContain("Disallow: /files/");
     expect(robots).toContain("Disallow: /api/");
 
     const sitemap = readFileSync(resolve(ROOT, "public/sitemap.xml"), "utf-8");
     expect(sitemap).toContain("https://alazab.art/portfolio");
+    expect(sitemap).toContain("https://alazab.art/estimate");
     expect(sitemap).toContain("https://alazab.art/verify");
+
+    const gitignore = readFileSync(resolve(ROOT, ".gitignore"), "utf-8");
+    expect(gitignore).toMatch(/^\.env$/m);
+    expect(gitignore).toMatch(/^!\.env\.example$/m);
   });
 
   it("sets version 1.0.0, pnpm package manager, and self-hosted server build scripts in package.json without unused AI packages", () => {
@@ -137,6 +143,9 @@ describe("Production Release v1.0.0 Readiness", () => {
     expect(nginxConfig).toContain("127.0.0.1:4100");
     expect(nginxConfig).toContain("/var/www/core/alazab-art/.output/public");
     expect(nginxConfig).toContain("/var/www/core/alazab-art/.output/public/brand/");
+    expect(nginxConfig).toContain("location = /sw.js");
+    expect(nginxConfig).toContain("no-cache, no-store, must-revalidate");
+    expect(nginxConfig).toContain("location = /manifest.webmanifest");
 
     expect(systemdUnit).toContain("WorkingDirectory=/var/www/core/alazab-art");
     expect(systemdUnit).toContain("EnvironmentFile=/var/www/core/alazab-art/.env");
@@ -146,6 +155,7 @@ describe("Production Release v1.0.0 Readiness", () => {
     expect(deployScript).toContain('APP_PORT="${PORT:-4100}"');
     expect(deployScript).toContain("pnpm install --frozen-lockfile");
     expect(deployScript).toContain("pnpm run build:server");
+    expect(deployScript).toContain('ESTIMATE_URL="http://127.0.0.1:${APP_PORT}/estimate"');
     expect(deployScript).toContain("--rollback");
 
     expect(logrotateConfig).toContain("/var/log/alazab-core/*.log");

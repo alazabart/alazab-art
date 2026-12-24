@@ -16,9 +16,11 @@ export const Route = createFileRoute("/portfolio")({
         content:
           "معرض تفاعلي لصور المشاريع المنفذة ومجسمات التصميم ثلاثية الأبعاد مع قوائم اختيارات قابلة للمشاركة.",
       },
+      { property: "og:url", content: "https://alazab.art/portfolio" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://alazab.art/portfolio" }],
   }),
   component: PortfolioPage,
 });

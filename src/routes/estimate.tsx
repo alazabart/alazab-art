@@ -16,9 +16,11 @@ export const Route = createFileRoute("/estimate")({
         content:
           "أداة تفاعلية لتخطيط المشاريع المعمارية وحساب التكلفة الاسترشادية حسب المساحة ونوع الوحدة ومستوى التشطيب.",
       },
+      { property: "og:url", content: "https://alazab.art/estimate" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://alazab.art/estimate" }],
   }),
   component: EstimatePage,
 });

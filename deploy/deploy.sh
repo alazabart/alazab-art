@@ -74,6 +74,7 @@ load_env_and_urls() {
   HEALTH_URL="http://127.0.0.1:${APP_PORT}/api/health"
   HOME_URL="http://127.0.0.1:${APP_PORT}/"
   PORTFOLIO_URL="http://127.0.0.1:${APP_PORT}/portfolio"
+  ESTIMATE_URL="http://127.0.0.1:${APP_PORT}/estimate"
   BRAND_URL="http://127.0.0.1:${APP_PORT}/brand/wordmark-dark.png"
 }
 
@@ -128,12 +129,13 @@ verify_health() {
   local retries=20
   for _ in $(seq 1 "$retries"); do
     if curl -fsS --max-time 3 "$HEALTH_URL" | grep -q '"status":"ok"'; then
-      local home_code portfolio_code brand_code
+      local home_code portfolio_code estimate_code brand_code
       home_code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$HOME_URL")
       portfolio_code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$PORTFOLIO_URL")
+      estimate_code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$ESTIMATE_URL")
       brand_code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$BRAND_URL")
-      if [ "$home_code" = "200" ] && [ "$portfolio_code" = "200" ] && [ "$brand_code" = "200" ]; then
-        echo "[OK] Smoke test passed: /api/health=200, /=200, /portfolio=200, /brand=200 (port ${APP_PORT})"
+      if [ "$home_code" = "200" ] && [ "$portfolio_code" = "200" ] && [ "$estimate_code" = "200" ] && [ "$brand_code" = "200" ]; then
+        echo "[OK] Smoke test passed: /api/health=200, /=200, /portfolio=200, /estimate=200, /brand=200 (port ${APP_PORT})"
         return 0
       fi
     fi
