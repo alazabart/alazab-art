@@ -9,6 +9,31 @@ import {
 } from "./agents";
 import { ensureRuntimeEnvLoaded, getRuntimeEnvSync } from "@/lib/config/env.server";
 
+export type BotImageMimeType = "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+
+export interface BotImageAttachment {
+  mimeType: BotImageMimeType;
+  dataBase64: string;
+  name?: string | undefined;
+}
+
+export const MAX_BOT_IMAGE_BASE64_LEN = 2_800_000;
+
+const ALLOWED_IMAGE_MIME_TYPES = new Set<string>([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
+
+function isValidImageAttachment(att: BotImageAttachment | undefined): att is BotImageAttachment {
+  if (!att) return false;
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(att.mimeType)) return false;
+  if (!att.dataBase64 || att.dataBase64.length > MAX_BOT_IMAGE_BASE64_LEN) return false;
+  return BASE64_PATTERN.test(att.dataBase64);
+}
+
 export interface BotTurnInput {
   role: "user" | "assistant";
   content: string;
@@ -134,6 +159,7 @@ async function callGeminiInteractionServer(opts: {
   model: string;
   systemPrompt: string;
   messages: BotTurnInput[];
+  imageAttachment?: BotImageAttachment | undefined;
 }): Promise<string> {
   const ai = new GoogleGenAI({
     apiKey: opts.apiKey,
@@ -144,9 +170,24 @@ async function callGeminiInteractionServer(opts: {
     },
   });
 
+  const promptText = formatConversationPrompt(opts.messages);
+  const input = opts.imageAttachment
+    ? [
+        {
+          type: "image" as const,
+          mime_type: opts.imageAttachment.mimeType,
+          data: opts.imageAttachment.dataBase64,
+        },
+        {
+          type: "text" as const,
+          text: promptText,
+        },
+      ]
+    : promptText;
+
   const interaction = await ai.interactions.create({
     model: resolveGeminiModel(opts.model),
-    input: formatConversationPrompt(opts.messages),
+    input,
     system_instruction: opts.systemPrompt,
     store: false,
   });
@@ -164,6 +205,7 @@ async function callExternalBotProvider(opts: {
   modelIdentifier: string;
   systemPrompt: string;
   messages: BotTurnInput[];
+  imageAttachment?: BotImageAttachment | undefined;
   lang: "ar" | "en";
   signal?: AbortSignal | undefined;
 }): Promise<string> {
@@ -185,6 +227,14 @@ async function callExternalBotProvider(opts: {
         systemPrompt: opts.systemPrompt,
         message: lastMessage,
         messages: opts.messages,
+        ...(opts.imageAttachment
+          ? {
+              attachment: {
+                mimeType: opts.imageAttachment.mimeType,
+                name: opts.imageAttachment.name,
+              },
+            }
+          : {}),
         lang: opts.lang,
       }),
       ...(opts.signal ? { signal: opts.signal } : {}),
@@ -219,18 +269,34 @@ async function callExternalBotProvider(opts: {
       ? opts.modelIdentifier
       : opts.config.model;
 
+  const formattedMessages = opts.messages.map((m, idx) => {
+    const isLastUser = idx === opts.messages.length - 1 && m.role === "user";
+    if (isLastUser && opts.imageAttachment) {
+      return {
+        role: "user" as const,
+        content: [
+          { type: "text" as const, text: m.content },
+          {
+            type: "image_url" as const,
+            image_url: {
+              url: `data:${opts.imageAttachment.mimeType};base64,${opts.imageAttachment.dataBase64}`,
+            },
+          },
+        ],
+      };
+    }
+    return {
+      role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
+      content: m.content,
+    };
+  });
+
   const res = await fetch(endpoint, {
     method: "POST",
     headers,
     body: JSON.stringify({
       model: effectiveModel,
-      messages: [
-        { role: "system", content: opts.systemPrompt },
-        ...opts.messages.map((m) => ({
-          role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
-          content: m.content,
-        })),
-      ],
+      messages: [{ role: "system", content: opts.systemPrompt }, ...formattedMessages],
     }),
     ...(opts.signal ? { signal: opts.signal } : {}),
   });
@@ -259,6 +325,7 @@ export async function runBotTurn(opts: {
   providerPreference: BotProviderPreference;
   systemPrompt: string;
   messages: BotTurnInput[];
+  imageAttachment?: BotImageAttachment | undefined;
   lang: "ar" | "en";
 }): Promise<BotChatResult> {
   const ar = opts.lang === "ar";
@@ -267,6 +334,16 @@ export async function runBotTurn(opts: {
       ok: false,
       code: "invalid",
       message: ar ? "معرّف النموذج أو القناة غير صالح." : "Invalid bot model or channel identifier.",
+    };
+  }
+
+  if (opts.imageAttachment && !isValidImageAttachment(opts.imageAttachment)) {
+    return {
+      ok: false,
+      code: "invalid",
+      message: ar
+        ? "صيغة الصورة أو حجمها غير مدعوم. يُسمح بـ JPG/PNG/WebP/GIF حتى 2 ميجابايت."
+        : "Unsupported image format or size. Use JPG/PNG/WebP/GIF up to 2 MB.",
     };
   }
 
@@ -304,6 +381,7 @@ export async function runBotTurn(opts: {
           model: modelUsed,
           systemPrompt: opts.systemPrompt,
           messages: opts.messages,
+          imageAttachment: opts.imageAttachment,
         });
         return {
           ok: true,
@@ -326,6 +404,7 @@ export async function runBotTurn(opts: {
           modelIdentifier: opts.modelIdentifier,
           systemPrompt: opts.systemPrompt,
           messages: opts.messages,
+          imageAttachment: opts.imageAttachment,
           lang: opts.lang,
           signal: opts.request?.signal,
         });
@@ -420,6 +499,7 @@ export async function runPublicBotTurn(opts: {
   request: Request | undefined;
   agentId: string;
   messages: BotTurnInput[];
+  imageAttachment?: BotImageAttachment | undefined;
   lang: "ar" | "en";
 }): Promise<BotChatResult> {
   const ar = opts.lang === "ar";
@@ -458,6 +538,7 @@ export async function runPublicBotTurn(opts: {
     providerPreference: agent.providerPreference,
     systemPrompt: agent.systemPrompt,
     messages: boundedMessages,
+    imageAttachment: opts.imageAttachment,
     lang: opts.lang,
   });
 

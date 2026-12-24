@@ -223,7 +223,7 @@ export default function PortfolioPage() {
     };
   }, []);
 
-  const allItems = catalog?.items ?? [];
+  const allItems = useMemo(() => catalog?.items ?? [], [catalog?.items]);
   const stats = catalog?.stats ?? bootstrap.stats;
   const accountTrees = catalog?.accountTrees ?? bootstrap.accountTrees;
   const modelSeries = catalog?.modelSeries ?? [];

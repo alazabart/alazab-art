@@ -765,16 +765,16 @@ export function BotChatStudio({ initialAgentId }: BotChatStudioProps) {
                       }
                       className="w-full h-8 rounded-md border border-input bg-background px-2 text-xs"
                     >
-                      <option value="elevenlabs">
-                        {tx(
-                          "ElevenLabs AzabArt-Bot (صوت + نص + واتساب/Cal.com)",
-                          "ElevenLabs AzabArt-Bot (Voice + Text + WhatsApp/Cal.com)",
-                        )}
-                      </option>
                       <option value="gemini">
                         {tx(
-                          "Gemini Server (GEMINI_API_KEY — دردشة نصية مباشرة)",
-                          "Gemini Server (GEMINI_API_KEY — Direct Text Chat)",
+                          "عزبوت (AzaBot) — واجهة دردشة نصية وصوتية احترافية (الافتراضي)",
+                          "AzaBot Native UI — Text & Voice Chat (Default)",
+                        )}
+                      </option>
+                      <option value="elevenlabs">
+                        {tx(
+                          "ElevenLabs AzabArt-Bot (تضمين خارجي مباشر)",
+                          "ElevenLabs AzabArt-Bot (Direct External Embed)",
                         )}
                       </option>
                     </select>

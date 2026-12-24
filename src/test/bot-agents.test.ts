@@ -77,8 +77,13 @@ describe("Multi-provider AI Bot & floating launcher helpers", () => {
     expect(isSafeBotEndpoint("javascript:alert(1)")).toBe(false);
   });
 
-  it("generates an ElevenLabs ConvAI embed snippet by default and falls back on invalid IDs", () => {
-    const snippet = buildSimpleBotSnippet(DEFAULT_BOT_BUTTON_CONFIG, "https://alazab.art/");
+  it("uses native AzaBot launcher by default and generates a sanitized ElevenLabs snippet when selected", () => {
+    expect(DEFAULT_BOT_BUTTON_CONFIG.widgetProvider).toBe("gemini");
+
+    const snippet = buildSimpleBotSnippet(
+      { ...DEFAULT_BOT_BUTTON_CONFIG, widgetProvider: "elevenlabs" },
+      "https://alazab.art/",
+    );
     expect(snippet).toContain(`<elevenlabs-convai agent-id="${ELEVENLABS_AZABART_AGENT_ID}">`);
     expect(snippet).toContain(`src="${ELEVENLABS_WIDGET_SCRIPT_URL}"`);
 
@@ -214,5 +219,64 @@ describe("Multi-provider AI Bot & floating launcher helpers", () => {
     expect(blocked.retryAfterSec).toBeGreaterThan(0);
 
     expect(checkPublicBotRateLimit(testKey, baseTime + 11 * 60 * 1000).allowed).toBe(true);
+  });
+
+  it("sends multimodal image and text blocks to Gemini when a valid imageAttachment is provided", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-gemini-key");
+    vi.stubEnv("BOT_PROVIDER_URL", "");
+    interactionsCreateMock.mockResolvedValue({
+      output_text: "تم تحليل الصورة الهندسية.",
+    });
+
+    const okResult = await runBotTurn({
+      request: undefined,
+      agentName: "ALAZAB Lead Assistant",
+      modelIdentifier: "gemini-4-hydrogen",
+      providerPreference: "gemini",
+      systemPrompt: "Analyze site photos concisely.",
+      messages: [{ role: "user", content: "ما ملاحظاتك على هذا الجدار؟" }],
+      imageAttachment: {
+        mimeType: "image/png",
+        dataBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+        name: "wall.png",
+      },
+      lang: "ar",
+    });
+
+    expect(okResult).toMatchObject({
+      ok: true,
+      reply: "تم تحليل الصورة الهندسية.",
+      provider: "gemini",
+    });
+    expect(interactionsCreateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        input: [
+          {
+            type: "image",
+            mime_type: "image/png",
+            data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB",
+          },
+          {
+            type: "text",
+            text: "ما ملاحظاتك على هذا الجدار؟",
+          },
+        ],
+      }),
+    );
+
+    const invalidResult = await runBotTurn({
+      request: undefined,
+      agentName: "ALAZAB Lead Assistant",
+      modelIdentifier: "gemini-4-hydrogen",
+      providerPreference: "gemini",
+      systemPrompt: "Analyze site photos concisely.",
+      messages: [{ role: "user", content: "test" }],
+      imageAttachment: {
+        mimeType: "image/png",
+        dataBase64: "not valid base64!!!",
+      },
+      lang: "ar",
+    });
+    expect(invalidResult).toMatchObject({ ok: false, code: "invalid" });
   });
 });

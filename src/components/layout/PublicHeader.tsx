@@ -26,6 +26,7 @@ export function PublicHeader({ onOpenQuote }: PublicHeaderProps) {
 
   const isHome = location.pathname === "/";
   const isPortfolio = location.pathname.startsWith("/portfolio");
+  const isEstimate = location.pathname.startsWith("/estimate");
   const isVerify = location.pathname.startsWith("/verify");
 
   useEffect(() => {
@@ -99,16 +100,14 @@ export function PublicHeader({ onOpenQuote }: PublicHeaderProps) {
           >
             {isArabic ? "الخدمات" : "Services"}
           </a>
-          <a
-            href="#directory"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToSection("directory");
-            }}
-            className="whitespace-nowrap shrink-0 py-1 transition-colors hover:text-white"
+          <Link
+            to="/estimate"
+            className={`whitespace-nowrap shrink-0 py-1 transition-colors ${
+              isEstimate ? "border-b-2 border-[#F27D16] text-[#F27D16]" : "hover:text-white"
+            }`}
           >
-            {isArabic ? "دليل المنصات" : "Directory"}
-          </a>
+            {isArabic ? "حاسبة التشطيب" : "Estimator"}
+          </Link>
           <Link
             to="/verify"
             className={`whitespace-nowrap shrink-0 py-1 transition-colors ${
@@ -175,6 +174,15 @@ export function PublicHeader({ onOpenQuote }: PublicHeaderProps) {
               }`}
             >
               {isArabic ? "معرض الأعمال والنماذج 3D" : "Portfolio & 3D Gallery"}
+            </Link>
+            <Link
+              to="/estimate"
+              onClick={() => setMobileOpen(false)}
+              className={`rounded-lg px-3 py-2.5 hover:bg-white/10 ${
+                isEstimate ? "text-[#F27D16] font-semibold" : ""
+              }`}
+            >
+              {isArabic ? "حاسبة التشطيب والتخطيط" : "Cost Estimator & Styles"}
             </Link>
             <a
               href="#services"

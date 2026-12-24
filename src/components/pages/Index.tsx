@@ -25,6 +25,9 @@ import {
 } from "lucide-react";
 import portalHeroImg from "@/assets/images/alazab_portal_hero_1796055165955.jpg";
 import authAtelierImg from "@/assets/images/alazab_auth_atelier_1796055165243.jpg";
+import renovationBeforeImg from "@/assets/images/arch_renovation_before_1798051839257.jpg";
+import renovationAfterImg from "@/assets/images/arch_renovation_after_1798051841268.jpg";
+import { BeforeAfterSlider } from "@/components/estimate/BeforeAfterSlider";
 import { BRAND_ASSETS, DivisionLogo } from "@/components/brand/AlazabBrand";
 import { loadCatalog } from "@/lib/catalog";
 import { STARTER_CATALOG, type ServiceItem } from "@/data/catalog";
@@ -498,6 +501,63 @@ export default function Index() {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* Section 3B: Interactive Before & After Transformation + Cost Estimator Invite */}
+      <section
+        id="transformation"
+        aria-labelledby="transformation-heading"
+        className="border-t border-border bg-[#111318] text-white"
+      >
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8">
+          <div className="space-y-5 lg:col-span-5">
+            <p className="text-xs font-semibold text-[#F27D16]">
+              {isArabic
+                ? "تحوّل حقيقي · من الطوب الأحمر للمفتاح"
+                : "Real Transformation · Shell to Turnkey"}
+            </p>
+            <h2
+              id="transformation-heading"
+              className="font-display text-2xl font-bold leading-snug tracking-tight text-white sm:text-3xl text-balance"
+            >
+              {isArabic
+                ? "شاهد فرق التنفيذ واحسب تكلفة مشروعك قبل البداية"
+                : "See the craft and estimate your project before you begin"}
+            </h2>
+            <p className="text-sm leading-7 text-white/75">
+              {isArabic
+                ? "اسحب المقارنة التفاعلية لمعاينة تحوّل المساحة بالكامل، ثم استخدم حاسبة التشطيب الذكية لتقدير الميزانية، المدة الزمنية، والطراز المعماري الأنسب لوحدتك."
+                : "Slide to compare raw construction with turnkey execution, then launch the interactive estimator to calculate budget, schedule, and architectural style."}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                to="/estimate"
+                className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#F27D16] px-5 text-sm font-bold text-[#111318] transition-colors hover:bg-[#ff8e2b] whitespace-nowrap shrink-0"
+              >
+                <span>
+                  {isArabic ? "افتح حاسبة التشطيب والأنماط" : "Open Estimator & Style Finder"}
+                </span>
+                <DirArrow className="size-4" aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                onClick={() =>
+                  openQuoteWithService(isArabic ? "تشطيب متكامل" : "Turnkey Finishing")
+                }
+                className="inline-flex h-11 items-center px-3 text-sm font-medium text-white/85 underline-offset-4 hover:text-[#F27D16] hover:underline whitespace-nowrap shrink-0"
+              >
+                {isArabic ? "احجز معاينة هندسية" : "Book a site survey"}
+              </button>
+            </div>
+          </div>
+          <div className="lg:col-span-7">
+            <BeforeAfterSlider
+              beforeSrc={renovationBeforeImg}
+              afterSrc={renovationAfterImg}
+              initialPosition={50}
+            />
+          </div>
         </div>
       </section>
 

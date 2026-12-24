@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { DEFAULT_BOT_AGENTS, isValidBotModelIdentifier } from "./agents";
 import {
+  MAX_BOT_IMAGE_BASE64_LEN,
   getBotRuntimeStatusServer,
   runBotTurn,
   runPublicBotTurn,
@@ -34,6 +35,16 @@ const publicTurnSchema = z.object({
   content: z.string().min(1).max(1200),
 });
 
+const imageAttachmentSchema = z.object({
+  mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]),
+  dataBase64: z
+    .string()
+    .min(1)
+    .max(MAX_BOT_IMAGE_BASE64_LEN)
+    .regex(/^[A-Za-z0-9+/]+={0,2}$/, { message: "Invalid image encoding" }),
+  name: z.string().min(1).max(160).optional(),
+});
+
 const sendBotInputSchema = z.object({
   agentId: z.string().min(1).max(80).optional(),
   agentName: z.string().min(1).max(120),
@@ -42,6 +53,7 @@ const sendBotInputSchema = z.object({
   }),
   providerPreference: z.enum(["auto", "gemini", "external_api"]),
   messages: z.array(turnSchema).min(1).max(20),
+  imageAttachment: imageAttachmentSchema.optional(),
   lang: z.enum(["ar", "en"]),
 });
 
@@ -52,6 +64,7 @@ const sendPublicBotInputSchema = z.object({
     .max(80)
     .regex(/^[a-zA-Z0-9_-]+$/),
   messages: z.array(publicTurnSchema).min(1).max(10),
+  imageAttachment: imageAttachmentSchema.optional(),
   lang: z.enum(["ar", "en"]),
 });
 
@@ -107,6 +120,7 @@ export const sendBotMessage = createServerFn({ method: "POST" })
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
       })),
+      ...(data.imageAttachment ? { imageAttachment: data.imageAttachment } : {}),
       lang: data.lang,
     });
   });
@@ -124,6 +138,7 @@ export const sendPublicBotMessage = createServerFn({ method: "POST" })
       request: getRequest(),
       agentId: data.agentId,
       messages: data.messages,
+      ...(data.imageAttachment ? { imageAttachment: data.imageAttachment } : {}),
       lang: data.lang,
     });
   });

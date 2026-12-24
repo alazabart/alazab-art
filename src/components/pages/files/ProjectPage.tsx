@@ -41,6 +41,14 @@ import {
 } from "@/lib/files/queries";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import DocumentsView from "@/components/files/DocumentsView";
 import UploadDialog from "@/components/files/UploadDialog";
 import ProjectFormDialog from "@/components/files/ProjectFormDialog";
@@ -73,6 +81,11 @@ export default function ProjectPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [scaffolding, setScaffolding] = useState(false);
   const [pendingDeleteFolderId, setPendingDeleteFolderId] = useState<string | null>(null);
+  const [folderDialog, setFolderDialog] = useState<
+    { mode: "create" } | { mode: "rename"; id: string; currentName: string } | null
+  >(null);
+  const [folderName, setFolderName] = useState("");
+  const [folderSaving, setFolderSaving] = useState(false);
   const engineDocs = useMemo(() => docs.filter((d) => isEngineDocument(d)), [docs]);
 
   const childrenOf = useMemo(() => {
@@ -114,15 +127,9 @@ export default function ProjectPage() {
     );
   }
 
-  async function newFolder() {
-    const name = window.prompt(tx("اسم المجلد الجديد", "New folder name"));
-    if (!name?.trim()) return;
-    const parent = folderId !== "all" && folderId !== "root" ? folderId : null;
-    const { error } = await supabase
-      .from("folders")
-      .insert({ project_id: projectId, parent_id: parent, name: name.trim() });
-    if (error) toast.error(error.message);
-    else await qc.invalidateQueries({ queryKey: ["files", "project", projectId] });
+  function newFolder() {
+    setFolderName("");
+    setFolderDialog({ mode: "create" });
   }
 
   async function scaffoldStandardFolders() {
@@ -144,12 +151,50 @@ export default function ProjectPage() {
     }
   }
 
-  async function renameFolder(id: string, current: string) {
-    const name = window.prompt(tx("اسم المجلد", "Folder name"), current);
-    if (!name?.trim() || name === current) return;
-    const { error } = await supabase.from("folders").update({ name: name.trim() }).eq("id", id);
-    if (error) toast.error(error.message);
-    else await qc.invalidateQueries({ queryKey: ["files", "project", projectId] });
+  function renameFolder(id: string, current: string) {
+    setFolderName(current);
+    setFolderDialog({ mode: "rename", id, currentName: current });
+  }
+
+  async function submitFolderDialog(e: React.FormEvent) {
+    e.preventDefault();
+    if (!folderDialog || folderSaving) return;
+    const trimmed = folderName.trim();
+    if (!trimmed) return;
+    if (folderDialog.mode === "rename" && trimmed === folderDialog.currentName) {
+      setFolderDialog(null);
+      return;
+    }
+
+    setFolderSaving(true);
+    try {
+      if (folderDialog.mode === "create") {
+        const parent = folderId !== "all" && folderId !== "root" ? folderId : null;
+        const { error } = await supabase
+          .from("folders")
+          .insert({ project_id: projectId, parent_id: parent, name: trimmed });
+        if (error) {
+          toast.error(error.message);
+          return;
+        }
+        toast.success(tx("تم إنشاء المجلد", "Folder created"));
+      } else {
+        const { error } = await supabase
+          .from("folders")
+          .update({ name: trimmed })
+          .eq("id", folderDialog.id);
+        if (error) {
+          toast.error(error.message);
+          return;
+        }
+        toast.success(tx("تم تحديث اسم المجلد", "Folder renamed"));
+      }
+      setFolderDialog(null);
+      setFolderName("");
+      await qc.invalidateQueries({ queryKey: ["files", "project", projectId] });
+    } finally {
+      setFolderSaving(false);
+    }
   }
 
   function deleteFolder(id: string) {
@@ -519,6 +564,55 @@ export default function ProjectPage() {
         cancelLabel={tx("إلغاء", "Cancel")}
         onConfirm={confirmDeleteFolder}
       />
+      <Dialog
+        open={Boolean(folderDialog)}
+        onOpenChange={(o) => {
+          if (!o && !folderSaving) setFolderDialog(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <form onSubmit={(e) => void submitFolderDialog(e)} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>
+                {folderDialog?.mode === "rename"
+                  ? tx("إعادة تسمية المجلد", "Rename Folder")
+                  : tx("مجلد جديد", "New Folder")}
+              </DialogTitle>
+              <DialogDescription>
+                {folderDialog?.mode === "rename"
+                  ? tx("أدخل الاسم الجديد للمجلد.", "Enter the new name for this folder.")
+                  : tx(
+                      "أدخل اسم المجلد الجديد داخل المشروع.",
+                      "Enter a name for the new project folder.",
+                    )}
+              </DialogDescription>
+            </DialogHeader>
+            <input
+              type="text"
+              autoFocus
+              maxLength={120}
+              className={inputCls}
+              value={folderName}
+              onChange={(e) => setFolderName(e.target.value)}
+              placeholder={tx("اسم المجلد", "Folder name")}
+              disabled={folderSaving}
+            />
+            <DialogFooter className="gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setFolderDialog(null)}
+                disabled={folderSaving}
+              >
+                {tx("إلغاء", "Cancel")}
+              </Button>
+              <Button type="submit" disabled={!folderName.trim() || folderSaving}>
+                {folderDialog?.mode === "rename" ? tx("حفظ", "Save") : tx("إنشاء", "Create")}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

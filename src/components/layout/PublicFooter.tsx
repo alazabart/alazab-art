@@ -73,6 +73,14 @@ export function PublicFooter() {
               </li>
               <li>
                 <Link
+                  to="/estimate"
+                  className="hover:text-[#F27D16] hover:underline underline-offset-4"
+                >
+                  {isArabic ? "حاسبة التكلفة والأنماط" : "Cost Estimator & Styles"}
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/verify"
                   className="hover:text-[#F27D16] hover:underline underline-offset-4"
                 >

@@ -56,7 +56,7 @@ export const ELEVENLABS_WIDGET_SCRIPT_URL = "https://unpkg.com/@elevenlabs/conva
 
 export const BOT_AGENTS_STORAGE_KEY = "alazab.bot.agents.v2";
 export const BOT_THREADS_STORAGE_KEY = "alazab.bot.threads.v1";
-export const BOT_CONFIG_STORAGE_KEY = "alazab.bot.config.v2";
+export const BOT_CONFIG_STORAGE_KEY = "alazab.bot.config.v3";
 export const BOT_CONFIG_EVENT = "alazab:bot-config-changed";
 
 export const DEFAULT_GEMINI_BOT_MODEL = "gemini-4-hydrogen";
@@ -212,17 +212,18 @@ export const DEFAULT_BOT_AGENTS: BotAgentProfile[] = [
 
 export const DEFAULT_BOT_BUTTON_CONFIG: SimpleBotButtonConfig = {
   enabled: true,
-  widgetProvider: "elevenlabs",
+  widgetProvider: "gemini",
   elevenLabsAgentId: ELEVENLABS_AZABART_AGENT_ID,
-  labelAr: "هل تحتاج مساعدة؟",
-  labelEn: "Need Help?",
+  labelAr: "اسأل عزبوت",
+  labelEn: "Ask AzaBot",
   defaultAgentId: "azabart-bot",
   accent: "navy",
   position: "end",
   compact: false,
   welcomeAr:
-    "أهلًا بحضرتك، معك فريق دعم شركة العزب. يسعدني أساعدك، ممكن أعرف إيه الخدمة اللي حضرتك محتاجها النهارده؟",
-  welcomeEn: "Welcome to ALAZAB Support. How can we assist you today?",
+    "مرحباً! أنا عزبوت، المساعد الذكي لشركة العزب. كيف يمكنني مساعدتك اليوم في خدمات التصميم أو التشطيبات أو الصيانة؟",
+  welcomeEn:
+    "Welcome! I'm AzaBot, ALAZAB's AI assistant. How can I help you today with design, finishing, or maintenance?",
 };
 
 /**

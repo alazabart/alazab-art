@@ -117,6 +117,7 @@ describe("Production Release v1.0.0 Readiness", () => {
     ]) {
       const content = readFileSync(resolve(ROOT, rel), "utf-8");
       expect(content).not.toContain("window.confirm");
+      expect(content).not.toContain("window.prompt");
     }
   });
 

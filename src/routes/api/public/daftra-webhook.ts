@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 // Daftra webhook receiver (supports direct Daftra calls or forwarding from hooks.alazab.com):
-//   Orchestrator: https://hooks.alazab.com/webhooks/daftra?token=<DAFTRA_WEBHOOK_SECRET>
-//   Core Sync:    https://alazab.art/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>
+//   Recommended:  send `x-webhook-token: <DAFTRA_WEBHOOK_SECRET>` header
+//   Legacy fallback: https://alazab.art/api/public/daftra-webhook?token=<DAFTRA_WEBHOOK_SECRET>
 // Without a document id in the payload (or for a scheduler) it re-syncs the newest documents.
 
 function findId(v: unknown, depth = 0): string | null {
@@ -34,10 +34,22 @@ function tokenOk(given: string | null, expected: string | undefined) {
 
 async function handle(request: Request) {
   const url = new URL(request.url);
-  const given = url.searchParams.get("token") ?? request.headers.get("x-webhook-token");
+  const headerToken = request.headers.get("x-webhook-token")?.trim() || null;
+  const queryToken = url.searchParams.get("token")?.trim() || null;
+  const given = headerToken ?? queryToken;
   const { getRuntimeEnv } = await import("@/lib/config/env.server");
   const expectedSecret = await getRuntimeEnv("DAFTRA_WEBHOOK_SECRET");
-  if (!tokenOk(given, expectedSecret)) return new Response("Forbidden", { status: 403 });
+  if (!tokenOk(given, expectedSecret)) {
+    return new Response("Forbidden", {
+      status: 403,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+  if (!headerToken && queryToken) {
+    console.warn(
+      "[daftra-webhook] Token received via query string; prefer x-webhook-token header.",
+    );
+  }
 
   let payload: unknown = null;
   if (request.method === "POST") {
@@ -57,14 +69,17 @@ async function handle(request: Request) {
     if (id && /^\d{1,12}$/.test(id)) {
       await sync.syncOne(kind, id);
       await sync.logRun("webhook", 1, 0, null);
-      return Response.json({ ok: true, synced: 1 });
+      return Response.json({ ok: true, synced: 1 }, { headers: { "Cache-Control": "no-store" } });
     }
     const r = await sync.syncRecent("webhook-recent", 1);
-    return Response.json({ ok: true, synced: r.processed, failed: r.failed });
+    return Response.json(
+      { ok: true, synced: r.processed, failed: r.failed },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     await sync.logRun("webhook", 0, 1, msg).catch(() => {});
-    return Response.json({ ok: false }, { status: 502 });
+    return Response.json({ ok: false }, { status: 502, headers: { "Cache-Control": "no-store" } });
   }
 }
 
