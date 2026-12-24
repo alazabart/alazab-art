@@ -116,6 +116,17 @@ const ALL_TOOLS = [
   ),
 ];
 
+const PROTECTED_LEGACY_TOOLS = new Set([
+  "daftra_create_department",
+  "daftra_create_payment",
+  "daftra_create_supplier",
+  "daftra_create_invoice",
+  "daftra_create_work_order",
+  "daftra_update_work_order",
+  "daftra_delete_work_order",
+  "daftra_assign_work_order_to_invoice",
+]);
+
 async function invokeTool(name: string, args: Dict, actor: McpActor | null): Promise<ToolResult> {
   if (name === "daftra_list_categories") {
     const counts: Record<string, number> = {};
@@ -172,12 +183,14 @@ async function invokeTool(name: string, args: Dict, actor: McpActor | null): Pro
   const legacy = LEGACY_TOOLS.find((tool) => tool.name === name);
   if (legacy) {
     try {
-      const deleteAction = /delete|remove/i.test(name);
-      assertMcpRole(
-        actor,
-        deleteAction ? ["admin"] : ["admin", "staff"],
-        deleteAction ? "deleting Daftra records" : "accessing Daftra records",
-      );
+      if (PROTECTED_LEGACY_TOOLS.has(name)) {
+        const adminOnly = name === "daftra_create_department" || /delete|remove/i.test(name);
+        assertMcpRole(
+          actor,
+          adminOnly ? ["admin"] : ["admin", "staff"],
+          adminOnly ? "performing a sensitive Daftra action" : "modifying Daftra records",
+        );
+      }
       return await legacy.handler(args, actor);
     } catch (error) {
       return toolResult({ error: error instanceof Error ? error.message : String(error) }, true);

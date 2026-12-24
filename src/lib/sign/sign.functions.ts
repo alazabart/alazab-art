@@ -3,6 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+import { normalizedAuthClaimEmail } from "./access";
 import type {
   PublicSignSession,
   SignDocumentSummary,
@@ -67,7 +68,7 @@ async function requireStaffContext(ctx: {
 
   const [rolesRes, profileRes] = await Promise.all([
     supabaseAdmin.from("user_roles").select("role").eq("user_id", ctx.userId),
-    supabaseAdmin.from("profiles").select("full_name, email").eq("id", ctx.userId).maybeSingle(),
+    supabaseAdmin.from("profiles").select("full_name").eq("id", ctx.userId).maybeSingle(),
   ]);
 
   if (rolesRes.error) {
@@ -82,8 +83,7 @@ async function requireStaffContext(ctx: {
     throw new Error("صلاحية الموظف مطلوبة للوصول إلى نظام التوقيع.");
   }
 
-  const claimEmail = typeof ctx.claims["email"] === "string" ? ctx.claims["email"] : "";
-  const email = (profileRes.data?.email || claimEmail).trim().toLowerCase();
+  const email = normalizedAuthClaimEmail(ctx.claims);
   const actorName = profileRes.data?.full_name || email || "موظف العزب";
 
   return {

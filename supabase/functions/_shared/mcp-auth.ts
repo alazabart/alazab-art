@@ -94,9 +94,50 @@ type DaftraOperationShape = {
   id: string;
   m: string;
   p: string;
+  module?: string;
   params?: Array<{ n: string; in: string; schema?: unknown }>;
   body?: unknown;
 };
+
+const HARDENED_DAFTRA_MODULES = new Set([
+  "accounting/cost-centers.ts",
+  "accounting/journal-accounts.ts",
+  "accounting/journal-cats.ts",
+  "accounting/journals.ts",
+  "bookings/booking-beta-version.ts",
+  "bookings/booking-classic-version.ts",
+  "branches/branches.ts",
+  "clients/client-appointments.ts",
+  "clients/client-attendance-log.ts",
+  "clients/client-payments.ts",
+  "clients/clients.ts",
+  "hr/employee-asset/asset-location.ts",
+  "hr/employee-asset/asset-storage.ts",
+  "hr/employee-asset/asset-type.ts",
+  "hr/employee-asset/asset.ts",
+  "hr/organizational-structure/designation.ts",
+  "inventory/product-bundles.ts",
+  "inventory/product-categories.ts",
+  "inventory/products.ts",
+  "inventory/requisitions.ts",
+  "inventory/stock-transactions.ts",
+  "inventory/stores.ts",
+  "inventory/unit-templates.ts",
+  "payment-gateways/payment-gateways.ts",
+  "points-credits/credit-charges.ts",
+  "points-credits/credit-types.ts",
+  "points-credits/credit-usage.ts",
+  "purchases/purchase-invoices.ts",
+  "purchases/purchase-orders.ts",
+  "purchases/purchase-refunds.ts",
+  "sales/invoice-payments.ts",
+  "sales/subscriptions.ts",
+  "workflow/workflow.ts",
+]);
+
+export function isHardenedDaftraModule(moduleName: string | undefined): boolean {
+  return moduleName !== undefined && HARDENED_DAFTRA_MODULES.has(moduleName);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -154,13 +195,15 @@ export function sanitizeBySchema(value: unknown, schemaValue: unknown): unknown 
     const clean: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(value)) {
       const propertySchema = properties[key];
-      const itemSchema =
-        propertySchema !== undefined
-          ? propertySchema
-          : isRecord(additional)
-            ? additional
-            : undefined;
-      if (itemSchema === undefined) continue;
+      const itemSchema = propertySchema !== undefined
+        ? propertySchema
+        : isRecord(additional)
+          ? additional
+          : undefined;
+      if (itemSchema === undefined) {
+        if (additional === true) clean[key] = item;
+        continue;
+      }
       const sanitized = sanitizeBySchema(item, itemSchema);
       if (sanitized !== undefined) clean[key] = sanitized;
     }
@@ -201,9 +244,36 @@ function bodySchema(body: unknown): unknown {
   if (!isRecord(body)) return undefined;
   for (const mediaType of Object.values(body)) {
     if (!isRecord(mediaType)) continue;
-    if (isRecord(mediaType["schema"])) return mediaType["schema"];
+    if (!isRecord(mediaType["schema"])) continue;
+    const schema = mediaType["schema"];
+    if (Object.keys(collectProperties(schema)).length > 0) return schema;
+    const example = mediaType["example"];
+    if (example !== undefined) return schemaFromExample(example);
+    return schema;
   }
   return undefined;
+}
+
+function schemaFromExample(example: unknown): Record<string, unknown> {
+  if (Array.isArray(example)) {
+    return {
+      type: "array",
+      items: schemaFromExample(example[0]),
+    };
+  }
+  if (isRecord(example)) {
+    const properties: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(example)) {
+      properties[key] = schemaFromExample(value);
+    }
+    return { type: "object", properties };
+  }
+  if (typeof example === "string") return { type: "string" };
+  if (typeof example === "boolean") return { type: "boolean" };
+  if (typeof example === "number") {
+    return { type: Number.isInteger(example) ? "integer" : "number" };
+  }
+  return { type: "null" };
 }
 
 function hasAllowedContent(value: unknown): boolean {
