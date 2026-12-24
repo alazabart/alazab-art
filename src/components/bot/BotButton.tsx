@@ -40,7 +40,7 @@ import {
   type BotButtonAccent,
   type SimpleBotButtonConfig,
 } from "@/lib/bot/agents";
-import { sendBotMessage, sendPublicBotMessage } from "@/lib/bot/chat.functions";
+import { sendBotMessage } from "@/lib/bot/chat.functions";
 import type { BotImageAttachment, BotImageMimeType } from "@/lib/bot/chat.server";
 import { getSpeechRecognitionCtor } from "@/lib/bot/speech";
 import { AzaBotCalculatorCard } from "./AzaBotCalculatorCard";
@@ -404,18 +404,6 @@ export function BotButton() {
                   : m.content.slice(0, 1200),
           }));
 
-        const publicHistory = nextHistory
-          .filter((m) => !m.error)
-          .slice(-10)
-          .map((m, idx, arr) => ({
-            role: m.role,
-            content: (idx === arr.length - 1 ? composedPrompt : m.content).slice(0, 1200),
-          }));
-
-        const builtInAgentId = DEFAULT_BOT_AGENTS.some((a) => a.id === activeAgent.id)
-          ? activeAgent.id
-          : DEFAULT_BOT_AGENTS[0]!.id;
-
         const inlineImage = extractInlineImageAttachment(attachedFile);
 
         let res = signedIn
@@ -430,25 +418,14 @@ export function BotButton() {
                 lang,
               },
             })
-          : await sendPublicBotMessage({
-              data: {
-                agentId: builtInAgentId,
-                messages: publicHistory,
-                ...(inlineImage ? { imageAttachment: inlineImage } : {}),
-                lang,
-              },
-            });
-
-        if (signedIn && !res.ok && res.code === "forbidden") {
-          res = await sendPublicBotMessage({
-            data: {
-              agentId: builtInAgentId,
-              messages: publicHistory,
-              ...(inlineImage ? { imageAttachment: inlineImage } : {}),
-              lang,
-            },
-          });
-        }
+          : {
+              ok: false as const,
+              code: "forbidden" as const,
+              message: tx(
+                "يلزم تسجيل الدخول بحساب موظف لاستخدام مساعد الذكاء الاصطناعي.",
+                "Sign in with a company staff account to use the AI assistant.",
+              ),
+            };
 
         const replyMsg: AzaBotDisplayMessage = res.ok
           ? {

@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as EstimateRouteImport } from './routes/estimate'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -83,6 +84,11 @@ const CookiesRoute = CookiesRouteImport.update({
 const DocsRoute = DocsRouteImport.update({
   id: '/docs',
   path: '/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstimateRoute = EstimateRouteImport.update({
+  id: '/estimate',
+  path: '/estimate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LegalRoute = LegalRouteImport.update({
@@ -310,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/contacts': typeof ContactsRoute
   '/cookies': typeof CookiesRoute
   '/docs': typeof DocsRoute
+  '/estimate': typeof EstimateRoute
   '/legal': typeof LegalRoute
   '/portfolio': typeof PortfolioRoute
   '/privacy': typeof PrivacyRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/contacts': typeof ContactsRoute
   '/cookies': typeof CookiesRoute
   '/docs': typeof DocsRoute
+  '/estimate': typeof EstimateRoute
   '/legal': typeof LegalRoute
   '/portfolio': typeof PortfolioRoute
   '/privacy': typeof PrivacyRoute
@@ -405,6 +413,7 @@ export interface FileRoutesById {
   '/contacts': typeof ContactsRoute
   '/cookies': typeof CookiesRoute
   '/docs': typeof DocsRoute
+  '/estimate': typeof EstimateRoute
   '/legal': typeof LegalRoute
   '/portfolio': typeof PortfolioRoute
   '/privacy': typeof PrivacyRoute
@@ -454,6 +463,7 @@ export interface FileRouteTypes {
     | '/contacts'
     | '/cookies'
     | '/docs'
+    | '/estimate'
     | '/legal'
     | '/portfolio'
     | '/privacy'
@@ -501,6 +511,7 @@ export interface FileRouteTypes {
     | '/contacts'
     | '/cookies'
     | '/docs'
+    | '/estimate'
     | '/legal'
     | '/portfolio'
     | '/privacy'
@@ -548,6 +559,7 @@ export interface FileRouteTypes {
     | '/contacts'
     | '/cookies'
     | '/docs'
+    | '/estimate'
     | '/legal'
     | '/portfolio'
     | '/privacy'
@@ -597,6 +609,7 @@ export interface RootRouteChildren {
   ContactsRoute: typeof ContactsRoute
   CookiesRoute: typeof CookiesRoute
   DocsRoute: typeof DocsRoute
+  EstimateRoute: typeof EstimateRoute
   LegalRoute: typeof LegalRoute
   PortfolioRoute: typeof PortfolioRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -655,6 +668,13 @@ declare module '@tanstack/react-router' {
       path: '/docs'
       fullPath: '/docs'
       preLoaderRoute: typeof DocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estimate': {
+      id: '/estimate'
+      path: '/estimate'
+      fullPath: '/estimate'
+      preLoaderRoute: typeof EstimateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/legal': {
@@ -1019,6 +1039,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactsRoute: ContactsRoute,
   CookiesRoute: CookiesRoute,
   DocsRoute: DocsRoute,
+  EstimateRoute: EstimateRoute,
   LegalRoute: LegalRoute,
   PortfolioRoute: PortfolioRoute,
   PrivacyRoute: PrivacyRoute,

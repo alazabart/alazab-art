@@ -9,7 +9,6 @@ import {
   MAX_BOT_IMAGE_BASE64_LEN,
   getBotRuntimeStatusServer,
   runBotTurn,
-  runPublicBotTurn,
   type BotChatResult,
   type BotRuntimeStatus,
 } from "./chat.server";
@@ -30,11 +29,6 @@ const turnSchema = z.object({
   content: z.string().min(1).max(4000),
 });
 
-const publicTurnSchema = z.object({
-  role: z.enum(["user", "assistant"]),
-  content: z.string().min(1).max(1200),
-});
-
 const imageAttachmentSchema = z.object({
   mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]),
   dataBase64: z
@@ -53,17 +47,6 @@ const sendBotInputSchema = z.object({
   }),
   providerPreference: z.enum(["auto", "gemini", "external_api"]),
   messages: z.array(turnSchema).min(1).max(20),
-  imageAttachment: imageAttachmentSchema.optional(),
-  lang: z.enum(["ar", "en"]),
-});
-
-const sendPublicBotInputSchema = z.object({
-  agentId: z
-    .string()
-    .min(1)
-    .max(80)
-    .regex(/^[a-zA-Z0-9_-]+$/),
-  messages: z.array(publicTurnSchema).min(1).max(10),
   imageAttachment: imageAttachmentSchema.optional(),
   lang: z.enum(["ar", "en"]),
 });
@@ -125,20 +108,3 @@ export const sendBotMessage = createServerFn({ method: "POST" })
     });
   });
 
-/**
- * Public: executes a quick chat turn from the floating Bot Button without requiring sign-in.
- * Only built-in allowlisted specialists can be invoked; custom profiles and the full studio remain authenticated.
- */
-export const sendPublicBotMessage = createServerFn({ method: "POST" })
-  .validator((input: z.infer<typeof sendPublicBotInputSchema>) =>
-    sendPublicBotInputSchema.parse(input),
-  )
-  .handler(async ({ data }): Promise<BotChatResult> => {
-    return runPublicBotTurn({
-      request: getRequest(),
-      agentId: data.agentId,
-      messages: data.messages,
-      ...(data.imageAttachment ? { imageAttachment: data.imageAttachment } : {}),
-      lang: data.lang,
-    });
-  });

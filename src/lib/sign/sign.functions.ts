@@ -143,13 +143,7 @@ export const listSignDocumentsFn = createServerFn({
   .handler(async ({ context }): Promise<SignDocumentSummary[]> => {
     const staff = await requireStaffContext(context);
     const { listSignDocumentsServer } = await import("./store.server");
-    const documents = await listSignDocumentsServer();
-
-    if (staff.isAdmin) {
-      return documents;
-    }
-
-    return documents.filter((document) => document.owner_id === staff.userId);
+    return listSignDocumentsServer(staff.isAdmin ? undefined : staff.userId);
   });
 
 /* =========================================================

@@ -274,12 +274,15 @@ export function extractRequestOrigin(request: Request | undefined): string {
 
 /* ---------- Staff operations ---------- */
 
-export async function listSignDocumentsServer(): Promise<SignDocumentSummary[]> {
+export async function listSignDocumentsServer(ownerId?: string): Promise<SignDocumentSummary[]> {
   const idx = await readIndex();
   const now = Date.now();
   let mutated = false;
+  const visibleEntries = Object.values(idx.docs).filter(
+    (entry) => ownerId === undefined || entry.owner_id === ownerId,
+  );
 
-  for (const entry of Object.values(idx.docs)) {
+  for (const entry of visibleEntries) {
     if (
       isAwaitingSignatures(entry.status) &&
       entry.expires_at &&
@@ -299,6 +302,7 @@ export async function listSignDocumentsServer(): Promise<SignDocumentSummary[]> 
   }
 
   return Object.values(idx.docs)
+    .filter((entry) => ownerId === undefined || entry.owner_id === ownerId)
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .slice(0, 500)
     .map((e) => ({

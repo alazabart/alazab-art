@@ -89,3 +89,165 @@ export function pickAllowedFields(
   }
   return out;
 }
+
+type DaftraOperationShape = {
+  id: string;
+  m: string;
+  p: string;
+  params?: Array<{ n: string; in: string; schema?: unknown }>;
+  body?: unknown;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function collectProperties(schema: Record<string, unknown>): Record<string, unknown> {
+  const properties: Record<string, unknown> = {};
+  if (isRecord(schema["properties"])) {
+    Object.assign(properties, schema["properties"]);
+  }
+  for (const key of ["allOf", "oneOf", "anyOf"]) {
+    const branches = schema[key];
+    if (Array.isArray(branches)) {
+      for (const branch of branches) {
+        if (isRecord(branch)) Object.assign(properties, collectProperties(branch));
+      }
+    }
+  }
+  return properties;
+}
+
+function collectAdditionalProperties(schema: Record<string, unknown>): unknown {
+  if (schema["additionalProperties"] !== undefined) return schema["additionalProperties"];
+  for (const key of ["allOf", "oneOf", "anyOf"]) {
+    const branches = schema[key];
+    if (Array.isArray(branches)) {
+      for (const branch of branches) {
+        if (isRecord(branch)) {
+          const additional = collectAdditionalProperties(branch);
+          if (additional !== undefined) return additional;
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
+/** Recursively keeps only values described by Daftra's published request schema. */
+export function sanitizeBySchema(value: unknown, schemaValue: unknown): unknown {
+  if (!isRecord(schemaValue)) return undefined;
+  const schema = schemaValue;
+  const type = schema["type"];
+
+  if (type === "array") {
+    if (!Array.isArray(value) || !isRecord(schema["items"])) return undefined;
+    return value
+      .map((item) => sanitizeBySchema(item, schema["items"]))
+      .filter((item) => item !== undefined);
+  }
+
+  const properties = collectProperties(schema);
+  if (type === "object" || Object.keys(properties).length > 0 || isRecord(schema["additionalProperties"])) {
+    if (!isRecord(value)) return undefined;
+    const additional = collectAdditionalProperties(schema);
+    const clean: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) {
+      const propertySchema = properties[key];
+      const itemSchema =
+        propertySchema !== undefined
+          ? propertySchema
+          : isRecord(additional)
+            ? additional
+            : undefined;
+      if (itemSchema === undefined) continue;
+      const sanitized = sanitizeBySchema(item, itemSchema);
+      if (sanitized !== undefined) clean[key] = sanitized;
+    }
+    return clean;
+  }
+
+  const enumValues = schema["enum"];
+  if (Array.isArray(enumValues) && !enumValues.some((option) => option === value)) return undefined;
+  if (type === "string") return typeof value === "string" ? value : undefined;
+  if (type === "integer") return typeof value === "number" && Number.isInteger(value) ? value : undefined;
+  if (type === "number") return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  if (type === "boolean") return typeof value === "boolean" ? value : undefined;
+  if (type === "null") return value === null ? null : undefined;
+  return value;
+}
+
+function sanitizeNamedParameters(
+  input: unknown,
+  params: DaftraOperationShape["params"],
+  location: "path" | "query",
+): Record<string, unknown> {
+  if (!isRecord(input)) return {};
+  const definitions = (params ?? []).filter((param) => param.in === location && isRecord(param.schema));
+  const clean: Record<string, unknown> = {};
+  for (const param of definitions) {
+    const aliases = location === "path" ? [param.n, param.n.toLowerCase()] : [param.n];
+    for (const alias of aliases) {
+      if (Object.prototype.hasOwnProperty.call(input, alias)) {
+        const sanitized = sanitizeBySchema(input[alias], param.schema);
+        if (sanitized !== undefined) clean[alias] = sanitized;
+      }
+    }
+  }
+  return clean;
+}
+
+function bodySchema(body: unknown): unknown {
+  if (!isRecord(body)) return undefined;
+  for (const mediaType of Object.values(body)) {
+    if (!isRecord(mediaType)) continue;
+    if (isRecord(mediaType["schema"])) return mediaType["schema"];
+  }
+  return undefined;
+}
+
+function hasAllowedContent(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(hasAllowedContent);
+  if (isRecord(value)) return Object.values(value).some(hasAllowedContent);
+  return value !== undefined && value !== null;
+}
+
+/** Requires a verified staff identity, applies admin-only deletes, and strips unlisted inputs. */
+export function authorizeAndSanitizeDaftraCall(
+  operation: DaftraOperationShape,
+  args: Record<string, unknown>,
+  actor: McpActor | null | undefined,
+): Record<string, unknown> {
+  const method = operation.m.toUpperCase();
+  const path = operation.p;
+  const isWrite = method !== "GET" || /update_|convert_to_|activate|change_status|\/lock|\/unlock|\/delete\//i.test(path);
+  const isDelete = method === "DELETE" || /\/delete\//i.test(path);
+
+  assertMcpRole(
+    actor,
+    isDelete ? ["admin"] : ["admin", "staff"],
+    isWrite ? "modifying Daftra records" : "accessing Daftra records",
+  );
+
+  const clean: Record<string, unknown> = {
+    path_params: sanitizeNamedParameters(args["path_params"], operation.params, "path"),
+    query: sanitizeNamedParameters(args["query"], operation.params, "query"),
+  };
+
+  if (args["body"] !== undefined && isWrite) {
+    const schema = bodySchema(operation.body);
+    if (schema === undefined) {
+      throw new Error("Daftra write blocked because its request fields have no approved schema");
+    }
+    const sanitized = sanitizeBySchema(args["body"], schema);
+    if (sanitized === undefined || !hasAllowedContent(sanitized)) {
+      throw new Error("Daftra write blocked because no approved request fields were supplied");
+    }
+    clean["body"] = sanitized;
+  }
+  if (args["view"] === "compact" || args["view"] === "full") clean["view"] = args["view"];
+  if (Array.isArray(args["fields"])) {
+    clean["fields"] = args["fields"].filter((field): field is string => typeof field === "string").slice(0, 100);
+  }
+  return clean;
+}

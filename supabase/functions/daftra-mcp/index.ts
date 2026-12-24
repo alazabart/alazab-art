@@ -8,7 +8,7 @@ import { isObject, toolResult } from "./types.ts";
 import { executeRegistered, validateRegistry } from "./modules/registry.ts";
 import { expandSearchTerms, normalizeArabic } from "./arabic-aliases.ts";
 import { LEGACY_TOOLS } from "./modules/legacy-tools.ts";
-import { resolveMcpActor, timingSafeEqual, type McpActor } from "../_shared/mcp-auth.ts";
+import { assertMcpRole, resolveMcpActor, timingSafeEqual, type McpActor } from "../_shared/mcp-auth.ts";
 import { buildCorsHeaders, withCors } from "../_shared/cors.ts";
 
 const OPERATIONS = catalog as Operation[];
@@ -172,6 +172,12 @@ async function invokeTool(name: string, args: Dict, actor: McpActor | null): Pro
   const legacy = LEGACY_TOOLS.find((tool) => tool.name === name);
   if (legacy) {
     try {
+      const deleteAction = /delete|remove/i.test(name);
+      assertMcpRole(
+        actor,
+        deleteAction ? ["admin"] : ["admin", "staff"],
+        deleteAction ? "deleting Daftra records" : "accessing Daftra records",
+      );
       return await legacy.handler(args, actor);
     } catch (error) {
       return toolResult({ error: error instanceof Error ? error.message : String(error) }, true);
